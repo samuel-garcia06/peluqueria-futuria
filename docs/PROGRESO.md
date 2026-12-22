@@ -185,8 +185,8 @@ Comprobado:
   escribe `autofocus`); Next.js avisaba de leer la hora mientras prepara la página
   (`connection()` en el cliente con sesión y en `ahoraMs()`).
 
-Sin hacer: migración `dias_con_huecos` sin subir al proyecto de desarrollo (espera permiso);
-integración contra el proyecto remoto sin repetir por eso mismo.
+Migración `dias_con_huecos` subida al proyecto de desarrollo (con permiso del usuario);
+integración contra el proyecto remoto 72/72 (+7 que solo corren en local).
 
 ## Decisiones
 

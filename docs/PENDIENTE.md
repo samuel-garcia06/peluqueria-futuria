@@ -68,9 +68,6 @@ Duraciones en múltiplos de 15 minutos, porque las citas empiezan en una rejilla
 - **«Confirm email» desactivado** (Authentication → Sign In / Providers) para no usar el correo
   de serie de Supabase. Se activa cuando haya SMTP propio (docs/CORREO.md, paso 4).
 - **Verificación antibots**: activarla con la clave secreta de prueba (docs/CORREO.md, paso 2).
-- **Migración `20261222200000_dias_con_huecos.sql`** sin subir al proyecto de desarrollo (espera
-  permiso). Hasta entonces, el calendario de /reservar falla contra el proyecto remoto y una
-  prueba de `npm run test:integracion` también.
 - Usuarios de prueba: cliente-a@example.com, cliente-b@example.com y
   administradora@example.com. Contraseñas solo en `.env.test.local`. No deben existir en producción.
 - Protección contra contraseñas filtradas: solo plan Pro (aviso justificado en docs/PERMISOS.md).
