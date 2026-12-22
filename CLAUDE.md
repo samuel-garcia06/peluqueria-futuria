@@ -30,7 +30,9 @@ npm run dev         # servidor local (falla con mensaje claro si falta una varia
 npm run build       # build de producción
 npm run lint        # ESLint
 npm run typecheck   # next typegen + tsc
-npm test            # Vitest (lógica y permisos)
+npm test            # Vitest: lógica (proyecto «unidad»)
+npm run test:permisos        # permisos contra Supabase de desarrollo (.env.test.local)
+npm run test:permisos:local  # permisos contra Supabase local en Docker, desde cero
 npm run test:e2e    # Playwright sobre el build (escritorio y móvil)
 npm run format      # Prettier (format:check para solo comprobar)
 ```
@@ -49,6 +51,7 @@ src/config/negocio.ts    único sitio con nombre, dirección, contacto y redes
 src/config/entorno.ts    validación de variables de entorno (Zod)
 supabase/migrations/     migraciones SQL versionadas · supabase/seed.sql datos iniciales
 tests/                   permisos/ (Vitest contra Supabase) · e2e/ (Playwright)
+scripts/                 utilidades (pruebas-locales.sh)
 docs/                    ENCARGO, PROGRESO, PENDIENTE, SEGURIDAD, DESPLIEGUE
 ```
 
@@ -77,6 +80,9 @@ docs/                    ENCARGO, PROGRESO, PENDIENTE, SEGURIDAD, DESPLIEGUE
   `REVOKE EXECUTE ... FROM PUBLIC` antes de conceder.
 - La app **no usa** la clave secreta (`sb_secret_...`/service_role). Si parece necesaria: parar y explicar.
 - Pruebas de permisos solo contra el proyecto de desarrollo (o Supabase local).
+- Supabase local usa puertos 586xx (API 58621, BD 58622, Studio 58623, Mailpit 58624): el
+  usuario tiene otros proyectos Supabase en los puertos por defecto. No pararlos.
+- Tabla de permisos en `docs/PERMISOS.md`: mantenerla al día si cambia una política.
 
 ## Seguridad: servidor (Parte 3)
 

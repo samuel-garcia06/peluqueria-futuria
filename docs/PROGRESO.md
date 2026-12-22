@@ -2,18 +2,18 @@
 
 Se actualiza en cada parada. Estados: ⬜ sin empezar · 🔄 en curso · ⏸️ terminada, esperando «seguimos» · ✅ cerrada.
 
-| Parte | Tema                                   | Estado                  |
-| ----- | -------------------------------------- | ----------------------- |
-| 0     | Contexto y CLAUDE.md                   | ✅ cerrada              |
-| 1     | Base del proyecto                      | ⏸️ esperando «seguimos» |
-| 2     | Base de datos y permisos               | ⬜                      |
-| 3     | Backend y API                          | ⬜                      |
-| 4     | Dirección de diseño (elige el usuario) | ⬜                      |
-| 5     | Sistema visual y web pública           | ⬜                      |
-| 6     | Cuentas y reserva de citas             | ⬜                      |
-| 7     | Panel de administración                | ⬜                      |
-| 8     | Revisión de seguridad completa         | ⬜                      |
-| 9     | Despliegue en Vercel                   | ⬜                      |
+| Parte | Tema                                   | Estado      |
+| ----- | -------------------------------------- | ----------- |
+| 0     | Contexto y CLAUDE.md                   | ✅ cerrada  |
+| 1     | Base del proyecto                      | ✅ cerrada  |
+| 2     | Base de datos y permisos               | 🔄 en curso |
+| 3     | Backend y API                          | ⬜          |
+| 4     | Dirección de diseño (elige el usuario) | ⬜          |
+| 5     | Sistema visual y web pública           | ⬜          |
+| 6     | Cuentas y reserva de citas             | ⬜          |
+| 7     | Panel de administración                | ⬜          |
+| 8     | Revisión de seguridad completa         | ⬜          |
+| 9     | Despliegue en Vercel                   | ⬜          |
 
 ## Parte 0 — 2026-12-22
 
@@ -41,6 +41,17 @@ variable que falta o que está mal (incluida la clave secreta pegada por error).
 
 Pendiente del usuario: crear el proyecto Supabase de desarrollo y rellenar .env.local.
 
+## Parte 2 — 2026-12-22 (en curso)
+
+Hecho: 3 migraciones (esquema, funciones de citas, permisos), seed con servicios y horario
+EJEMPLO, docs/PERMISOS.md, 32 pruebas de permisos (tests/permisos) y scripts/pruebas-locales.sh.
+Comprobado en Supabase local (Docker): migraciones desde cero sin errores, 32/32 pruebas,
+prueba de mutación (abrir INSERT en citas → la prueba lo detecta), advisors sin avisos de
+seguridad salvo INFO justificados.
+Falta: el usuario autoriza la CLI, enlaza el proyecto de desarrollo, aplica migraciones, crea
+los 3 usuarios y la administradora y rellena .env.test.local; después, pruebas y Security
+Advisor contra el proyecto de desarrollo.
+
 ## Decisiones
 
 - Datos del negocio vacíos → ejemplo «Remolino Peluquería», Ruzafa (Valencia). Todo en docs/PENDIENTE.md.
@@ -52,6 +63,13 @@ Pendiente del usuario: crear el proyecto Supabase de desarrollo y rellenar .env.
   choques entre linter y formateador), @testing-library, jsdom y vite-tsconfig-paths (los pide la
   guía oficial de Vitest para Next.js).
 - La validación de variables se salta solo en `next typegen` (generar tipos no las necesita).
+- Errores de las funciones SQL: el mensaje es un código corto (hueco_ocupado, limite_citas…)
+  que la web traducirá a español en la Parte 3.
+- Datos del registro: el disparador limpia nombre y teléfono; si son inválidos los descarta
+  (no bloquea el registro) y reservar_cita exige perfil completo.
+- Motivo de los cierres oculto con permisos por columna; la administradora lo lee con
+  cierres_con_motivo().
+- Duraciones de servicio: múltiplos de 5 min (entre 5 y 600) en la base de datos.
 - Duraciones de servicio en múltiplos de 15 min para encajar con la rejilla de reservas.
 - Proyecto con fines educativos: no se tienen en cuenta planes de pago ni uso comercial
   (Vercel Hobby y Supabase gratuito valen).
