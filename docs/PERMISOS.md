@@ -23,6 +23,10 @@ pruebas de `tests/permisos/`.
 | Insertar / modificar / borrar citas directamente | ❌                     | ❌                                 | ❌ (solo con las funciones)    |
 | Hacerse administradora                           | ❌                     | ❌                                 | — (solo por SQL en el panel)   |
 
+El panel (/admin) no añade políticas: lee y cambia con las mismas reglas de esta tabla. La
+consulta «citas afectadas por un cierre» es una lectura normal de citas (solo la administradora
+las ve todas) y no cambia nada.
+
 `dias_con_huecos` es `security invoker`: no salta ninguna regla, solo pregunta a
 `huecos_disponibles` día a día (como mucho 63 días por llamada, para que no sirva para cargar la
 base de datos).

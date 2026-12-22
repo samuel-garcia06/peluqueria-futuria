@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { reservarCitaCon } from "@/funcionalidades/citas/datos";
 import {
   actualizarFranjaCon,
+  citasActivasEnPeriodoCon,
   crearCierreCon,
   crearFranjaCon,
   eliminarCierreCon,
@@ -140,6 +141,35 @@ describe("servidor: horario y cierres", () => {
         datos: null,
       });
     }
+  });
+
+  it("citas en un periodo: la administradora ve las activas, con clienta y teléfono", async () => {
+    const servicio = await servicioCorto(visitante);
+    const { huecos } = await diaConHuecos(visitante, servicio.id, 1);
+    const reserva = await reservarCitaCon(u.a.db, { servicioId: servicio.id, inicio: huecos[0] });
+    expect(reserva.ok).toBe(true);
+    const periodo = { inicio: huecos[0]!, fin: sumarMinutos(huecos[0]!, 15) };
+    const r = await citasActivasEnPeriodoCon(u.admin.db, periodo);
+    expect(r.ok).toBe(true);
+    if (!r.ok || !reserva.ok) return;
+    expect(r.datos.find((c) => c.id === reserva.datos.id)).toMatchObject({
+      estado: "pendiente",
+      cliente: { nombre: "Cliente A Prueba", telefono: expect.stringMatching(/^\+?\d{9,15}$/) },
+    });
+  });
+
+  it("citas en un periodo: inválido, sin sesión y sin permiso", async () => {
+    const inicio = new Date(Date.now() + 100 * 86_400_000).toISOString();
+    const periodo = { inicio, fin: sumarMinutos(inicio, 60) };
+    expect(await citasActivasEnPeriodoCon(u.admin.db, { inicio, fin: inicio })).toMatchObject({
+      codigo: "datos_no_validos",
+    });
+    expect(await citasActivasEnPeriodoCon(visitante, periodo)).toMatchObject({
+      codigo: "sin_sesion",
+    });
+    expect(await citasActivasEnPeriodoCon(u.a.db, periodo)).toMatchObject({
+      codigo: "sin_permiso",
+    });
   });
 
   it("cierre: inválido, sin sesión y sin permiso", async () => {

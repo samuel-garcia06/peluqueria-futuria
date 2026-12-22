@@ -20,6 +20,9 @@
   --color-error-fondo: #fbeceb;
   --color-exito: #1d6a43;
   --color-exito-fondo: #e8f3ec;
+  /* Panel: «pendiente» es lo que pide atención. Siempre con texto, nunca solo color. */
+  --color-aviso: #7a4a00;
+  --color-aviso-fondo: #fbf1dc;
 
   /* Escala tipográfica fluida (de móvil a escritorio). */
   --text-titular: clamp(2.3rem, 1.1rem + 4.6vw, 6rem);

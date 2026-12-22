@@ -29,6 +29,7 @@ export type CitaCliente = {
 export type CitaAdmin = CitaCliente & { cliente: { nombre: string; telefono: string | null } };
 
 const COLUMNAS_CITA = "id, inicio, fin, estado, servicio_nombre, precio_centimos, duracion_minutos";
+export const COLUMNAS_CITA_ADMIN = `${COLUMNAS_CITA}, perfiles!inner(nombre, telefono)`;
 
 type FilaCita = {
   id: string;
@@ -49,6 +50,13 @@ const aCitaCliente = (fila: FilaCita): CitaCliente => ({
   servicioNombre: fila.servicio_nombre,
   precioCentimos: fila.precio_centimos,
   duracionMinutos: fila.duracion_minutos,
+});
+
+export const aCitaAdmin = (
+  fila: FilaCita & { perfiles: { nombre: string; telefono: string | null } },
+): CitaAdmin => ({
+  ...aCitaCliente(fila),
+  cliente: { nombre: fila.perfiles.nombre, telefono: fila.perfiles.telefono },
 });
 
 // Horas libres para un servicio y un día. Pública: no requiere sesión.
@@ -186,20 +194,21 @@ export async function listarCitasAdminCon(
   const { desde, hasta, estado, busqueda } = datos.data;
   let consulta = db
     .from("citas")
-    .select(`${COLUMNAS_CITA}, perfiles!inner(nombre, telefono)`)
+    .select(COLUMNAS_CITA_ADMIN)
     .lt("inicio", hasta)
     .gt("fin", desde)
     .order("inicio")
     .limit(500);
   if (estado) consulta = consulta.eq("estado", estado);
-  if (busqueda) consulta = consulta.ilike("perfiles.nombre", `%${literalLike(busqueda)}%`);
+  // Si solo hay cifras (y espacios o +), se busca por teléfono; si no, por nombre.
+  const cifras = busqueda?.replace(/[\s().-]/g, "") ?? "";
+  if (busqueda && /^\+?\d{3,}$/.test(cifras)) {
+    consulta = consulta.ilike("perfiles.telefono", `%${literalLike(cifras)}%`);
+  } else if (busqueda) {
+    consulta = consulta.ilike("perfiles.nombre", `%${literalLike(busqueda)}%`);
+  }
 
   const { data, error } = await consulta;
   if (error) return falloBaseDatos("listar_citas_admin", error);
-  return exito(
-    data.map((fila) => ({
-      ...aCitaCliente(fila),
-      cliente: { nombre: fila.perfiles.nombre, telefono: fila.perfiles.telefono },
-    })),
-  );
+  return exito(data.map(aCitaAdmin));
 }

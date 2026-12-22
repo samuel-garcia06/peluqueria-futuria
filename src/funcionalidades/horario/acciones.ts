@@ -6,6 +6,7 @@ import type { Resultado } from "@/compartido/resultado";
 import { crearClienteServidor } from "@/compartido/supabase/servidor";
 import {
   actualizarFranjaCon,
+  citasActivasEnPeriodoCon,
   crearCierreCon,
   crearFranjaCon,
   eliminarCierreCon,
@@ -32,6 +33,11 @@ export async function eliminarFranja(entrada: { id: number }) {
 
 export async function crearCierre(entrada: EntradaCierre) {
   return refrescarHorario(await crearCierreCon(await crearClienteServidor(), entrada));
+}
+
+// Solo lectura: no cambia la caché pública.
+export async function citasAfectadasPorCierre(entrada: { inicio: string; fin: string }) {
+  return citasActivasEnPeriodoCon(await crearClienteServidor(), entrada);
 }
 
 export async function eliminarCierre(entrada: { id: number }) {

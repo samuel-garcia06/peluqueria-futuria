@@ -71,3 +71,50 @@ export const IconoCargando = (p: Props) => (
     <path d="M12 3a9 9 0 1 0 9 9" />
   </svg>
 );
+export const IconoHoy = (p: Props) => (
+  <svg {...base(p)}>
+    <rect x="3.5" y="5" width="17" height="15" rx="2" />
+    <path d="M3.5 9.5h17M8 3v4M16 3v4" />
+    <path d="M12 13v2.5l1.5 1" />
+  </svg>
+);
+export const IconoCitas = (p: Props) => (
+  <svg {...base(p)}>
+    <rect x="3.5" y="5" width="17" height="15" rx="2" />
+    <path d="M3.5 9.5h17M8 3v4M16 3v4M7.5 13h3M13.5 13h3M7.5 16.5h3" />
+  </svg>
+);
+export const IconoTijeras = (p: Props) => (
+  <svg {...base(p)}>
+    <circle cx="6.5" cy="6.5" r="2.5" />
+    <circle cx="6.5" cy="17.5" r="2.5" />
+    <path d="M8.6 8 20 18M8.6 16 20 6" />
+  </svg>
+);
+export const IconoReloj = (p: Props) => (
+  <svg {...base(p)}>
+    <circle cx="12" cy="12" r="8.5" />
+    <path d="M12 7.5V12l3 2" />
+  </svg>
+);
+export const IconoMas = (p: Props) => (
+  <svg {...base(p)}>
+    <path d="M12 5v14M5 12h14" />
+  </svg>
+);
+export const IconoArriba = (p: Props) => (
+  <svg {...base(p)}>
+    <path d="m6 14 6-6 6 6" />
+  </svg>
+);
+export const IconoAbajo = (p: Props) => (
+  <svg {...base(p)}>
+    <path d="m6 10 6 6 6-6" />
+  </svg>
+);
+export const IconoBuscar = (p: Props) => (
+  <svg {...base(p)}>
+    <circle cx="11" cy="11" r="6.5" />
+    <path d="m16 16 4 4" />
+  </svg>
+);

@@ -185,6 +185,20 @@ describe("servidor: citas", () => {
       expect(r.datos[0]!.cliente.telefono).toMatch(/^\+?\d{9,15}$/);
     });
 
+    it("busca también por teléfono, aunque se escriba con espacios", async () => {
+      const todas = await listarCitasAdminCon(u.admin.db, periodo());
+      const telefono = todas.ok
+        ? todas.datos.find((c) => c.cliente.telefono)?.cliente.telefono
+        : null;
+      expect(telefono).toBeTruthy();
+      const trozo = `${telefono!.slice(-6, -3)} ${telefono!.slice(-3)}`;
+      const r = await listarCitasAdminCon(u.admin.db, { ...periodo(), busqueda: trozo });
+      expect(r.ok && r.datos.length).toBeGreaterThan(0);
+      expect(r.ok && r.datos.every((c) => c.cliente.telefono?.includes(telefono!.slice(-6)))).toBe(
+        true,
+      );
+    });
+
     it("la búsqueda trata % y _ como texto, no como comodines", async () => {
       const r = await listarCitasAdminCon(u.admin.db, { ...periodo(), busqueda: "%" });
       expect(r).toMatchObject({ ok: true, datos: [] });

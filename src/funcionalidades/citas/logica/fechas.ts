@@ -1,4 +1,4 @@
-import { fechaLocal } from "@/funcionalidades/horario/logica/apertura";
+import { fechaLocal, instanteLocal } from "@/funcionalidades/horario/logica/apertura";
 
 // Fechas de la reserva. Un día se maneja como texto "AAAA-MM-DD" (fecha de calendario en
 // Madrid, sin hora), y las horas como instantes ISO que se muestran en la zona del negocio.
@@ -24,6 +24,18 @@ export function sumarDias(fecha: Fecha, dias: number): Fecha {
 }
 
 export const mesDe = (fecha: Fecha): Mes => fecha.slice(0, 7);
+
+/** Día de la semana de una fecha: 1 = lunes … 7 = domingo. */
+export const diaSemanaDe = (fecha: Fecha) => ((mediodiaUTC(fecha).getUTCDay() + 6) % 7) + 1;
+
+/** Lunes de la semana de esa fecha. */
+export const lunesDe = (fecha: Fecha): Fecha => sumarDias(fecha, 1 - diaSemanaDe(fecha));
+
+/** Instante ISO de un día y una hora («HH:MM») de la zona dada (tiene en cuenta el cambio de hora). */
+export function instanteEn(fecha: Fecha, hhmm: string, zona: string): string {
+  const [anio, mes, dia] = fecha.split("-").map(Number) as [number, number, number];
+  return instanteLocal(anio, mes, dia, hhmm, zona).toISOString();
+}
 
 export function sumarMeses(mes: Mes, meses: number): Mes {
   const d = mediodiaUTC(`${mes}-01`);

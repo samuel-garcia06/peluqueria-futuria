@@ -8,12 +8,13 @@ import {
   type Resultado,
 } from "@/compartido/resultado";
 import type { ClienteBD } from "@/compartido/supabase/cliente";
-import type { CitaAdmin } from "@/funcionalidades/citas/datos";
+import { aCitaAdmin, COLUMNAS_CITA_ADMIN, type CitaAdmin } from "@/funcionalidades/citas/datos";
 import {
   esquemaActualizacionFranja,
   esquemaCierre,
   esquemaFranja,
   esquemaId,
+  esquemaPeriodo,
 } from "./logica/esquemas";
 
 export type Franja = { id: number; diaSemana: number; apertura: string; cierre: string };
@@ -125,6 +126,28 @@ export async function listarCierresAdminCon(db: ClienteBD): Promise<Resultado<Ci
   return exito(data.map(({ id, inicio, fin, motivo }) => ({ id, inicio, fin, motivo })));
 }
 
+// Citas activas (pendientes o confirmadas) que se cruzan con un periodo. El panel las enseña
+// antes de bloquear ese periodo.
+export async function citasActivasEnPeriodoCon(
+  db: ClienteBD,
+  entrada: unknown,
+): Promise<Resultado<CitaAdmin[]>> {
+  const datos = esquemaPeriodo.safeParse(entrada);
+  if (!datos.success) return falloValidacion(datos.error);
+  const permiso = await exigirAdministradora(db);
+  if (!permiso.ok) return permiso;
+  const { data, error } = await db
+    .from("citas")
+    .select(COLUMNAS_CITA_ADMIN)
+    .in("estado", ["pendiente", "confirmada"])
+    .lt("inicio", datos.data.fin)
+    .gt("fin", datos.data.inicio)
+    .order("inicio")
+    .limit(500);
+  if (error) return falloBaseDatos("citas_en_periodo", error);
+  return exito(data.map(aCitaAdmin));
+}
+
 // Crea el cierre y devuelve las citas activas que caen dentro, para avisar a la
 // administradora. NO se cancelan solas: ella decide (llamar, mover o cancelar).
 export async function crearCierreCon(
@@ -144,30 +167,9 @@ export async function crearCierreCon(
     .single();
   if (error) return falloBaseDatos("crear_cierre", error);
 
-  const { data: citas, error: errorCitas } = await db
-    .from("citas")
-    .select(
-      "id, inicio, fin, estado, servicio_nombre, precio_centimos, duracion_minutos, perfiles!inner(nombre, telefono)",
-    )
-    .in("estado", ["pendiente", "confirmada"])
-    .lt("inicio", fin)
-    .gt("fin", inicio)
-    .order("inicio");
-  if (errorCitas) return falloBaseDatos("citas_afectadas_por_cierre", errorCitas);
-
-  return exito({
-    cierre: { ...cierre, motivo },
-    citasAfectadas: citas.map((fila) => ({
-      id: fila.id,
-      inicio: fila.inicio,
-      fin: fila.fin,
-      estado: fila.estado as CitaAdmin["estado"],
-      servicioNombre: fila.servicio_nombre,
-      precioCentimos: fila.precio_centimos,
-      duracionMinutos: fila.duracion_minutos,
-      cliente: { nombre: fila.perfiles.nombre, telefono: fila.perfiles.telefono },
-    })),
-  });
+  const citas = await citasActivasEnPeriodoCon(db, { inicio, fin });
+  if (!citas.ok) return citas;
+  return exito({ cierre: { ...cierre, motivo }, citasAfectadas: citas.datos });
 }
 
 export async function eliminarCierreCon(db: ClienteBD, entrada: unknown): Promise<Resultado<null>> {

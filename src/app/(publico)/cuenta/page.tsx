@@ -14,6 +14,7 @@ import { diaYHora } from "@/funcionalidades/citas/logica/fechas";
 import { TEXTO_ESTADO, sePuedeCancelar, textoMargen } from "@/funcionalidades/citas/logica/estados";
 import { BotonCancelar } from "@/funcionalidades/citas/ui/boton-cancelar";
 import { obtenerMiPerfilCon } from "@/funcionalidades/cuentas/datos";
+import { exigirAdministradora } from "@/compartido/sesion";
 import { BotonCerrarSesion } from "@/funcionalidades/cuentas/ui/boton-cerrar-sesion";
 import { FormularioPerfil } from "@/funcionalidades/cuentas/ui/formulario-perfil";
 import { reglasReserva } from "@/funcionalidades/horario/publico";
@@ -38,11 +39,12 @@ const enlace = "font-semibold underline decoration-1 underline-offset-4 hover:de
 // pasar por la capa de datos, que exige usuario, y por RLS en la base de datos.
 async function Cuenta({ parametros }: { parametros: PageProps<"/cuenta">["searchParams"] }) {
   const db = await crearClienteServidor();
-  const [perfil, citas, reglas, { aviso }] = await Promise.all([
+  const [perfil, citas, reglas, { aviso }, administradora] = await Promise.all([
     obtenerMiPerfilCon(db),
     listarMisCitasCon(db),
     reglasReserva(),
     parametros,
+    exigirAdministradora(db),
   ]);
   if (!perfil.ok && perfil.codigo === "sin_sesion") redirect(conVuelta(RUTAS.entrar, RUTAS.cuenta));
   if (!perfil.ok || !citas.ok) throw new Error("No se pudo cargar la cuenta");
@@ -63,6 +65,18 @@ async function Cuenta({ parametros }: { parametros: PageProps<"/cuenta">["search
         </div>
         <EnlaceBoton href={RUTAS.reservar}>Reservar otra cita</EnlaceBoton>
       </div>
+
+      {administradora.ok ? (
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-panel bg-grafito p-5 text-papel">
+          <p className="text-lg font-semibold">Citas, servicios y horario de la peluquería.</p>
+          <Link
+            href={RUTAS.panel}
+            className="inline-flex min-h-12 items-center rounded-control bg-papel px-6 font-bold text-grafito hover:bg-humo focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-papel"
+          >
+            Abrir el panel
+          </Link>
+        </div>
+      ) : null}
 
       {primerValor(aviso) === "contrasena" ? (
         <Aviso tipo="exito">Contraseña cambiada. La próxima vez entra con la nueva.</Aviso>

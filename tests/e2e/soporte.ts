@@ -111,3 +111,39 @@ export async function tabularHasta(page: Page, destino: Locator, maximo = 80) {
   }
   throw new Error("El foco no llegó al elemento con el teclado");
 }
+
+// ---------- Panel ----------
+
+export const administradora = (): Usuario => ({
+  email: variable("PRUEBAS_ADMINISTRADORA_EMAIL"),
+  password: variable("PRUEBAS_ADMINISTRADORA_PASSWORD"),
+});
+
+const visitanteApi = () =>
+  createClient(variable("PRUEBAS_SUPABASE_URL"), variable("PRUEBAS_SUPABASE_PUBLISHABLE_KEY"), {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+
+/** Servicio público por su nombre (id y nombre). */
+export async function servicioPorNombre(nombre: string) {
+  const { data, error } = await visitanteApi()
+    .from("servicios")
+    .select("id, nombre")
+    .eq("nombre", nombre)
+    .single();
+  if (error) throw error;
+  return data;
+}
+
+/** Días con huecos de aquí a dos meses, según la base de datos (como el calendario). */
+export async function diasConHuecosApi(servicioId: number) {
+  const hoy = new Date();
+  const fecha = (d: Date) => d.toISOString().slice(0, 10);
+  const { data, error } = await visitanteApi().rpc("dias_con_huecos", {
+    p_servicio_id: servicioId,
+    p_desde: fecha(new Date(hoy.getTime() + 86_400_000)),
+    p_hasta: fecha(new Date(hoy.getTime() + 60 * 86_400_000)),
+  });
+  if (error) throw error;
+  return data;
+}

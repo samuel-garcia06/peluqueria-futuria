@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatearDuracion, formatearPrecio } from "./formato";
+import { centimosAEuros, eurosACentimos, formatearDuracion, formatearPrecio } from "./formato";
 
 // Intl usa un espacio duro antes del símbolo €; se normaliza para comparar.
 const normal = (texto: string) => texto.replace(/\s/g, " ");
@@ -37,5 +37,30 @@ describe("formatearDuracion", () => {
   it("rechaza duraciones vacías o con decimales", () => {
     expect(() => formatearDuracion(0)).toThrow(RangeError);
     expect(() => formatearDuracion(12.5)).toThrow(RangeError);
+  });
+});
+
+describe("eurosACentimos", () => {
+  it.each([
+    ["28", 2800],
+    ["28,5", 2850],
+    ["28,50", 2850],
+    ["28.05", 2805],
+    [" 120 € ", 12000],
+    ["0", 0],
+  ])("«%s» → %i", (texto, esperado) => {
+    expect(eurosACentimos(texto)).toBe(esperado);
+  });
+
+  it.each(["", "-5", "28,555", "veinte", "1e3", "28,", "123456"])("rechaza «%s»", (texto) => {
+    expect(eurosACentimos(texto)).toBeNull();
+  });
+});
+
+describe("centimosAEuros", () => {
+  it("vuelve al texto del campo", () => {
+    expect(centimosAEuros(2800)).toBe("28");
+    expect(centimosAEuros(2850)).toBe("28,50");
+    expect(centimosAEuros(2805)).toBe("28,05");
   });
 });

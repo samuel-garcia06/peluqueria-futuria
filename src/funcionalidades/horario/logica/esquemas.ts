@@ -27,5 +27,12 @@ export const esquemaCierre = z
 
 export const esquemaId = z.object({ id: idNumerico });
 
+export const esquemaPeriodo = z
+  .object({ inicio: fechaHora, fin: fechaHora })
+  .refine(({ inicio, fin }) => new Date(inicio) < new Date(fin), {
+    path: ["fin"],
+    message: "El final debe ser posterior al inicio.",
+  });
+
 export type EntradaFranja = z.input<typeof esquemaFranja>;
 export type EntradaCierre = z.input<typeof esquemaCierre>;

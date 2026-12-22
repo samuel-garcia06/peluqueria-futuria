@@ -4,7 +4,7 @@ import type { AnchorHTMLAttributes, ComponentPropsWithRef, ReactNode } from "rea
 import { IconoCargando } from "./iconos";
 import { unir } from "./unir";
 
-export type Variante = "primario" | "secundario" | "fantasma";
+export type Variante = "primario" | "secundario" | "fantasma" | "oscuro" | "peligro";
 export type Tamano = "normal" | "compacto" | "grande";
 
 // Estados: normal, ratón encima, foco (anillo visible solo con teclado), pulsado,
@@ -16,6 +16,10 @@ const VARIANTES: Record<Variante, string> = {
     "border border-grafito text-grafito hover:bg-grafito hover:text-papel active:bg-tinta active:text-papel disabled:border-niebla disabled:text-gris disabled:hover:bg-transparent",
   fantasma:
     "text-grafito underline decoration-1 underline-offset-[6px] hover:decoration-2 active:text-tinta disabled:text-gris",
+  // Panel de la peluquería: acción principal sin rojo (el rojo se leería como peligro).
+  oscuro: "bg-grafito text-papel hover:bg-tinta active:bg-tinta disabled:bg-gris",
+  // Confirmar algo que no se puede deshacer (cancelar una cita, quitar un cierre).
+  peligro: "bg-error text-papel hover:bg-[#7f170e] active:bg-[#7f170e] disabled:bg-gris",
 };
 
 const TAMANOS: Record<Tamano, string> = {

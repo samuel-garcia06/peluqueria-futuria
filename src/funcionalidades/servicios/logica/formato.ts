@@ -24,3 +24,20 @@ export function formatearDuracion(minutos: number): string {
   if (horas === 0) return `${resto} min`;
   return resto === 0 ? `${horas} h` : `${horas} h ${resto} min`;
 }
+
+/**
+ * Lo que escribe la peluquera («28», «28,5», «28,50 €») a céntimos. null si no es un precio
+ * válido (negativo, más de dos decimales, letras…).
+ */
+export function eurosACentimos(texto: string): number | null {
+  const limpio = texto.replace(/\s|€/g, "").replace(",", ".");
+  if (!/^\d{1,5}(\.\d{1,2})?$/.test(limpio)) return null;
+  const [euros, decimales = ""] = limpio.split(".");
+  return Number(euros) * 100 + Number(decimales.padEnd(2, "0"));
+}
+
+/** Céntimos al texto de un campo de precio: 2850 → «28,50», 2800 → «28». */
+export const centimosAEuros = (centimos: number) =>
+  centimos % 100 === 0
+    ? String(centimos / 100)
+    : `${Math.floor(centimos / 100)},${String(centimos % 100).padStart(2, "0")}`;

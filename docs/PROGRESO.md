@@ -10,8 +10,8 @@ Se actualiza en cada parada. Estados: ⬜ sin empezar · 🔄 en curso · ⏸️
 | 3     | Backend y API                          | ✅ cerrada              |
 | 4     | Dirección de diseño (elige el usuario) | ✅ cerrada              |
 | 5     | Sistema visual y web pública           | ✅ cerrada              |
-| 6     | Cuentas y reserva de citas             | ⏸️ esperando «seguimos» |
-| 7     | Panel de administración                | ⬜                      |
+| 6     | Cuentas y reserva de citas             | ✅ cerrada              |
+| 7     | Panel de administración                | ⏸️ esperando «seguimos» |
 | 8     | Revisión de seguridad completa         | ⬜                      |
 | 9     | Despliegue en Vercel                   | ⬜                      |
 
@@ -195,8 +195,58 @@ antes del arreglo). Pruebas en navegador 51/51.
 Migración `dias_con_huecos` subida al proyecto de desarrollo (con permiso del usuario);
 integración contra el proyecto remoto 72/72 (+7 que solo corren en local).
 
+## Parte 7 — 2026-12-22
+
+Hecho (panel en /admin, `src/funcionalidades/panel` y `src/app/admin`):
+
+- **Hoy** (lo primero al entrar): fecha, cuántas citas hay hoy y cuántas por confirmar; la
+  próxima cita en una tarjeta oscura con la hora grande y el teléfono como botón; las
+  solicitudes por confirmar agrupadas por día con «Confirmar» y «Cancelar»; la agenda del día
+  en una regla con la marca «Ahora, HH:MM».
+- **Citas**: vista de día (con anterior / siguiente / hoy), de semana (7 columnas en ordenador,
+  lista en móvil; tocar un día abre su vista) y lista con filtros por fechas, estado y búsqueda
+  por nombre o teléfono. Cada cita: clienta, teléfono pulsable, servicio, duración, precio, hora
+  y estado (texto + punto, nunca solo color). Confirmar y «Completada» en un toque; cancelar y
+  «No vino» piden confirmación (el foco va a la opción segura).
+- **Servicios**: crear, editar (precio en euros, se guarda en céntimos), ordenar con flechas,
+  mostrar u ocultar en la web con un interruptor. La web pública se actualiza al momento.
+- **Horario**: franjas por día (añadir, editar, quitar) y cierres de días enteros o de unas
+  horas, con motivo interno. Si un cierre pisa citas, avisa con la lista y sus teléfonos y deja
+  elegir «Bloquear igualmente» o «Cambiar fechas». **Nunca cancela citas solas.**
+- **Acceso**: `exigirPanel()` en el layout (antes de pintar nada del panel) y en cada página.
+  Sin sesión → /entrar y vuelta al panel; con cuenta de cliente → la página 404 normal, sin
+  pistas de que exista un panel. La base de datos vuelve a comprobarlo (RLS y funciones).
+- En /cuenta, la administradora ve un acceso «Abrir el panel».
+- Diseño: misma identidad que la web, pero el rojo sigue reservado al «Reservar» público; el
+  panel usa botones grafito (`oscuro`) y rojo de error solo para acciones destructivas
+  (`peligro`). Nuevo color «aviso» (ámbar oscuro) para «Por confirmar». En móvil, barra inferior
+  con 4 pestañas grandes; en ordenador, barra superior. Esqueletos de carga, estados vacíos y
+  pantalla de error con «Reintentar» en todas las vistas. Al volver a la pestaña, los datos se
+  refrescan solos.
+
+Comprobado:
+
+- Pruebas en navegador 61/61 (escritorio y móvil; 10 nuevas del panel): visitante en /admin →
+  redirige a entrar sin recibir nada del panel; cliente en las 4 rutas del panel → 404 y el HTML
+  no lleva textos del panel, nombres ni teléfonos de otras personas; confirmar y cancelar una
+  cita; crear un servicio y desactivarlo (aparece y desaparece de la portada); bloquear un día con
+  una cita: avisa, la cita sigue «Por confirmar» y el día deja de ofrecerse en /reservar.
+- Integración local 82/82 (nuevas: citas afectadas por un cierre, solo administradora; búsqueda
+  por teléfono); contra el proyecto de desarrollo 75/75 (+7 solo locales). Unit 109/109. Lint,
+  typecheck y formato OK.
+- Capturas a 375 y 1440 px (docs/capturas/parte-7): Hoy, día, diálogo de cancelar, semana, lista,
+  lista vacía, día vacío, servicios con errores de formulario, horario, aviso de cierre y cliente
+  en /admin. Consola sin errores. Corregido tras revisarlas: en ordenador las tarjetas de la
+  columna estrecha de «Hoy» montaban los botones encima del nombre (ahora la tarjeta se adapta a
+  su propio ancho); la tarjeta «Próxima cita» repetía los botones de la lista de debajo.
+- Corregido por las pruebas: dos pruebas usaban el mismo día y se pisaban; ahora cada una tiene
+  su día fijo (contado desde el principio).
+
 ## Decisiones
 
+- Panel: `exigirPanel()` en layout y páginas; un cliente recibe 404 (no «sin permiso») para no
+  delatar el panel. Botones del panel sin rojo de marca. Los cierres nunca cancelan citas.
+- Pruebas en navegador: `preparar-local.sh` crea 16 usuarios e2e (13–16 son del panel).
 - Datos del negocio vacíos → ejemplo «Remolino Peluquería», Ruzafa (Valencia). Todo en docs/PENDIENTE.md.
 - Gestor de paquetes: npm (viene con Node; uno solo para no liar).
 - Cache Components activado (recomendación actual de Next.js): la web pública se cachea con
