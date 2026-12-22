@@ -1,0 +1,32 @@
+# Secretos y variables de entorno: nunca en Git
+.env
+.env.*
+!.env.example
+# Credenciales de los usuarios de prueba (Parte 2)
+.env.test.local
+
+# Dependencias y builds
+node_modules/
+.next/
+out/
+build/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# Pruebas
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+
+# Supabase local
+supabase/.temp/
+supabase/.branches/
+
+# Vercel
+.vercel
+
+# Sistema y editor
+.DS_Store
+*.log

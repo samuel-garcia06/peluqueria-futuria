@@ -1,0 +1,86 @@
+# Peluquería: web pública + reservas + panel
+
+Web de una peluquería con reserva de citas (una sola agenda) y panel para la administradora.
+Next.js (App Router) + TypeScript estricto + Tailwind + Motion + Supabase (Postgres y Auth) + Zod,
+pruebas con Vitest y Playwright, despliegue en Vercel. Zona horaria del negocio: Europe/Madrid.
+
+## Al empezar cada sesión
+
+1. Lee `docs/PROGRESO.md` (dónde vamos y decisiones) y `docs/ENCARGO.md` (encargo literal).
+2. Trabaja solo en la parte en curso. **Al terminar una parte, PARA** y espera a que el usuario
+   escriba «seguimos». No adelantes trabajo de la siguiente.
+3. Parada con formato fijo: qué he hecho · qué he comprobado y resultado · cómo lo revisas (URL y
+   pasos) · qué tienes que hacer a mano · qué queda pendiente o dudoso. Actualiza PROGRESO.md.
+4. Commit al cerrar cada parte, mensaje en español. Nunca push ni despliegue sin permiso.
+
+## Comunicación
+
+- Español, sin jerga. El usuario no es programador experto: pasos manuales exactos.
+- Nunca pedir contraseñas ni claves en el chat: indicar el archivo o panel donde ponerlas.
+- Dato que falte → ejemplo marcado `EJEMPLO` en el código y apuntado en `docs/PENDIENTE.md`.
+- Antes de usar APIs de Next.js, Supabase, Tailwind o Vercel, consultar su documentación oficial actual.
+- Proyecto educativo: sin planes de pago. **No usar el correo de serie de Supabase.**
+- Dependencias nuevas: solo las del encargo; cualquier otra, explicarla en una frase antes.
+
+## Comandos (desde la Parte 1)
+
+```
+npm run dev         # servidor local
+npm run build       # build de producción
+npm run lint        # linter
+npm run typecheck   # TypeScript
+npm test            # Vitest (lógica y permisos)
+npm run test:e2e    # Playwright
+```
+
+## Estructura
+
+```
+src/app/                 rutas (finas: componen funcionalidades)
+src/funcionalidades/     citas/ servicios/ cuentas/ panel/
+  <f>/ui/                componentes de interfaz
+  <f>/logica/            reglas de negocio puras y esquemas Zod
+  <f>/datos/             acceso a datos, solo servidor (`import "server-only"`)
+  <f>/acciones.ts        Server Actions
+src/compartido/          componentes base, clientes Supabase, formato de resultado, utilidades
+src/config/negocio.ts    único sitio con nombre, dirección, contacto y redes
+supabase/migrations/     migraciones SQL versionadas · supabase/seed.sql datos iniciales
+tests/                   permisos/ (Vitest contra Supabase) · e2e/ (Playwright)
+docs/                    ENCARGO, PROGRESO, PENDIENTE, SEGURIDAD, DESPLIEGUE
+```
+
+## Convenciones
+
+- Nombres del dominio en español (citas, servicios, cierres). Funciones cortas, sin código muerto.
+- Comentarios en español solo para el porqué: reglas de negocio, seguridad, decisiones raras.
+- Precios en céntimos (enteros). Fechas en `timestamptz`; cálculos de día y hora en Europe/Madrid.
+- Resultado único de acciones: `{ ok: true, datos } | { ok: false, mensaje }`. Mensaje claro en
+  español para el usuario; detalle técnico solo en registros y sin datos personales.
+- Límites de reserva (2 h antelación, 60 días vista, 3 citas activas, 24 h para cancelar) en un
+  único sitio de la base de datos.
+
+## Seguridad: base de datos (Parte 2)
+
+- La clave publicable es pública: **las reglas viven en PostgreSQL**; la web las repite solo para dar mensajes.
+- RLS en todas las tablas, una política por operación y rol. GRANT explícitos y mínimos.
+- Rol de administradora solo en `private.administradoras` (esquema no expuesto). Nunca en
+  `perfiles` ni en `user_metadata`.
+- Citas: sin INSERT/UPDATE/DELETE directos. Solo vía funciones `huecos_disponibles`,
+  `reservar_cita`, `cancelar_mi_cita`, `cambiar_estado_cita`. El cliente sale de `auth.uid()`;
+  precio, duración y fin se calculan en el servidor.
+- Restricción de exclusión: dos citas pendiente/confirmada no se solapan. Límite de 3 citas
+  resistente a peticiones simultáneas.
+- SECURITY DEFINER: `search_path = ''`, nombres con esquema, comprobación de permisos dentro,
+  `REVOKE EXECUTE ... FROM PUBLIC` antes de conceder.
+- La app **no usa** la clave secreta (`sb_secret_...`/service_role). Si parece necesaria: parar y explicar.
+- Pruebas de permisos solo contra el proyecto de desarrollo (o Supabase local).
+
+## Seguridad: servidor (Parte 3)
+
+- Clientes con `@supabase/ssr`; `proxy.ts` solo refresca sesión y redirige por comodidad, **no protege**.
+- Sesión con `getClaims()` o `getUser()`, **nunca `getSession()`** en servidor.
+- Comprobar permisos dentro de cada página privada, Server Action y Route Handler.
+- Validar toda entrada con Zod en el servidor (mismos esquemas en formularios).
+- Devolver solo los campos que la pantalla necesita. Nada con datos de usuario en caché compartida.
+- Redirecciones tras login: solo rutas internas. Mensajes de auth que no revelen si un email existe.
+- `.env.local` nunca en Git; `.env.example` sin valores reales.
