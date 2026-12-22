@@ -1,0 +1,82 @@
+import { z } from "zod";
+
+// Un valor vacío en .env ("CLAVE=") cuenta como ausente, para avisar de que falta.
+const texto = (mensaje: string) =>
+  z.preprocess(
+    (valor) => (typeof valor === "string" && valor.trim() === "" ? undefined : valor),
+    z.string({ error: mensaje }).trim(),
+  );
+
+const esLocal = (url: URL) => ["localhost", "127.0.0.1"].includes(url.hostname);
+
+const urlSegura = (nombre: string) =>
+  texto("falta").pipe(
+    z.url({ error: "no es una URL válida (debe empezar por https://)" }).refine(
+      (valor) => {
+        // Zod sigue con este paso aunque la URL sea inválida; ese error ya está avisado arriba.
+        if (!URL.canParse(valor)) return true;
+        const url = new URL(valor);
+        // http solo se admite en local (Supabase con Docker y el servidor de desarrollo).
+        return url.protocol === "https:" || (url.protocol === "http:" && esLocal(url));
+      },
+      { error: `${nombre} debe usar https:// (http:// solo en localhost)` },
+    ),
+  );
+
+const clavePublicable = texto("falta").superRefine((valor, ctx) => {
+  // Error grave y frecuente: pegar la clave secreta, que daría acceso total a la base de datos.
+  if (valor.startsWith("sb_secret_")) {
+    ctx.addIssue({
+      code: "custom",
+      message:
+        "¡has pegado la clave SECRETA! Bórrala de aquí ahora y usa la publicable (sb_publishable_...)",
+    });
+  } else if (valor.startsWith("eyJ")) {
+    ctx.addIssue({
+      code: "custom",
+      message: "es la clave antigua «anon»; usa la nueva publicable (sb_publishable_...)",
+    });
+  } else if (!valor.startsWith("sb_publishable_")) {
+    ctx.addIssue({ code: "custom", message: "debe empezar por sb_publishable_" });
+  }
+});
+
+export const esquemaEntorno = z.object({
+  NEXT_PUBLIC_SUPABASE_URL: urlSegura("NEXT_PUBLIC_SUPABASE_URL"),
+  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: clavePublicable,
+  NEXT_PUBLIC_SITE_URL: urlSegura("NEXT_PUBLIC_SITE_URL"),
+  // Opcional hasta la Parte 6, cuando se activa el CAPTCHA de Turnstile.
+  NEXT_PUBLIC_TURNSTILE_SITE_KEY: texto("no es válida").optional(),
+});
+
+export type Entorno = z.infer<typeof esquemaEntorno>;
+
+export class ErrorEntorno extends Error {
+  override name = "ErrorEntorno";
+}
+
+export function validarEntorno(fuente: Record<string, string | undefined>): Entorno {
+  const resultado = esquemaEntorno.safeParse(fuente);
+  if (resultado.success) return resultado.data;
+
+  const lineas = resultado.error.issues.map(
+    (fallo) => `  - ${fallo.path.join(".")}: ${fallo.message}`,
+  );
+  throw new ErrorEntorno(
+    [
+      "Faltan variables de entorno o no son válidas:",
+      ...lineas,
+      "Revísalas en el archivo .env.local (tienes un modelo en .env.example).",
+    ].join("\n"),
+  );
+}
+
+// Next.js solo incrusta las variables NEXT_PUBLIC_ en el código del navegador cuando se
+// escriben literalmente como process.env.NOMBRE; por eso no se pasa process.env entero.
+export const entorno = (): Entorno =>
+  validarEntorno({
+    NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
+    NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+    NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
+    NEXT_PUBLIC_TURNSTILE_SITE_KEY: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY,
+  });

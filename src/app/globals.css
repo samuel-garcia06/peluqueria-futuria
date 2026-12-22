@@ -1,0 +1,18 @@
+@import "tailwindcss";
+
+/* Provisional: los tokens de diseño definitivos llegan en la Parte 5. */
+:root {
+  --fondo: #ffffff;
+  --texto: #171717;
+}
+
+@theme inline {
+  --color-fondo: var(--fondo);
+  --color-texto: var(--texto);
+}
+
+body {
+  background: var(--fondo);
+  color: var(--texto);
+  font-family: system-ui, sans-serif;
+}

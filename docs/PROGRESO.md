@@ -2,18 +2,18 @@
 
 Se actualiza en cada parada. Estados: ⬜ sin empezar · 🔄 en curso · ⏸️ terminada, esperando «seguimos» · ✅ cerrada.
 
-| Parte | Tema | Estado |
-|---|---|---|
-| 0 | Contexto y CLAUDE.md | ⏸️ esperando «seguimos» |
-| 1 | Base del proyecto | ⬜ |
-| 2 | Base de datos y permisos | ⬜ |
-| 3 | Backend y API | ⬜ |
-| 4 | Dirección de diseño (elige el usuario) | ⬜ |
-| 5 | Sistema visual y web pública | ⬜ |
-| 6 | Cuentas y reserva de citas | ⬜ |
-| 7 | Panel de administración | ⬜ |
-| 8 | Revisión de seguridad completa | ⬜ |
-| 9 | Despliegue en Vercel | ⬜ |
+| Parte | Tema                                   | Estado                  |
+| ----- | -------------------------------------- | ----------------------- |
+| 0     | Contexto y CLAUDE.md                   | ⏸️ esperando «seguimos» |
+| 1     | Base del proyecto                      | ⬜                      |
+| 2     | Base de datos y permisos               | ⬜                      |
+| 3     | Backend y API                          | ⬜                      |
+| 4     | Dirección de diseño (elige el usuario) | ⬜                      |
+| 5     | Sistema visual y web pública           | ⬜                      |
+| 6     | Cuentas y reserva de citas             | ⬜                      |
+| 7     | Panel de administración                | ⬜                      |
+| 8     | Revisión de seguridad completa         | ⬜                      |
+| 9     | Despliegue en Vercel                   | ⬜                      |
 
 ## Parte 0 — 2026-12-22
 
@@ -27,10 +27,31 @@ como dependencia de desarrollo en la Parte 2).
 Skills y plugins: ver «Herramientas» abajo. Plugins `frontend-design` y `playwright` instalados por el
 usuario en este proyecto.
 
+## Parte 1 — 2026-12-22
+
+Hecho: Next.js 16.5.3 (App Router, Turbopack, Cache Components, typedRoutes), React 19.3,
+TypeScript estricto (+ noUncheckedIndexedAccess), Tailwind 4.3, ESLint 10 + Prettier,
+Vitest 5, Playwright 1.66 (Chromium, proyectos «escritorio» y «movil»), Zod 4.
+Datos del negocio en src/config/negocio.ts. Variables validadas al arrancar (src/config/entorno.ts,
+llamado desde next.config.ts). Portada provisional.
+
+Comprobado: lint, format:check, typecheck, test (16/16), build y test:e2e (2/2) en verde;
+npm audit sin vulnerabilidades; .env.local ignorado por Git; dev se detiene y nombra la
+variable que falta o que está mal (incluida la clave secreta pegada por error).
+
+Pendiente del usuario: crear el proyecto Supabase de desarrollo y rellenar .env.local.
+
 ## Decisiones
 
 - Datos del negocio vacíos → ejemplo «Remolino Peluquería», Ruzafa (Valencia). Todo en docs/PENDIENTE.md.
 - Gestor de paquetes: npm (viene con Node; uno solo para no liar).
+- Cache Components activado (recomendación actual de Next.js): la web pública se cachea con
+  `use cache` y se refresca por etiquetas cuando la administradora cambia algo.
+- Dependencias extra (aprobadas por ser herramientas del encargo): Prettier (formateador),
+  prettier-plugin-tailwindcss (ordena las clases de Tailwind), eslint-config-prettier (evita
+  choques entre linter y formateador), @testing-library, jsdom y vite-tsconfig-paths (los pide la
+  guía oficial de Vitest para Next.js).
+- La validación de variables se salta solo en `next typegen` (generar tipos no las necesita).
 - Duraciones de servicio en múltiplos de 15 min para encajar con la rejilla de reservas.
 - Proyecto con fines educativos: no se tienen en cuenta planes de pago ni uso comercial
   (Vercel Hobby y Supabase gratuito valen).

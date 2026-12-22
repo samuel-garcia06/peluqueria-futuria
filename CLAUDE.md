@@ -7,6 +7,7 @@ pruebas con Vitest y Playwright, despliegue en Vercel. Zona horaria del negocio:
 ## Al empezar cada sesión
 
 1. Lee `docs/PROGRESO.md` (dónde vamos y decisiones) y `docs/ENCARGO.md` (encargo literal).
+   Lee también `AGENTS.md`: la documentación de esta versión de Next.js está en `node_modules/next/dist/docs/`.
 2. Trabaja solo en la parte en curso. **Al terminar una parte, PARA** y espera a que el usuario
    escriba «seguimos». No adelantes trabajo de la siguiente.
 3. Parada con formato fijo: qué he hecho · qué he comprobado y resultado · cómo lo revisas (URL y
@@ -22,15 +23,16 @@ pruebas con Vitest y Playwright, despliegue en Vercel. Zona horaria del negocio:
 - Proyecto educativo: sin planes de pago. **No usar el correo de serie de Supabase.**
 - Dependencias nuevas: solo las del encargo; cualquier otra, explicarla en una frase antes.
 
-## Comandos (desde la Parte 1)
+## Comandos
 
 ```
-npm run dev         # servidor local
+npm run dev         # servidor local (falla con mensaje claro si falta una variable de .env.local)
 npm run build       # build de producción
-npm run lint        # linter
-npm run typecheck   # TypeScript
+npm run lint        # ESLint
+npm run typecheck   # next typegen + tsc
 npm test            # Vitest (lógica y permisos)
-npm run test:e2e    # Playwright
+npm run test:e2e    # Playwright sobre el build (escritorio y móvil)
+npm run format      # Prettier (format:check para solo comprobar)
 ```
 
 ## Estructura
@@ -44,6 +46,7 @@ src/funcionalidades/     citas/ servicios/ cuentas/ panel/
   <f>/acciones.ts        Server Actions
 src/compartido/          componentes base, clientes Supabase, formato de resultado, utilidades
 src/config/negocio.ts    único sitio con nombre, dirección, contacto y redes
+src/config/entorno.ts    validación de variables de entorno (Zod)
 supabase/migrations/     migraciones SQL versionadas · supabase/seed.sql datos iniciales
 tests/                   permisos/ (Vitest contra Supabase) · e2e/ (Playwright)
 docs/                    ENCARGO, PROGRESO, PENDIENTE, SEGURIDAD, DESPLIEGUE
