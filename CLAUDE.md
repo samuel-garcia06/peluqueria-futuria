@@ -82,6 +82,9 @@ docs/                    ENCARGO, PROGRESO, PENDIENTE, SEGURIDAD, DESPLIEGUE
 - Pruebas de permisos solo contra el proyecto de desarrollo (o Supabase local).
 - Supabase local usa puertos 586xx (API 58621, BD 58622, Studio 58623, Mailpit 58624): el
   usuario tiene otros proyectos Supabase en los puertos por defecto. No pararlos.
+- CLI contra el proyecto remoto: siempre `./scripts/supabase.sh …` (sesión propia en
+  ~/.config/supabase-peluqueria; la CLI global del usuario es de otra cuenta). Proyecto de
+  desarrollo enlazado: zsnkdquwumuswvsxwoao. Cambios remotos solo con permiso del usuario.
 - Tabla de permisos en `docs/PERMISOS.md`: mantenerla al día si cambia una política.
 
 ## Seguridad: servidor (Parte 3)

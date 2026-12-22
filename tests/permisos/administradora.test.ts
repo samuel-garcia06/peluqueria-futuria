@@ -12,7 +12,11 @@ describe("administradora", () => {
     const { a, b, admin } = usuarios;
     const servicio = await servicioCorto(a.db);
     const { huecos } = await diaConHuecos(a.db, servicio.id, 1);
-    await a.db.rpc("reservar_cita", { p_servicio_id: servicio.id, p_inicio: huecos[0] });
+    const reserva = await a.db.rpc("reservar_cita", {
+      p_servicio_id: servicio.id,
+      p_inicio: huecos[0],
+    });
+    expect(reserva.error).toBeNull();
 
     const citas = await admin.db.from("citas").select("cliente_id").eq("cliente_id", a.id);
     expect(citas.data?.length).toBeGreaterThan(0);

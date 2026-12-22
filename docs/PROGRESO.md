@@ -2,18 +2,18 @@
 
 Se actualiza en cada parada. Estados: ⬜ sin empezar · 🔄 en curso · ⏸️ terminada, esperando «seguimos» · ✅ cerrada.
 
-| Parte | Tema                                   | Estado      |
-| ----- | -------------------------------------- | ----------- |
-| 0     | Contexto y CLAUDE.md                   | ✅ cerrada  |
-| 1     | Base del proyecto                      | ✅ cerrada  |
-| 2     | Base de datos y permisos               | 🔄 en curso |
-| 3     | Backend y API                          | ⬜          |
-| 4     | Dirección de diseño (elige el usuario) | ⬜          |
-| 5     | Sistema visual y web pública           | ⬜          |
-| 6     | Cuentas y reserva de citas             | ⬜          |
-| 7     | Panel de administración                | ⬜          |
-| 8     | Revisión de seguridad completa         | ⬜          |
-| 9     | Despliegue en Vercel                   | ⬜          |
+| Parte | Tema                                   | Estado                  |
+| ----- | -------------------------------------- | ----------------------- |
+| 0     | Contexto y CLAUDE.md                   | ✅ cerrada              |
+| 1     | Base del proyecto                      | ✅ cerrada              |
+| 2     | Base de datos y permisos               | ⏸️ esperando «seguimos» |
+| 3     | Backend y API                          | ⬜                      |
+| 4     | Dirección de diseño (elige el usuario) | ⬜                      |
+| 5     | Sistema visual y web pública           | ⬜                      |
+| 6     | Cuentas y reserva de citas             | ⬜                      |
+| 7     | Panel de administración                | ⬜                      |
+| 8     | Revisión de seguridad completa         | ⬜                      |
+| 9     | Despliegue en Vercel                   | ⬜                      |
 
 ## Parte 0 — 2026-12-22
 
@@ -41,16 +41,20 @@ variable que falta o que está mal (incluida la clave secreta pegada por error).
 
 Pendiente del usuario: crear el proyecto Supabase de desarrollo y rellenar .env.local.
 
-## Parte 2 — 2026-12-22 (en curso)
+## Parte 2 — 2026-12-22
 
-Hecho: 3 migraciones (esquema, funciones de citas, permisos), seed con servicios y horario
-EJEMPLO, docs/PERMISOS.md, 32 pruebas de permisos (tests/permisos) y scripts/pruebas-locales.sh.
-Comprobado en Supabase local (Docker): migraciones desde cero sin errores, 32/32 pruebas,
-prueba de mutación (abrir INSERT en citas → la prueba lo detecta), advisors sin avisos de
-seguridad salvo INFO justificados.
-Falta: el usuario autoriza la CLI, enlaza el proyecto de desarrollo, aplica migraciones, crea
-los 3 usuarios y la administradora y rellena .env.test.local; después, pruebas y Security
-Advisor contra el proyecto de desarrollo.
+Hecho: 4 migraciones (esquema, funciones de citas, permisos, endurecer función de Supabase),
+seed con servicios y horario EJEMPLO, docs/PERMISOS.md (tabla + Security Advisor), 32 pruebas
+de permisos (tests/permisos), scripts/pruebas-locales.sh y scripts/supabase.sh.
+Proyecto de desarrollo (zsnkdquwumuswvsxwoao, West EU Ireland): migraciones y seed aplicados con
+la CLI; «Confirm email» desactivado; 3 usuarios de prueba creados por la API de registro con
+contraseñas aleatorias en .env.test.local; administradora asignada por SQL.
+
+Comprobado: migraciones desde cero en local sin errores; local 32/32; desarrollo 29/29 (+3 de
+registro que solo corren en local); prueba de mutación detectada; Security Advisor revisado
+(un aviso resuelto, el resto justificado en docs/PERMISOS.md). Lint, typecheck, unit y build OK.
+Un fallo intermitente en una ejecución local no se pudo reproducir (5 ejecuciones limpias
+después); se endurecieron las pruebas sensibles al reloj.
 
 ## Decisiones
 
@@ -69,6 +73,8 @@ Advisor contra el proyecto de desarrollo.
   (no bloquea el registro) y reservar_cita exige perfil completo.
 - Motivo de los cierres oculto con permisos por columna; la administradora lo lee con
   cierres_con_motivo().
+- La CLI remota usa una sesión aislada (scripts/supabase.sh) para no pisar la de otra cuenta.
+- Se reutilizó el proyecto Supabase ya creado (vacío) en vez de crear otro.
 - Duraciones de servicio: múltiplos de 5 min (entre 5 y 600) en la base de datos.
 - Duraciones de servicio en múltiplos de 15 min para encajar con la rejilla de reservas.
 - Proyecto con fines educativos: no se tienen en cuenta planes de pago ni uso comercial

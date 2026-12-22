@@ -49,6 +49,14 @@ Duraciones en múltiplos de 15 minutos, porque las citas empiezan en una rejilla
 | Tratamiento | Hidratación profunda           | 25 €   | 30 min   |
 | Tratamiento | Alisado de keratina            | 120 €  | 180 min  |
 
+## Ajustes del proyecto Supabase de desarrollo
+
+- **«Confirm email» desactivado** (Authentication → Sign In / Providers) para crear los usuarios
+  de prueba sin enviar correos de Supabase. Revisar en la Parte 6, cuando haya SMTP propio.
+- Usuarios de prueba: cliente-a@example.com, cliente-b@example.com y
+  administradora@example.com. Contraseñas solo en `.env.test.local`. No deben existir en producción.
+- Protección contra contraseñas filtradas: solo plan Pro (aviso justificado en docs/PERMISOS.md).
+
 ## Contenido que se añadirá en partes posteriores
 
 - Opiniones de clientes: textos de ejemplo claramente marcados (Parte 5). Sustituir por reseñas reales.

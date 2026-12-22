@@ -175,6 +175,9 @@ describe("reservas", () => {
     await cancelarCitasActivas(admin, [a.id]);
     const servicio = await servicioCorto(a.db);
     const limite = Date.now() + 24 * 3_600_000;
+    // 5 minutos de margen sobre las 2 h mínimas: si no, el reloj puede cruzar el límite
+    // entre consultar el hueco y reservarlo.
+    const desde = Date.now() + (2 * 60 + 5) * 60_000;
     const candidatos: string[] = [];
     for (const dias of [0, 1]) {
       const fecha = new Date(Date.now() + dias * 86_400_000).toISOString().slice(0, 10);
@@ -182,7 +185,11 @@ describe("reservas", () => {
         p_servicio_id: servicio.id,
         p_fecha: fecha,
       });
-      candidatos.push(...((data as string[]) ?? []).filter((h) => new Date(h).getTime() < limite));
+      candidatos.push(
+        ...((data as string[]) ?? []).filter(
+          (h) => new Date(h).getTime() > desde && new Date(h).getTime() < limite,
+        ),
+      );
     }
     if (candidatos.length === 0) {
       console.warn(
@@ -190,7 +197,8 @@ describe("reservas", () => {
       );
       return;
     }
-    const { data } = await reservar(a.db, servicio.id, candidatos[0]!);
+    const { data, error } = await reservar(a.db, servicio.id, candidatos[0]!);
+    expect(error, "la reserva de menos de 24 h debería entrar").toBeNull();
     esperarError(
       (await a.db.rpc("cancelar_mi_cita", { p_cita_id: (data as Cita).id })).error,
       "cancelacion_tardia",
