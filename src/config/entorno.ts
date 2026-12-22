@@ -44,13 +44,31 @@ const clavePublicable = texto("falta").superRefine((valor, ctx) => {
   }
 });
 
-export const esquemaEntorno = z.object({
-  NEXT_PUBLIC_SUPABASE_URL: urlSegura("NEXT_PUBLIC_SUPABASE_URL"),
-  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: clavePublicable,
-  NEXT_PUBLIC_SITE_URL: urlSegura("NEXT_PUBLIC_SITE_URL"),
-  // Opcional hasta la Parte 6, cuando se activa el CAPTCHA de Turnstile.
-  NEXT_PUBLIC_TURNSTILE_SITE_KEY: vacioComoAusente(z.string().trim().optional()),
-});
+// Claves de prueba oficiales de Cloudflare Turnstile (1x…, 2x…, 3x… seguidas de ceros).
+export const esClavePruebaTurnstile = (clave: string) => /^[123]x0{20}[A-F]{2}$/.test(clave);
+
+export const esquemaEntorno = z
+  .object({
+    NEXT_PUBLIC_SUPABASE_URL: urlSegura("NEXT_PUBLIC_SUPABASE_URL"),
+    NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: clavePublicable,
+    NEXT_PUBLIC_SITE_URL: urlSegura("NEXT_PUBLIC_SITE_URL"),
+    // Clave pública del CAPTCHA (Cloudflare Turnstile). En tu ordenador vale la de prueba.
+    NEXT_PUBLIC_TURNSTILE_SITE_KEY: texto(
+      "falta (en tu ordenador usa la de prueba: 1x00000000000000000000AA)",
+    ),
+  })
+  .superRefine((valores, ctx) => {
+    // Una clave de prueba deja pasar a cualquiera: nunca en la web publicada.
+    if (!URL.canParse(valores.NEXT_PUBLIC_SITE_URL)) return;
+    const local = esLocal(new URL(valores.NEXT_PUBLIC_SITE_URL));
+    if (!local && esClavePruebaTurnstile(valores.NEXT_PUBLIC_TURNSTILE_SITE_KEY)) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["NEXT_PUBLIC_TURNSTILE_SITE_KEY"],
+        message: "es una clave de PRUEBA: en la web publicada usa la clave real de Cloudflare",
+      });
+    }
+  });
 
 export type Entorno = z.infer<typeof esquemaEntorno>;
 

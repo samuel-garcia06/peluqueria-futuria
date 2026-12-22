@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { negocio } from "@/config/negocio";
-import { RUTAS, SIN_PRECARGA } from "@/compartido/rutas";
+import { RUTAS } from "@/compartido/rutas";
 import { EnlaceBoton } from "@/compartido/ui/boton";
 import corteTijera from "@/compartido/fotos/corte-tijera.jpg";
 import { enlaceTelefono } from "../enlaces";
@@ -37,7 +37,7 @@ export function Hero() {
           </span>
         </h1>
         <div className="flex animate-aparece flex-wrap items-center gap-x-6 gap-y-3 [animation-delay:300ms]">
-          <EnlaceBoton href={RUTAS.reservar} {...SIN_PRECARGA} tamano="grande">
+          <EnlaceBoton href={RUTAS.reservar} tamano="grande">
             Reservar cita
           </EnlaceBoton>
           <a

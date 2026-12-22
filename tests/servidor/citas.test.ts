@@ -2,8 +2,10 @@ import { describe, expect, it } from "vitest";
 import {
   cambiarEstadoCitaCon,
   cancelarMiCitaCon,
+  consultarDiasConHuecosCon,
   consultarHuecosCon,
   listarCitasAdminCon,
+  obtenerMiCitaCon,
   listarMisCitasCon,
   reservarCitaCon,
 } from "@/funcionalidades/citas/datos";
@@ -198,6 +200,82 @@ describe("servidor: citas", () => {
         codigo: "sin_sesion",
       });
       expect(await listarCitasAdminCon(u.a.db, periodo())).toMatchObject({ codigo: "sin_permiso" });
+    });
+  });
+
+  describe("consultar días con huecos", () => {
+    const hoy = () => new Date().toISOString().slice(0, 10);
+    const enDias = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
+
+    it("válido y sin sesión: coincide con los huecos de cada día", async () => {
+      const servicio = await servicioCorto(visitante);
+      const r = await consultarDiasConHuecosCon(visitante, {
+        servicioId: servicio.id,
+        desde: hoy(),
+        hasta: enDias(14),
+      });
+      expect(r.ok).toBe(true);
+      if (!r.ok) return;
+      expect(r.datos.length).toBeGreaterThan(0);
+      const { fecha } = await diaConHuecos(visitante, servicio.id, 1);
+      expect(r.datos).toContain(fecha);
+      // Ningún sábado ni domingo (el salón abre de lunes a viernes).
+      for (const dia of r.datos)
+        expect([0, 6]).not.toContain(new Date(`${dia}T12:00:00Z`).getUTCDay());
+    });
+
+    it("inválido: rango al revés o demasiado largo", async () => {
+      const servicio = await servicioCorto(visitante);
+      const alReves = await consultarDiasConHuecosCon(visitante, {
+        servicioId: servicio.id,
+        desde: enDias(5),
+        hasta: hoy(),
+      });
+      expect(alReves).toMatchObject({ ok: false, codigo: "datos_no_validos" });
+      const largo = await consultarDiasConHuecosCon(visitante, {
+        servicioId: servicio.id,
+        desde: hoy(),
+        hasta: enDias(200),
+      });
+      expect(largo).toMatchObject({ ok: false, codigo: "datos_no_validos" });
+    });
+
+    it("la base de datos recorta el rango aunque se la llame directamente", async () => {
+      const servicio = await servicioCorto(visitante);
+      const { data, error } = await visitante.rpc("dias_con_huecos", {
+        p_servicio_id: servicio.id,
+        p_desde: hoy(),
+        p_hasta: enDias(3650),
+      });
+      expect(error).toBeNull();
+      expect((data as string[]).every((dia) => dia <= enDias(63))).toBe(true);
+    });
+  });
+
+  describe("obtener mi cita", () => {
+    it("válido: la dueña la ve", async () => {
+      const { servicio, inicio } = await huecoLibre();
+      const reserva = await reservarCitaCon(u.b.db, { servicioId: servicio.id, inicio });
+      expect(reserva.ok).toBe(true);
+      if (!reserva.ok) return;
+      const r = await obtenerMiCitaCon(u.b.db, { citaId: reserva.datos.id });
+      expect(r).toMatchObject({ ok: true, datos: { id: reserva.datos.id, estado: "pendiente" } });
+
+      // Otra clienta no la ve: responde como si no existiera.
+      const ajena = await obtenerMiCitaCon(u.a.db, { citaId: reserva.datos.id });
+      expect(ajena).toMatchObject({ ok: false, codigo: "no_encontrado" });
+      await cancelarMiCitaCon(u.b.db, { citaId: reserva.datos.id });
+    });
+
+    it("inválido y sin sesión", async () => {
+      expect(await obtenerMiCitaCon(u.a.db, { citaId: "123" })).toMatchObject({
+        ok: false,
+        codigo: "datos_no_validos",
+      });
+      expect(await obtenerMiCitaCon(visitante, { citaId: crypto.randomUUID() })).toMatchObject({
+        ok: false,
+        codigo: "sin_sesion",
+      });
     });
   });
 });

@@ -12,7 +12,21 @@ export type EstadoCita = (typeof ESTADOS_CITA)[number];
 
 export const esquemaConsultaHuecos = z.object({ servicioId: idNumerico, fecha });
 
+// Rango de días que consulta el calendario. La base de datos lo recorta además a 62 días.
+export const esquemaConsultaDias = z
+  .object({ servicioId: idNumerico, desde: fecha, hasta: fecha })
+  .refine(({ desde, hasta }) => desde <= hasta, {
+    path: ["hasta"],
+    message: "La fecha final debe ser posterior a la inicial.",
+  })
+  .refine(({ desde, hasta }) => Date.parse(hasta) - Date.parse(desde) <= 62 * 86_400_000, {
+    path: ["hasta"],
+    message: "Consulta como mucho 62 días.",
+  });
+
 export const esquemaReserva = z.object({ servicioId: idNumerico, inicio: fechaHora });
+
+export const esquemaCitaPropia = z.object({ citaId: idUuid });
 
 export const esquemaCancelacion = z.object({ citaId: idUuid });
 

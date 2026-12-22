@@ -9,8 +9,8 @@ Se actualiza en cada parada. Estados: ⬜ sin empezar · 🔄 en curso · ⏸️
 | 2     | Base de datos y permisos               | ✅ cerrada              |
 | 3     | Backend y API                          | ✅ cerrada              |
 | 4     | Dirección de diseño (elige el usuario) | ✅ cerrada              |
-| 5     | Sistema visual y web pública           | ⏸️ esperando «seguimos» |
-| 6     | Cuentas y reserva de citas             | ⬜                      |
+| 5     | Sistema visual y web pública           | ✅ cerrada              |
+| 6     | Cuentas y reserva de citas             | ⏸️ esperando «seguimos» |
 | 7     | Panel de administración                | ⬜                      |
 | 8     | Revisión de seguridad completa         | ⬜                      |
 | 9     | Despliegue en Vercel                   | ⬜                      |
@@ -140,6 +140,54 @@ Comprobado:
   buenas prácticas 100, SEO 100. Escritorio: 100 en todo. Aviso legal: 98/100/100/100.
 - Lint, typecheck, format, unit 62/62, e2e 24/24 (+2 que solo aplican en móvil).
 
+## Parte 6 — 2026-12-22
+
+Hecho:
+
+- **Cuentas** (`src/funcionalidades/cuentas`, páginas /entrar, /registro, /recuperar,
+  /cuenta/contrasena y ruta /auth/confirmar): registro con nombre, teléfono, email y contraseña;
+  confirmación por email; entrar y salir; recuperar contraseña. Las llamadas van del navegador a
+  Supabase Auth con un token de Cloudflare Turnstile (invisible salvo que haga falta). Los mensajes
+  no dicen si un email tiene cuenta. Tras entrar solo se vuelve a rutas de la propia web.
+  Plantillas de correo en español (`supabase/plantillas`).
+- **Reserva en 3 pasos** (/reservar): servicio, día y hora, confirmar. Calendario con los días
+  sin huecos desactivados (nueva función `dias_con_huecos`), horas en mañana y tarde, «Primer
+  hueco libre», resumen siempre visible (servicio, duración, precio, día, hora). Sin sesión se
+  ven los huecos y la cuenta se pide al confirmar; la elección viaja en la URL y en el navegador,
+  así que sigue ahí tras entrar o tras confirmar el email. Si el hueco se ocupa, se avisa y se
+  ofrecen otros sin perder servicio ni día. Doble envío bloqueado. Estados de carga, vacío y
+  error. Pantalla final con «pendiente de confirmar», detalles, «Cómo llegar» y «Añadir al
+  calendario» (archivo .ics y Google Calendar).
+- **Mi cuenta** (/cuenta): próximas y pasadas, estado visible, cancelar con diálogo de
+  confirmación (el foco va a «No, mantenerla»); con menos de 24 horas explica por qué no se puede
+  y da el teléfono. Editar nombre y teléfono, cambiar contraseña, cerrar sesión.
+- Pruebas en navegador contra **Supabase local** (`npm run test:e2e` → `scripts/e2e-local.sh`):
+  base de datos desde cero, usuarios de prueba y correos atrapados en Mailpit.
+- Textos legales: cookies y privacidad mencionan Turnstile, la reserva guardada en el navegador
+  y el futuro servicio de correo. Pasos manuales en `docs/CORREO.md`.
+
+Comprobado:
+
+- Pruebas en navegador 47/47 (escritorio y móvil; 3 no aplican a un tamaño): reservar con sesión
+  en menos de 30 s desde un servicio de la portada; reservar entrando a mitad (la elección se
+  conserva); hueco ocupado por otra persona justo antes de confirmar; cancelar con confirmación;
+  todo el recorrido solo con teclado; registro + confirmación con el enlace del correo;
+  recuperación de contraseña con el enlace del correo y entrada con la nueva; email repetido sin
+  delatarlo; mismo mensaje para email inexistente y contraseña mal; redirección externa
+  rechazada; enlace caducado; /cuenta sin sesión vuelve tras entrar. La verificación de
+  Turnstile se ejecuta de verdad (claves de prueba de Cloudflare).
+- Integración local 79/79 (nuevas: días con huecos, «mi cita» solo para su dueña, registro con
+  CAPTCHA obligatorio, email sin confirmar no entra). Unit 83/83. Lint, typecheck y formato OK.
+- Capturas a 375 y 1440 px de los 11 pasos (docs/capturas/parte-6), consola sin errores.
+  Corregido tras revisarlas: aviso de «menos de 24 horas» apretado en una línea en escritorio,
+  indicador de pasos partido en dos líneas en móvil.
+- Corregido por las pruebas: el diálogo de cancelar no ponía el foco en la opción segura (React no
+  escribe `autofocus`); Next.js avisaba de leer la hora mientras prepara la página
+  (`connection()` en el cliente con sesión y en `ahoraMs()`).
+
+Sin hacer: migración `dias_con_huecos` sin subir al proyecto de desarrollo (espera permiso);
+integración contra el proyecto remoto sin repetir por eso mismo.
+
 ## Decisiones
 
 - Datos del negocio vacíos → ejemplo «Remolino Peluquería», Ruzafa (Valencia). Todo en docs/PENDIENTE.md.
@@ -192,9 +240,19 @@ Comprobado:
   tokens de Tailwind.
 - Proyecto con fines educativos: no se tienen en cuenta planes de pago ni uso comercial
   (Vercel Hobby y Supabase gratuito valen).
-- No se usa el correo de serie de Supabase. Propuesta (se decide en la Parte 6): en desarrollo,
-  Supabase local con Docker, que atrapa los correos en un buzón local sin enviarlos; para la
-  versión desplegada, un SMTP propio.
+- No se usa el correo de serie de Supabase. En local, Supabase en Docker con «confirmar email» y
+  verificación antibots activados; los correos se quedan en Mailpit. Proyecto remoto de
+  desarrollo sin confirmación hasta tener SMTP propio; producción con SMTP propio (docs/CORREO.md).
+- Pruebas en navegador contra Supabase local (no contra el proyecto remoto): permiten probar los
+  correos de verdad y no dejan citas de prueba en el proyecto remoto.
+- Claves de prueba de Turnstile en desarrollo; la web no arranca con ellas si la dirección no es
+  localhost.
+- La reserva a medias se guarda en la URL y en el almacenamiento del navegador (24 h): sobrevive
+  al viaje al correo de confirmación, que vuelve sin parámetros (`emailRedirectTo` sin query para
+  que Supabase la acepte en la lista de direcciones permitidas).
+- Calendario: una sola consulta por mes (`dias_con_huecos`, `security invoker`, máximo 63 días)
+  en vez de una por día.
+- Hora actual en el servidor siempre tras `connection()` (Cache Components).
 
 ## Herramientas previstas
 
@@ -211,6 +269,5 @@ Comprobado:
 ## Riesgos abiertos (ver respuesta de la Parte 0)
 
 - Diseño condicionado por datos de ejemplo hasta tener nombre, barrio, estilo y fotos reales.
-- Sin correo de Supabase: confirmación de email y recuperación de contraseña necesitan otra vía
-  de envío (ver decisiones). Hay que elegirla antes de cerrar la Parte 6.
+- Correos a clientes reales: necesitan dominio y SMTP propio (docs/CORREO.md) antes de publicar.
 - Pruebas de permisos contra el proyecto remoto dejan datos; propuesta: además, Supabase local con Docker.

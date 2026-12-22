@@ -35,7 +35,7 @@ export function Cabecera() {
           <Link href={RUTAS.cuenta} {...SIN_PRECARGA} className={`${enlace} hidden lg:inline`}>
             Mi cuenta
           </Link>
-          <EnlaceBoton href={RUTAS.reservar} {...SIN_PRECARGA} tamano="compacto">
+          <EnlaceBoton href={RUTAS.reservar} tamano="compacto">
             <span>
               Reservar<span className="max-sm:sr-only"> cita</span>
             </span>

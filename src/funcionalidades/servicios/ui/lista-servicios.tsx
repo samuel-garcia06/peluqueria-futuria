@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { negocio } from "@/config/negocio";
-import { reservarServicio, SIN_PRECARGA } from "@/compartido/rutas";
+import { reservarServicio } from "@/compartido/rutas";
 import { IconoSiguiente } from "@/compartido/ui/iconos";
 import { EncabezadoSeccion } from "@/funcionalidades/web/ui/encabezado-seccion";
 import { enlaceTelefono } from "@/funcionalidades/web/enlaces";
@@ -50,7 +50,6 @@ export async function ListaServicios() {
                     <li key={s.id}>
                       <Link
                         href={reservarServicio(s.id)}
-                        {...SIN_PRECARGA}
                         className="group -mx-3 grid grid-cols-[1fr_auto_auto] items-baseline gap-x-5 gap-y-1 rounded-control px-3 py-5 transition-colors duration-(--media) hover:bg-espejo focus-visible:outline-3 focus-visible:outline-grafito sm:gap-x-8"
                       >
                         <span className="text-lg font-bold text-tinta">{s.nombre}</span>

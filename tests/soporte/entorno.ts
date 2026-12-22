@@ -23,6 +23,8 @@ const esquema = z.object({
   clienteA: z.object({ email: z.email(), password: z.string().min(1) }),
   clienteB: z.object({ email: z.email(), password: z.string().min(1) }),
   administradora: z.object({ email: z.email(), password: z.string().min(1) }),
+  // Buzón de Mailpit (solo Supabase local): ahí llegan los correos de confirmación.
+  correo: z.url().optional(),
 });
 
 export const entorno = esquema.parse({
@@ -31,6 +33,7 @@ export const entorno = esquema.parse({
   clienteA: credencial("PRUEBAS_CLIENTE_A"),
   clienteB: credencial("PRUEBAS_CLIENTE_B"),
   administradora: credencial("PRUEBAS_ADMINISTRADORA"),
+  correo: process.env.PRUEBAS_CORREO_URL || undefined,
 });
 
 // Algunas pruebas (registro con metadatos manipulados) crean usuarios nuevos: solo se

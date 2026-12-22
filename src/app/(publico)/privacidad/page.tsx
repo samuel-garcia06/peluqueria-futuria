@@ -49,6 +49,14 @@ export default function Privacidad() {
       <ul>
         <li>Supabase: base de datos y cuentas, en servidores de la Unión Europea (Irlanda).</li>
         <li>
+          Cloudflare (Turnstile): comprueba que los formularios de cuenta los rellena una persona.
+          Recibe datos técnicos del navegador, como la IP. [Revisar garantías aplicables].
+        </li>
+        <li>
+          El servicio de envío de correo que se contrate para los mensajes de la cuenta
+          (confirmación y cambio de contraseña). [Completar cuando se elija].
+        </li>
+        <li>
           Vercel: alojamiento de la web. Puede implicar transferencias fuera de la UE con las
           garantías que prevé el RGPD. [Revisar garantías aplicables].
         </li>

@@ -18,7 +18,9 @@ export default defineConfig({
   webServer: {
     command: `npm run build && npm run start -- --port ${PUERTO}`,
     url: baseURL,
-    reuseExistingServer: !process.env.CI,
+    // Con Supabase local (scripts/e2e-local.sh) siempre se compila de nuevo: un servidor que
+    // ya estuviera abierto apuntaría a otra base de datos.
+    reuseExistingServer: !process.env.CI && !process.env.E2E_LOCAL,
     timeout: 180_000,
   },
 });

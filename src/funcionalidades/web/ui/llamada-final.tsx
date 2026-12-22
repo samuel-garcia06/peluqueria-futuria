@@ -1,5 +1,5 @@
 import { negocio } from "@/config/negocio";
-import { RUTAS, SIN_PRECARGA } from "@/compartido/rutas";
+import { RUTAS } from "@/compartido/rutas";
 import { EnlaceBoton } from "@/compartido/ui/boton";
 import { reglasReserva } from "@/funcionalidades/horario/publico";
 import { enlaceTelefono } from "../enlaces";
@@ -22,7 +22,6 @@ export async function LlamadaFinal() {
         <div className="al-entrar flex flex-wrap items-center gap-x-6 gap-y-3 lg:justify-end">
           <EnlaceBoton
             href={RUTAS.reservar}
-            {...SIN_PRECARGA}
             tamano="grande"
             className="focus-visible:outline-papel"
           >

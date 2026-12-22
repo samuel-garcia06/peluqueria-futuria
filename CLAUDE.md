@@ -34,7 +34,7 @@ npm test            # Vitest: lógica (proyecto «unidad»)
 npm run test:integracion        # permisos + servidor contra Supabase de desarrollo (.env.test.local)
 npm run test:integracion:local  # lo mismo contra Supabase local en Docker, desde cero
 npm run db:tipos    # regenera src/compartido/supabase/tipos.ts desde la BD local
-npm run test:e2e    # Playwright sobre el build (escritorio y móvil)
+npm run test:e2e    # Playwright sobre el build contra Supabase local, desde cero (escritorio y móvil)
 npm run format      # Prettier (format:check para solo comprobar)
 ```
 
@@ -58,8 +58,9 @@ src/config/negocio.ts    único sitio con nombre, dirección, contacto y redes
 src/config/entorno.ts    validación de variables de entorno (Zod)
 supabase/migrations/     migraciones SQL versionadas · supabase/seed.sql datos iniciales
 tests/                   permisos/ y servidor/ (Vitest contra Supabase) · soporte/ · e2e/ (Playwright)
-scripts/                 utilidades (pruebas-locales.sh)
-docs/                    ENCARGO, PROGRESO, PENDIENTE, SEGURIDAD, DESPLIEGUE
+scripts/                 preparar-local.sh (BD local desde cero + usuarios), pruebas-locales.sh,
+                         e2e-local.sh, supabase.sh
+docs/                    ENCARGO, PROGRESO, PENDIENTE, PERMISOS, CORREO (pasos manuales de cuentas)
 ```
 
 ## Convenciones
@@ -102,5 +103,9 @@ mensaje, campos? }`. Textos en `src/compartido/mensajes.ts`; detalle técnico so
 - Comprobar permisos dentro de cada página privada, Server Action y Route Handler.
 - Validar toda entrada con Zod en el servidor (mismos esquemas en formularios).
 - Devolver solo los campos que la pantalla necesita. Nada con datos de usuario en caché compartida.
-- Redirecciones tras login: solo rutas internas. Mensajes de auth que no revelen si un email existe.
+- Redirecciones tras login: solo rutas internas (`rutaInterna` en src/compartido/rutas.ts).
+  Mensajes de auth que no revelen si un email existe.
+- Registro, entrada y recuperación van del navegador a Supabase Auth con token de Turnstile.
+  Claves de prueba de Turnstile solo en local; las pruebas usan Supabase local y Mailpit.
+- Hora actual en servidor: `await ahoraMs()` (src/compartido/reloj.ts), nunca `Date.now()` suelto.
 - `.env.local` nunca en Git; `.env.example` sin valores reales.

@@ -5,6 +5,7 @@ const valido = {
   NEXT_PUBLIC_SUPABASE_URL: "https://abcdefgh.supabase.co",
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_xxxxxxxx",
   NEXT_PUBLIC_SITE_URL: "http://localhost:3000",
+  NEXT_PUBLIC_TURNSTILE_SITE_KEY: "1x00000000000000000000AA",
 };
 
 const mensajeDe = (fuente: Record<string, string | undefined>) => {
@@ -18,13 +19,23 @@ const mensajeDe = (fuente: Record<string, string | undefined>) => {
 };
 
 describe("validarEntorno", () => {
-  it("acepta una configuración completa y deja Turnstile como opcional", () => {
-    expect(validarEntorno(valido).NEXT_PUBLIC_TURNSTILE_SITE_KEY).toBeUndefined();
+  it("acepta una configuración completa con la clave de prueba de Turnstile en local", () => {
+    expect(validarEntorno(valido).NEXT_PUBLIC_TURNSTILE_SITE_KEY).toBe("1x00000000000000000000AA");
   });
 
-  it("acepta Turnstile vacío, como viene en .env.example", () => {
-    const resultado = validarEntorno({ ...valido, NEXT_PUBLIC_TURNSTILE_SITE_KEY: "" });
-    expect(resultado.NEXT_PUBLIC_TURNSTILE_SITE_KEY).toBeUndefined();
+  it("exige la clave de Turnstile", () => {
+    expect(mensajeDe({ ...valido, NEXT_PUBLIC_TURNSTILE_SITE_KEY: "" })).toContain(
+      "NEXT_PUBLIC_TURNSTILE_SITE_KEY: falta",
+    );
+  });
+
+  it("rechaza las claves de prueba de Turnstile en la web publicada", () => {
+    const publicada = { ...valido, NEXT_PUBLIC_SITE_URL: "https://remolino.example" };
+    expect(mensajeDe(publicada)).toContain("clave de PRUEBA");
+    expect(
+      validarEntorno({ ...publicada, NEXT_PUBLIC_TURNSTILE_SITE_KEY: "0x4AAAAAAAreal" })
+        .NEXT_PUBLIC_TURNSTILE_SITE_KEY,
+    ).toBe("0x4AAAAAAAreal");
   });
 
   it("nombra cada variable que falta", () => {

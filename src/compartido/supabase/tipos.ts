@@ -248,6 +248,10 @@ export type Database = {
           isSetofReturn: true;
         };
       };
+      dias_con_huecos: {
+        Args: { p_desde: string; p_hasta: string; p_servicio_id: number };
+        Returns: string[];
+      };
       huecos_disponibles: { Args: { p_fecha: string; p_servicio_id: number }; Returns: string[] };
       reglas_reserva: {
         Args: Record<PropertyKey, never>;

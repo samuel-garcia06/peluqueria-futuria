@@ -1,0 +1,19 @@
+<!-- Plantilla del correo de confirmación. «Remolino Peluquería» es EJEMPLO (docs/PENDIENTE.md). -->
+<div style="margin:0;padding:32px 16px;background:#f3f4f5;font-family:Arial,Helvetica,sans-serif;color:#23262b">
+  <div style="max-width:480px;margin:0 auto;background:#ffffff;border-radius:8px;padding:32px">
+    <p style="margin:0 0 24px;font-weight:bold;font-size:16px">Remolino Peluquería</p>
+    <h1 style="margin:0 0 16px;font-size:24px;line-height:1.2;color:#15171a">Confirma tu cuenta</h1>
+    <p style="margin:0 0 24px;font-size:16px;line-height:1.5">
+      Pulsa el botón para confirmar tu email y terminar de crear tu cuenta. El enlace caduca en una hora.
+    </p>
+    <p style="margin:0 0 24px">
+      <a href="{{ .SiteURL }}/auth/confirmar?token_hash={{ .TokenHash }}&type=email&next={{ .RedirectTo }}"
+        style="display:inline-block;background:#d62718;color:#ffffff;text-decoration:none;font-weight:bold;padding:14px 24px;border-radius:4px">
+        Confirmar mi cuenta
+      </a>
+    </p>
+    <p style="margin:0;font-size:14px;line-height:1.5;color:#5b616b">
+      Si no has creado una cuenta, ignora este correo: no pasará nada.
+    </p>
+  </div>
+</div>

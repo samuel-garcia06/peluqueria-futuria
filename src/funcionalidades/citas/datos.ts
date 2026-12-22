@@ -5,6 +5,8 @@ import type { ClienteBD } from "@/compartido/supabase/cliente";
 import {
   esquemaCambioEstado,
   esquemaCancelacion,
+  esquemaCitaPropia,
+  esquemaConsultaDias,
   esquemaConsultaHuecos,
   esquemaFiltroCitasAdmin,
   esquemaReserva,
@@ -64,6 +66,22 @@ export async function consultarHuecosCon(
   return exito(data.map((hueco) => new Date(hueco).toISOString()));
 }
 
+// Días (YYYY-MM-DD) con al menos un hueco libre en el rango. Pública, como los huecos.
+export async function consultarDiasConHuecosCon(
+  db: ClienteBD,
+  entrada: unknown,
+): Promise<Resultado<string[]>> {
+  const datos = esquemaConsultaDias.safeParse(entrada);
+  if (!datos.success) return falloValidacion(datos.error);
+  const { data, error } = await db.rpc("dias_con_huecos", {
+    p_servicio_id: datos.data.servicioId,
+    p_desde: datos.data.desde,
+    p_hasta: datos.data.hasta,
+  });
+  if (error) return falloBaseDatos("consultar_dias", error);
+  return exito(data);
+}
+
 export async function reservarCitaCon(
   db: ClienteBD,
   entrada: unknown,
@@ -115,6 +133,26 @@ export async function listarMisCitasCon(
     proximas: citas.filter(esProxima).reverse(), // la más cercana primero
     pasadas: citas.filter((cita) => !esProxima(cita)),
   });
+}
+
+// Una cita de quien llama (pantalla final y calendario). RLS impide leer citas ajenas: una
+// cita de otra persona responde igual que una que no existe.
+export async function obtenerMiCitaCon(
+  db: ClienteBD,
+  entrada: unknown,
+): Promise<Resultado<CitaCliente>> {
+  const datos = esquemaCitaPropia.safeParse(entrada);
+  if (!datos.success) return falloValidacion(datos.error);
+  const usuario = await exigirUsuario(db);
+  if (!usuario.ok) return usuario;
+  const { data, error } = await db
+    .from("citas")
+    .select(COLUMNAS_CITA)
+    .eq("id", datos.data.citaId)
+    .eq("cliente_id", usuario.datos.id)
+    .single();
+  if (error) return falloBaseDatos("obtener_mi_cita", error);
+  return exito(aCitaCliente(data));
 }
 
 export async function cambiarEstadoCitaCon(

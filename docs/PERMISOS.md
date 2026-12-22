@@ -13,6 +13,7 @@ pruebas de `tests/permisos/`.
 | Ver motivo interno de un cierre                  | ❌                     | ❌                                 | ✅                             |
 | Crear / editar / borrar cierres                  | ❌                     | ❌                                 | ✅                             |
 | Ver huecos libres (solo horas)                   | ✅                     | ✅                                 | ✅                             |
+| Ver qué días tienen huecos (`dias_con_huecos`)   | ✅                     | ✅                                 | ✅                             |
 | Ver perfiles                                     | ❌                     | Solo el suyo                       | Todos                          |
 | Editar perfil                                    | ❌                     | Solo nombre y teléfono del suyo    | Solo el suyo                   |
 | Ver citas                                        | ❌                     | Solo las suyas                     | Todas                          |
@@ -21,6 +22,14 @@ pruebas de `tests/permisos/`.
 | Confirmar, completar, no presentada              | ❌                     | ❌                                 | ✅ (solo transiciones válidas) |
 | Insertar / modificar / borrar citas directamente | ❌                     | ❌                                 | ❌ (solo con las funciones)    |
 | Hacerse administradora                           | ❌                     | ❌                                 | — (solo por SQL en el panel)   |
+
+`dias_con_huecos` es `security invoker`: no salta ninguna regla, solo pregunta a
+`huecos_disponibles` día a día (como mucho 63 días por llamada, para que no sirva para cargar la
+base de datos).
+
+Cuentas (Supabase Auth): registro, entrada y recuperación exigen la verificación antibots
+(Turnstile) y email confirmado para entrar; contraseña de 8 caracteres como mínimo. Ver
+docs/CORREO.md.
 
 ## Reglas de reserva (en `private.ajustes_reserva`)
 

@@ -65,11 +65,24 @@ Duraciones en múltiplos de 15 minutos, porque las citas empiezan en una rejilla
 
 ## Ajustes del proyecto Supabase de desarrollo
 
-- **«Confirm email» desactivado** (Authentication → Sign In / Providers) para crear los usuarios
-  de prueba sin enviar correos de Supabase. Revisar en la Parte 6, cuando haya SMTP propio.
+- **«Confirm email» desactivado** (Authentication → Sign In / Providers) para no usar el correo
+  de serie de Supabase. Se activa cuando haya SMTP propio (docs/CORREO.md, paso 4).
+- **Verificación antibots**: activarla con la clave secreta de prueba (docs/CORREO.md, paso 2).
+- **Migración `20261222200000_dias_con_huecos.sql`** sin subir al proyecto de desarrollo (espera
+  permiso). Hasta entonces, el calendario de /reservar falla contra el proyecto remoto y una
+  prueba de `npm run test:integracion` también.
 - Usuarios de prueba: cliente-a@example.com, cliente-b@example.com y
   administradora@example.com. Contraseñas solo en `.env.test.local`. No deben existir en producción.
 - Protección contra contraseñas filtradas: solo plan Pro (aviso justificado en docs/PERMISOS.md).
+
+## Cuentas y correo (Parte 6)
+
+- **SMTP propio con dominio**: sin él no llegan los correos de confirmación ni de cambio de
+  contraseña a clientes reales. Pasos en docs/CORREO.md.
+- **Claves reales de Turnstile** para el dominio de producción (docs/CORREO.md, paso 3). Ahora
+  se usan las de prueba de Cloudflare, que solo valen en `localhost`.
+- **Plantillas de correo** (`supabase/plantillas/`): el nombre «Remolino Peluquería» es EJEMPLO.
+- **Cancelar con menos de 24 horas**: la web pide llamar al teléfono de EJEMPLO.
 
 ## Contenido de ejemplo en la web pública (Parte 5)
 
@@ -79,8 +92,9 @@ Duraciones en múltiplos de 15 minutos, porque las citas empiezan en una rejilla
 - **Aviso legal, privacidad y cookies**: borradores con avisos visibles. **Debe revisarlos un
   profesional.** Faltan los datos del titular (nombre o razón social, NIF, Registro Mercantil si
   es sociedad), marcados entre corchetes.
-- **Cookies**: hoy solo hay cookies técnicas de sesión (no necesitan banner). Si se añade
-  cualquier otra (estadísticas, mapas incrustados, antispam de terceros), hay que revisar la
+- **Cookies**: hoy solo hay cookies técnicas de sesión, la reserva a medias guardada en el
+  navegador y la verificación de Cloudflare Turnstile, que no pone cookies (no necesitan
+  banner). Si se añade cualquier otra cosa (estadísticas, mapas incrustados), hay que revisar la
   política y probablemente poner un banner.
 - **Teléfono**: el botón «Reservar» y los enlaces de llamar usan el número de ejemplo.
 - **Logo**: no hay; el nombre en texto hace de logo y el icono de pestaña es una «R» provisional

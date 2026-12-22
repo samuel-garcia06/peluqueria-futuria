@@ -1,6 +1,6 @@
 import type { Route } from "next";
 import Link from "next/link";
-import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from "react";
+import type { AnchorHTMLAttributes, ComponentPropsWithRef, ReactNode } from "react";
 import { IconoCargando } from "./iconos";
 import { unir } from "./unir";
 
@@ -39,7 +39,7 @@ export function estilosBoton(variante: Variante = "primario", tamano: Tamano = "
 type Comunes = { variante?: Variante; tamano?: Tamano; className?: string; children: ReactNode };
 
 type PropsBoton = Comunes &
-  ButtonHTMLAttributes<HTMLButtonElement> & {
+  ComponentPropsWithRef<"button"> & {
     /** Mientras es true el botón no se puede pulsar y lo anuncia a los lectores de pantalla. */
     cargando?: boolean;
     textoCargando?: string;

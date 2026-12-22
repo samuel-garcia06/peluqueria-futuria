@@ -228,7 +228,8 @@
 
     "rate_limit": {
       // Number of emails that can be sent per hour. Requires auth.email.smtp to be enabled.
-      "email_sent": 2,
+      // Solo en local: las pruebas automáticas envían muchos correos seguidos (a Mailpit).
+      "email_sent": 1000,
       // Number of SMS messages that can be sent per hour. Requires auth.sms to be enabled.
       "sms_sent": 30,
       // Number of anonymous sign-ins that can be made per hour per IP address. Requires enable_anonymous_sign_ins = true.
@@ -236,19 +237,21 @@
       // Number of sessions that can be refreshed in a 5 minute interval per IP address.
       "token_refresh": 150,
       // Number of sign up and sign-in requests that can be made in a 5 minute interval per IP address (excludes anonymous users).
-      "sign_in_sign_ups": 30,
+      // Solo en local: las pruebas inician muchas sesiones seguidas desde la misma IP.
+      "sign_in_sign_ups": 1000,
       // Number of OTP / Magic link verifications that can be made in a 5 minute interval per IP address.
       "token_verifications": 30,
       // Number of Web3 logins that can be made in a 5 minute interval per IP address.
       "web3": 30
     },
 
-    // Configure one of the supported captcha providers: `hcaptcha`, `turnstile`.
-    // "captcha": {
-    //   "enabled": true,
-    //   "provider": "hcaptcha",
-    //   "secret": ""
-    // },
+    // CAPTCHA de Cloudflare Turnstile. En local se usa la clave secreta DE PRUEBA oficial de
+    // Cloudflare (pública, acepta siempre el token de prueba). Nunca en producción.
+    "captcha": {
+      "enabled": true,
+      "provider": "turnstile",
+      "secret": "1x0000000000000000000000000000000AA"
+    },
 
     "email": {
       // Allow/disallow the email provider. When false, users can't sign up or sign in with email.
@@ -258,7 +261,8 @@
       // addresses. If disabled, only the new email is required to confirm.
       "double_confirm_changes": true,
       // If enabled, users need to confirm their email address before signing in.
-      "enable_confirmations": false,
+      // Activado como en un proyecto real: los correos los atrapa Mailpit (puerto 58624).
+      "enable_confirmations": true,
       // If enabled, users will need to reauthenticate or have logged in recently to change their password.
       "secure_password_change": false,
       // If enabled, users will need to provide their current password to change their password, unless
@@ -282,13 +286,19 @@
       //   "sender_name": "Admin"
       // },
 
-      // Uncomment to customize email template
-      // "template": {
-      //   "invite": {
-      //     "subject": "You have been invited",
-      //     "content_path": "./supabase/templates/invite.html"
-      //   }
-      // },
+      // Correos en español. Los enlaces llevan un código (token_hash) que verifica
+      // /auth/confirmar en el servidor: funcionan aunque se abran en otro navegador.
+      // En el proyecto remoto hay que pegar estas mismas plantillas en el panel (docs/CORREO.md).
+      "template": {
+        "confirmation": {
+          "subject": "Confirma tu cuenta",
+          "content_path": "./supabase/plantillas/confirmar-cuenta.html"
+        },
+        "recovery": {
+          "subject": "Cambia tu contraseña",
+          "content_path": "./supabase/plantillas/recuperar-contrasena.html"
+        }
+      },
 
       // Uncomment to customize notification email template
       // "notification": {

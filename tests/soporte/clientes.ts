@@ -10,9 +10,17 @@ export const crearVisitante = (): SupabaseClient =>
     auth: { persistSession: false, autoRefreshToken: false },
   });
 
+// Token de prueba oficial de Cloudflare Turnstile. Lo aceptan las claves secretas de prueba
+// (Supabase local y proyecto de desarrollo) y se ignora si el CAPTCHA está desactivado.
+export const TOKEN_CAPTCHA_PRUEBA = "XXXX.DUMMY.TOKEN.XXXX";
+
 export async function iniciarSesion({ email, password }: Credencial): Promise<Sesion> {
   const db = crearVisitante();
-  const { data, error } = await db.auth.signInWithPassword({ email, password });
+  const { data, error } = await db.auth.signInWithPassword({
+    email,
+    password,
+    options: { captchaToken: TOKEN_CAPTCHA_PRUEBA },
+  });
   if (error || !data.user) {
     throw new Error(`No se pudo iniciar sesión con ${email}: ${error?.message ?? "sin usuario"}`);
   }

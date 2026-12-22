@@ -10,7 +10,7 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run --project unidad",
     "test:watch": "vitest --project unidad",
-    "test:e2e": "playwright test",
+    "test:e2e": "./scripts/e2e-local.sh",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test:integracion": "vitest run --project integracion",
