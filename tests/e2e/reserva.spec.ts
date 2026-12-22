@@ -52,6 +52,12 @@ test("reservar desde un servicio con la sesión iniciada, en menos de 30 segundo
   );
   expect(ics.headers()["content-type"]).toContain("text/calendar");
   expect(await ics.text()).toContain(nombre);
+
+  // Otra reserva sin recargar: el asistente empieza de cero, no se queda en «Reservando…».
+  await page.getByRole("link", { name: "Ver mis citas" }).click();
+  await page.getByRole("link", { name: "Reservar otra cita" }).click();
+  await expect(page.getByRole("heading", { name: "Elige el servicio" })).toBeVisible();
+  await expect(page.getByText("Reservando…")).toHaveCount(0);
 });
 
 test("reservar sin sesión: se entra al confirmar y la elección sigue ahí", async ({
@@ -105,6 +111,26 @@ test("si alguien ocupa el hueco antes de confirmar, se explica y se ofrecen otro
   await horas(page).first().click();
   await page.getByRole("button", { name: "Confirmar cita" }).click();
   await expect(page.getByRole("heading", { name: "Cita solicitada" })).toBeVisible();
+});
+
+test("al volver a la portada y elegir otro servicio, la reserva empieza con ese", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const servicios = page.locator("#servicios a[href*='/reservar?servicio=']");
+  const nombre = async (i: number) =>
+    (await servicios.nth(i).locator("span").first().textContent())!.trim();
+  const primero = await nombre(0);
+  const segundo = await nombre(1);
+
+  await servicios.nth(0).click();
+  await expect(resumen(page)).toContainText(primero);
+  await page.locator("header a[href='/']").first().click();
+  await expect(page).toHaveURL(/localhost:3100\/$/);
+  await servicios.nth(1).click();
+  await expect(page.getByRole("heading", { name: "Elige día y hora" })).toBeVisible();
+  await expect(resumen(page)).toContainText(segundo);
+  await expect(resumen(page)).not.toContainText(primero);
 });
 
 test("cancelar una cita desde Mi cuenta, con confirmación", async ({ page }, info) => {

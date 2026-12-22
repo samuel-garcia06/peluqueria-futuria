@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, type FormEvent } from "react";
+import { useReiniciarAlOcultar } from "@/compartido/navegacion";
 import { RUTAS } from "@/compartido/rutas";
 import { crearClienteNavegador } from "@/compartido/supabase/navegador";
 import { Aviso } from "@/compartido/ui/aviso";
@@ -19,6 +20,7 @@ export function FormularioRecuperar() {
   const [mensaje, setMensaje] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
   const [enviado, setEnviado] = useState(false);
+  const alOcultar = useReiniciarAlOcultar();
 
   async function enviar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
@@ -47,6 +49,10 @@ export function FormularioRecuperar() {
         return;
       }
       setEnviado(true);
+      alOcultar(() => {
+        setEnviado(false);
+        setEnviando(false);
+      });
     } catch {
       setMensaje(MENSAJES_AUTH.captcha);
       setEnviando(false);

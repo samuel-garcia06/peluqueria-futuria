@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { Resultado } from "@/compartido/resultado";
+import { useReiniciarAlOcultar } from "@/compartido/navegacion";
 import { RUTAS, citaConfirmada, conVuelta } from "@/compartido/rutas";
 import { Aviso } from "@/compartido/ui/aviso";
 import { Boton, EnlaceBoton } from "@/compartido/ui/boton";
@@ -74,7 +75,14 @@ const sinSuscripcion = () => () => {};
 // el navegador y compartir el enlace) y se guarda en el navegador si hay que entrar.
 // Lo que se puede deducir (día por defecto, hora aún libre, mes visible) se calcula en cada
 // render en vez de copiarse a otro estado.
+// La dirección (servicio, día y hora) manda: cada visita nueva a /reservar empieza desde
+// ella, aunque Next.js guarde la página anterior oculta. Atrás/Adelante sí conservan el paso.
 export function AsistenteReserva(props: PropsAsistente) {
+  const { bfcacheId } = useRouter();
+  return <Asistente key={bfcacheId} {...props} />;
+}
+
+function Asistente(props: PropsAsistente) {
   const { servicios, zona, hoy, diasVista, horasCancelacion, conSesion } = props;
   const router = useRouter();
 
@@ -98,6 +106,7 @@ export function AsistenteReserva(props: PropsAsistente) {
   const [enviando, setEnviando] = useState(false);
   const [buscandoPrimero, setBuscandoPrimero] = useState(false);
   const enviandoRef = useRef(false);
+  const alOcultar = useReiniciarAlOcultar();
   const tituloPaso = useRef<HTMLHeadingElement>(null);
   const primerRender = useRef(true);
 
@@ -225,6 +234,12 @@ export function AsistenteReserva(props: PropsAsistente) {
     const resultado = await reservarCita({ servicioId: servicio.id, inicio: hora });
     if (resultado.ok) {
       borrarEleccion();
+      // Si vuelve con Atrás: sin «Confirmando…» y con las horas al día (la suya ya está cogida).
+      alOcultar(() => {
+        enviandoRef.current = false;
+        setEnviando(false);
+        setRecarga((n) => n + 1);
+      });
       router.push(citaConfirmada(resultado.datos.id));
       return; // el botón sigue «cargando» hasta que cambia la página
     }

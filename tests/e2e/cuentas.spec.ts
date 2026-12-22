@@ -93,6 +93,31 @@ test("Mi cuenta sin sesión lleva a entrar y vuelve después", async ({ page }, 
   await expect(page.getByRole("heading", { name: /Hola,/ })).toBeVisible();
 });
 
+// Next.js guarda ocultas las páginas ya visitadas: aquí se navega con clics, sin recargar,
+// como hace una persona, para que salga a la luz cualquier estado que se quede pegado.
+test("salir y volver a entrar sin recargar la página", async ({ page, isMobile }, info) => {
+  const usuario = usuarioPara(info, 1);
+  await entrar(page, usuario);
+  await page.goto("/cuenta");
+  await page.getByRole("button", { name: "Cerrar sesión" }).click();
+  await expect(page).toHaveURL(/localhost:3100\/$/);
+  // Tras salir no queda nada de la cuenta en la página, ni siquiera oculto.
+  await expect(page.getByText("Guardar cambios")).toHaveCount(0);
+
+  if (isMobile) await page.getByRole("button", { name: "Menú", exact: true }).click();
+  await page.getByRole("link", { name: "Mi cuenta" }).filter({ visible: true }).first().click();
+  await expect(page).toHaveURL(/\/entrar\?siguiente=%2Fcuenta/);
+  await page.getByLabel("Email").fill(usuario.email);
+  await page.getByLabel("Contraseña", { exact: true }).fill(usuario.password);
+  await page.getByRole("button", { name: "Entrar" }).click();
+  await expect(page.getByRole("heading", { name: /Hola,/ })).toBeVisible();
+
+  await page.getByRole("button", { name: "Cerrar sesión" }).click();
+  await expect(page).toHaveURL(/localhost:3100\/$/);
+  await page.goBack();
+  await expect(page.getByRole("heading", { name: /Hola,/ })).toHaveCount(0);
+});
+
 async function entrarFallido(
   page: import("@playwright/test").Page,
   email: string,

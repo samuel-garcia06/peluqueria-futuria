@@ -185,6 +185,13 @@ Comprobado:
   escribe `autofocus`); Next.js avisaba de leer la hora mientras prepara la página
   (`connection()` en el cliente con sesión y en `ahoraMs()`).
 
+Corregido tras probarlo el usuario: al salir y volver a entrar sin recargar, el botón se
+quedaba en «Entrando…». Causa: con Cache Components, Next.js guarda ocultas las páginas ya
+visitadas con su estado. Ahora entrar y salir recargan la web entera (tampoco quedan en memoria
+datos de la cuenta anterior) y los formularios se reinician al ocultarse tras un envío
+(`src/compartido/navegacion.ts`). Nuevas pruebas que navegan con clics sin recargar (fallaban
+antes del arreglo). Pruebas en navegador 51/51.
+
 Migración `dias_con_huecos` subida al proyecto de desarrollo (con permiso del usuario);
 integración contra el proyecto remoto 72/72 (+7 que solo corren en local).
 
@@ -253,6 +260,10 @@ integración contra el proyecto remoto 72/72 (+7 que solo corren en local).
 - Calendario: una sola consulta por mes (`dias_con_huecos`, `security invoker`, máximo 63 días)
   en vez de una por día.
 - Hora actual en el servidor siempre tras `connection()` (Cache Components).
+- Páginas guardadas ocultas (Cache Components): entrar y salir hacen una carga completa; los
+  formularios se reinician al ocultarse solo tras un envío correcto (si sales a medias, lo
+  escrito se conserva); el asistente de reserva empieza de cero en cada visita nueva y conserva
+  el paso con Atrás/Adelante (`bfcacheId`).
 
 ## Herramientas previstas
 

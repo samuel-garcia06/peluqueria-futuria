@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, type FormEvent } from "react";
+import { useReiniciarAlOcultar } from "@/compartido/navegacion";
 import { Aviso } from "@/compartido/ui/aviso";
 import { Boton } from "@/compartido/ui/boton";
 import { Campo } from "@/compartido/ui/campo";
@@ -15,6 +16,7 @@ export function FormularioPerfil({ inicial }: { inicial: Perfil }) {
   const [errores, setErrores] = useState<ErroresCampos>({});
   const [estado, setEstado] = useState<{ tipo: "exito" | "error"; texto: string } | null>(null);
   const [enviando, setEnviando] = useState(false);
+  const alOcultar = useReiniciarAlOcultar();
 
   async function enviar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
@@ -36,6 +38,7 @@ export function FormularioPerfil({ inicial }: { inicial: Perfil }) {
     setEnviando(false);
     if (resultado.ok) {
       setEstado({ tipo: "exito", texto: "Datos guardados." });
+      alOcultar(() => setEstado(null));
       return;
     }
     setErrores(

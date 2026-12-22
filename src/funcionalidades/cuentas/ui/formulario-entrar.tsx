@@ -1,9 +1,8 @@
 "use client";
 
-import type { Route } from "next";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
+import { irRecargando } from "@/compartido/navegacion";
 import { RUTAS, conVuelta } from "@/compartido/rutas";
 import { crearClienteNavegador } from "@/compartido/supabase/navegador";
 import { Aviso } from "@/compartido/ui/aviso";
@@ -19,7 +18,6 @@ const enlace = "font-semibold underline decoration-1 underline-offset-4 hover:de
 // Inicio de sesión desde el navegador: así el límite de intentos de Supabase cuenta por la
 // IP de cada persona. `siguiente` ya llega validado como ruta interna.
 export function FormularioEntrar({ siguiente }: { siguiente: string }) {
-  const router = useRouter();
   const formulario = useRef<HTMLFormElement>(null);
   const captcha = useRef<ControlCaptcha>(null);
   const [errores, setErrores] = useState<ErroresCampos>({});
@@ -50,8 +48,7 @@ export function FormularioEntrar({ siguiente }: { siguiente: string }) {
         captcha.current?.reiniciar();
         return;
       }
-      router.replace(siguiente as Route);
-      router.refresh();
+      irRecargando(siguiente);
     } catch {
       setMensaje(MENSAJES_AUTH.captcha);
       setEnviando(false);

@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
+import { useReiniciarAlOcultar } from "@/compartido/navegacion";
 import { crearClienteNavegador } from "@/compartido/supabase/navegador";
 import { Aviso } from "@/compartido/ui/aviso";
 import { Boton } from "@/compartido/ui/boton";
@@ -17,6 +18,7 @@ export function FormularioContrasena() {
   const [errores, setErrores] = useState<ErroresCampos>({});
   const [mensaje, setMensaje] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
+  const alOcultar = useReiniciarAlOcultar();
 
   async function enviar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
@@ -40,6 +42,10 @@ export function FormularioContrasena() {
       setEnviando(false);
       return;
     }
+    alOcultar(() => {
+      setEnviando(false);
+      formulario.current?.reset();
+    });
     router.replace("/cuenta?aviso=contrasena");
     router.refresh();
   }

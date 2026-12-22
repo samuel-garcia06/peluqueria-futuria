@@ -7,14 +7,14 @@ import { ahoraMs } from "@/compartido/reloj";
 import { RUTAS, conVuelta, primerValor } from "@/compartido/rutas";
 import { crearClienteServidor } from "@/compartido/supabase/servidor";
 import { Aviso } from "@/compartido/ui/aviso";
-import { Boton, EnlaceBoton } from "@/compartido/ui/boton";
+import { EnlaceBoton } from "@/compartido/ui/boton";
 import { unir } from "@/compartido/ui/unir";
 import { listarMisCitasCon, type CitaCliente } from "@/funcionalidades/citas/datos";
 import { diaYHora } from "@/funcionalidades/citas/logica/fechas";
 import { TEXTO_ESTADO, sePuedeCancelar, textoMargen } from "@/funcionalidades/citas/logica/estados";
 import { BotonCancelar } from "@/funcionalidades/citas/ui/boton-cancelar";
-import { cerrarSesion } from "@/funcionalidades/cuentas/acciones";
 import { obtenerMiPerfilCon } from "@/funcionalidades/cuentas/datos";
+import { BotonCerrarSesion } from "@/funcionalidades/cuentas/ui/boton-cerrar-sesion";
 import { FormularioPerfil } from "@/funcionalidades/cuentas/ui/formulario-perfil";
 import { reglasReserva } from "@/funcionalidades/horario/publico";
 import { formatearDuracion, formatearPrecio } from "@/funcionalidades/servicios/logica/formato";
@@ -137,11 +137,7 @@ async function Cuenta({ parametros }: { parametros: PageProps<"/cuenta">["search
           <Link href={RUTAS.contrasena} prefetch={false} className={unir(enlace, "py-2")}>
             Cambiar contraseña
           </Link>
-          <form action={cerrarSesion}>
-            <Boton type="submit" variante="fantasma">
-              Cerrar sesión
-            </Boton>
-          </form>
+          <BotonCerrarSesion />
         </div>
       </section>
     </div>

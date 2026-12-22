@@ -2,8 +2,8 @@
 
 import type { Route } from "next";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
+import { irRecargando, useReiniciarAlOcultar } from "@/compartido/navegacion";
 import { RUTAS, conVuelta } from "@/compartido/rutas";
 import { crearClienteNavegador } from "@/compartido/supabase/navegador";
 import { Aviso } from "@/compartido/ui/aviso";
@@ -20,13 +20,13 @@ const enlace = "font-semibold underline decoration-1 underline-offset-4 hover:de
 // sesión y se muestra «revisa tu correo»; ese mismo aviso sale si el email ya tenía cuenta,
 // para no revelarlo.
 export function FormularioRegistro({ siguiente }: { siguiente: string }) {
-  const router = useRouter();
   const formulario = useRef<HTMLFormElement>(null);
   const captcha = useRef<ControlCaptcha>(null);
   const [errores, setErrores] = useState<ErroresCampos>({});
   const [mensaje, setMensaje] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
   const [enviado, setEnviado] = useState(false);
+  const alOcultar = useReiniciarAlOcultar();
 
   async function enviar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
@@ -61,11 +61,14 @@ export function FormularioRegistro({ siguiente }: { siguiente: string }) {
         return;
       }
       if (data.session) {
-        router.replace(siguiente as Route);
-        router.refresh();
+        irRecargando(siguiente);
         return;
       }
       setEnviado(true);
+      alOcultar(() => {
+        setEnviado(false);
+        setEnviando(false);
+      });
     } catch {
       setMensaje(MENSAJES_AUTH.captcha);
       setEnviando(false);
