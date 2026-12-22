@@ -2,18 +2,18 @@
 
 Se actualiza en cada parada. Estados: ⬜ sin empezar · 🔄 en curso · ⏸️ terminada, esperando «seguimos» · ✅ cerrada.
 
-| Parte | Tema                                   | Estado                  |
-| ----- | -------------------------------------- | ----------------------- |
-| 0     | Contexto y CLAUDE.md                   | ✅ cerrada              |
-| 1     | Base del proyecto                      | ✅ cerrada              |
-| 2     | Base de datos y permisos               | ✅ cerrada              |
-| 3     | Backend y API                          | ⏸️ esperando «seguimos» |
-| 4     | Dirección de diseño (elige el usuario) | ⬜                      |
-| 5     | Sistema visual y web pública           | ⬜                      |
-| 6     | Cuentas y reserva de citas             | ⬜                      |
-| 7     | Panel de administración                | ⬜                      |
-| 8     | Revisión de seguridad completa         | ⬜                      |
-| 9     | Despliegue en Vercel                   | ⬜                      |
+| Parte | Tema                                   | Estado                |
+| ----- | -------------------------------------- | --------------------- |
+| 0     | Contexto y CLAUDE.md                   | ✅ cerrada            |
+| 1     | Base del proyecto                      | ✅ cerrada            |
+| 2     | Base de datos y permisos               | ✅ cerrada            |
+| 3     | Backend y API                          | ✅ cerrada            |
+| 4     | Dirección de diseño (elige el usuario) | ⏸️ esperando elección |
+| 5     | Sistema visual y web pública           | ⬜                    |
+| 6     | Cuentas y reserva de citas             | ⬜                    |
+| 7     | Panel de administración                | ⬜                    |
+| 8     | Revisión de seguridad completa         | ⬜                    |
+| 9     | Despliegue en Vercel                   | ⬜                    |
 
 ## Parte 0 — 2026-12-22
 
@@ -72,6 +72,33 @@ typecheck, build y e2e 2/2 en verde; /api/huecos probada con el servidor real (h
 en hora de Madrid, domingo y lunes vacíos, 400 con datos inválidos, sin caché); /cuenta sin
 sesión redirige a /entrar.
 
+## Parte 4 — 2026-12-22
+
+Antes: horario de lunes a viernes y festivos nacionales de 2027 (BOE) como cierres (commit propio).
+
+Hecho: tres heroes navegables en /laboratorio/1, /2 y /3 (índice en /laboratorio, selector fijo
+abajo a la derecha, sin indexar). Fotos de Unsplash descargadas al proyecto (docs/PENDIENTE.md).
+
+1. **Remolino.** El remolino de la coronilla hecho campo de mechones (SVG generado) que gira
+   hacia el botón de reservar, en su centro. Tiza #eef1ef, tinta #18284a, amarillo yema #ffc21a
+   solo en el botón. Anybody ancha + Atkinson Hyperlegible Next. Foto en blanco y negro sobre
+   amarillo, como muestra de mechón. Entrada: el remolino se asienta girando; responde al ratón.
+2. **Mosaico.** Suelo de baldosas hidráulicas con el color de Ruzafa; la pieza que falta es el
+   botón (el único bloque oscuro). Verde azulejo, rosa, amarillo y añil sobre blanco. Bowlby One +
+   Onest. Fotos a todo color partidas en baldosas con sus juntas. Entrada: se colocan una a una;
+   al pasar el ratón, la baldosa gira.
+3. **Al milímetro.** Foto de trabajo en blanco y negro con el plan de corte dibujado a rotulador
+   rojo (línea de corte, regla de −4 cm, ángulo, notas a mano). Gris espejo, grafito y rojo
+   #d62718. Schibsted Grotesk + Kalam. Entrada: la foto se revela y las líneas se dibujan.
+
+Comprobado: capturas a 375, 768 y 1440 px de las tres (en docs/capturas/parte-4), revisadas y
+corregidas en una ronda (motivo que parecía un destello de IA, baldosas blancas que flotaban,
+mechones detrás del titular en móvil, rotulador solo en mayúsculas, aire del titular). Sin
+scroll horizontal; botón visible sin hacer scroll en los 9 tamaños; foco de teclado visible;
+con «menos movimiento» todo se ve desde el primer instante. Lint, typecheck, unit 45/45, e2e 8/8.
+
+Recomendación: la 1, Remolino (motivos en la respuesta de la Parte 4).
+
 ## Decisiones
 
 - Datos del negocio vacíos → ejemplo «Remolino Peluquería», Ruzafa (Valencia). Todo en docs/PENDIENTE.md.
@@ -108,6 +135,10 @@ sesión redirige a /entrar.
   festivos. Festivos nacionales del BOE como cierres de día completo (el encargo ya define los
   cierres como «vacaciones, festivos o franjas bloqueadas»), cargados por migración porque son
   datos reales que también hacen falta en producción.
+- Animaciones de entrada con CSS (se ven aunque falle JavaScript y respetan «menos
+  movimiento»); Motion solo para seguir al ratón, que CSS no puede hacer.
+- Laboratorio con CSS Modules por dirección (se borra en la Parte 5); el sistema definitivo irá en
+  tokens de Tailwind.
 - Proyecto con fines educativos: no se tienen en cuenta planes de pago ni uso comercial
   (Vercel Hobby y Supabase gratuito valen).
 - No se usa el correo de serie de Supabase. Propuesta (se decide en la Parte 6): en desarrollo,

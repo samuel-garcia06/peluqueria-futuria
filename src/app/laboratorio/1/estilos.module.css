@@ -1,0 +1,282 @@
+/* Dirección 1 · Remolino. Paleta fría de tiza y tinta; el amarillo solo en el botón. */
+.pagina {
+  --tiza: #eef1ef;
+  --tinta: #18284a;
+  --tinta-suave: #5d6f96;
+  --hielo: #b9c4d9;
+  --yema: #ffc21a;
+  --margen: clamp(20px, 5vw, 72px);
+  --salida: cubic-bezier(0.16, 0.84, 0.24, 1);
+
+  position: relative;
+  min-height: 100svh;
+  overflow: hidden;
+  background: var(--tiza);
+  color: var(--tinta);
+  font-family: var(--d1-texto), system-ui, sans-serif;
+}
+
+.cabecera {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px var(--margen);
+}
+
+.marca {
+  color: inherit;
+  font-family: var(--d1-titular), sans-serif;
+  font-size: 1.375rem;
+  font-stretch: 150%;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+
+.cuenta {
+  padding: 12px 2px;
+  color: inherit;
+  font-weight: 600;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 5px;
+}
+
+.marca:focus-visible,
+.cuenta:focus-visible {
+  border-radius: 4px;
+  outline: 3px solid var(--tinta);
+  outline-offset: 4px;
+}
+
+.hero {
+  display: grid;
+  grid-template-areas: "titular" "remolino" "detalle";
+  padding: 4px var(--margen) 56px;
+}
+
+.titular {
+  grid-area: titular;
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  font-family: var(--d1-titular), sans-serif;
+  font-size: clamp(2.4rem, 10.4vw, 3.4rem);
+  font-stretch: 100%;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 0.98;
+  text-shadow:
+    0 0 6px var(--tiza),
+    0 0 18px var(--tiza);
+  text-wrap: balance;
+}
+
+.titular > span {
+  display: inline-block;
+  animation: sube 0.8s var(--salida) both;
+}
+
+.titular > span:nth-child(2) {
+  animation-delay: 0.08s;
+}
+
+.titular > span:nth-child(3) {
+  animation-delay: 0.16s;
+}
+
+.remolino {
+  grid-area: remolino;
+  position: relative;
+  height: clamp(300px, 92vw, 440px);
+}
+
+.giro {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(124vw, 560px);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+}
+
+.mechones {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  animation: asienta 1.8s var(--salida) both;
+}
+
+.reservar {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 1;
+  display: grid;
+  place-content: center;
+  width: clamp(128px, 12vw, 176px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--yema);
+  box-shadow: 0 0 0 12px var(--tiza);
+  color: var(--tinta);
+  font-family: var(--d1-titular), sans-serif;
+  font-size: clamp(1.1rem, 1.35vw, 1.35rem);
+  font-stretch: 112%;
+  font-weight: 800;
+  line-height: 1.05;
+  text-align: center;
+  text-decoration: none;
+  translate: -50% -50%;
+  transition:
+    transform 0.25s cubic-bezier(0.3, 0.7, 0.4, 1.5),
+    box-shadow 0.25s ease;
+  animation: brota 0.75s 0.85s cubic-bezier(0.3, 0.7, 0.4, 1) both;
+}
+
+.reservar > span {
+  display: block;
+}
+
+.reservar:hover {
+  transform: scale(1.06);
+  box-shadow: 0 0 0 16px var(--tiza);
+}
+
+.reservar:active {
+  transform: scale(0.95);
+  transition-duration: 0.08s;
+}
+
+.reservar:focus-visible {
+  outline: 3px solid var(--tinta);
+  outline-offset: 16px;
+}
+
+.detalle {
+  grid-area: detalle;
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 24px;
+  max-width: 34rem;
+  animation: aparece 0.8s 0.35s var(--salida) both;
+}
+
+.entradilla {
+  margin: 0;
+  font-size: clamp(1.05rem, 1.25vw, 1.2rem);
+  line-height: 1.55;
+}
+
+.ficha {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.ficha p {
+  margin: 0;
+}
+
+/* Foto como «muestra de mechón»: en blanco y negro sobre el amarillo del botón. */
+.muestra {
+  flex: none;
+  width: 56px;
+  height: 88px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--yema);
+}
+
+.muestra img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(1) contrast(1.15);
+  mix-blend-mode: multiply;
+}
+
+@media (min-width: 960px) {
+  .hero {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    grid-template-rows: 1fr 1fr;
+    grid-template-areas: "titular remolino" "detalle remolino";
+    column-gap: 24px;
+    row-gap: 40px;
+    min-height: calc(100svh - 84px);
+    padding-bottom: 64px;
+  }
+
+  .titular {
+    align-self: end;
+    font-size: clamp(3.6rem, 5vw, 6rem);
+    font-stretch: 112%;
+  }
+
+  .detalle {
+    align-self: start;
+  }
+
+  .remolino {
+    height: auto;
+    min-height: 560px;
+  }
+
+  .giro {
+    width: min(68vw, 1040px);
+  }
+}
+
+@keyframes sube {
+  from {
+    opacity: 0;
+    translate: 0 0.4em;
+  }
+}
+
+@keyframes aparece {
+  from {
+    opacity: 0;
+    translate: 0 16px;
+  }
+}
+
+@keyframes asienta {
+  from {
+    opacity: 0;
+    rotate: -55deg;
+    scale: 1.18;
+  }
+}
+
+@keyframes brota {
+  from {
+    opacity: 0;
+    scale: 0.4;
+  }
+  60% {
+    opacity: 1;
+    scale: 1.07;
+  }
+  to {
+    scale: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .titular > span,
+  .mechones,
+  .reservar,
+  .detalle {
+    animation: none;
+  }
+
+  .reservar {
+    transition: none;
+  }
+}

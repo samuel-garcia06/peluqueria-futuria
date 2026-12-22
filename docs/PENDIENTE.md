@@ -74,6 +74,24 @@ Duraciones en múltiplos de 15 minutos, porque las citas empiezan en una rejilla
 ## Contenido que se añadirá en partes posteriores
 
 - Opiniones de clientes: textos de ejemplo claramente marcados (Parte 5). Sustituir por reseñas reales.
-- Fotos: origen y licencia de cada una (Parte 4).
+- Fotos: ver «Fotos» abajo.
 - Aviso legal, privacidad y cookies: borradores (Parte 5). **Debe revisarlos un profesional.**
 - Datos del titular para el aviso legal (nombre o razón social, NIF): sin dato.
+
+## Fotos (EJEMPLO, de banco de imágenes)
+
+No hay fotos ni logo del salón. Mientras tanto se usan fotos de **Unsplash** con la
+[licencia de Unsplash](https://unsplash.com/license): uso comercial gratuito, sin obligación de
+citar al autor (se cita igualmente). No se puede vender la foto tal cual. Descargadas al proyecto
+(`src/app/laboratorio/_fotos/`), nunca enlazadas desde otro servidor. **Sustituir por fotos reales
+del salón**: son mucho más creíbles y algunas personas de estas fotos pueden aparecer en otras webs.
+
+| Archivo                   | Foto en Unsplash                                                                                                                    | Autor              |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
+| `mechones-grises.jpg`     | [a close-up of a woman's hair](https://unsplash.com/photos/a-close-up-of-a-womans-hair-5L29ZIb5Scw)                                 | Reny Jose          |
+| `peluquera-y-clienta.jpg` | [Stylist drapes client with a black cape](https://unsplash.com/photos/stylist-drapes-client-with-a-black-cape-in-salon-UnSFmJCCrW0) | Land O'Lakes, Inc. |
+| `salon-de-color.jpg`      | [Woman in salon gives peace sign](https://unsplash.com/photos/woman-in-salon-gives-peace-sign-towards-camera-A5xiXjyxmAU)           | Land O'Lakes, Inc. |
+| `corte-tijera.jpg`        | [a woman cutting another woman's hair](https://unsplash.com/photos/a-woman-cutting-another-womans-hair-with-scissors-V2HDOQTJh3o)   | Farhad Ibrahimzade |
+
+Tipografías: todas de Google Fonts (licencia SIL Open Font License, uso comercial libre),
+servidas desde nuestro propio dominio por `next/font`, sin peticiones a Google.
