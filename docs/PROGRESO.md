@@ -4,8 +4,8 @@ Se actualiza en cada parada. Estados: ⬜ sin empezar · 🔄 en curso · ⏸️
 
 | Parte | Tema                                   | Estado                  |
 | ----- | -------------------------------------- | ----------------------- |
-| 0     | Contexto y CLAUDE.md                   | ⏸️ esperando «seguimos» |
-| 1     | Base del proyecto                      | ⬜                      |
+| 0     | Contexto y CLAUDE.md                   | ✅ cerrada              |
+| 1     | Base del proyecto                      | ⏸️ esperando «seguimos» |
 | 2     | Base de datos y permisos               | ⬜                      |
 | 3     | Backend y API                          | ⬜                      |
 | 4     | Dirección de diseño (elige el usuario) | ⬜                      |
