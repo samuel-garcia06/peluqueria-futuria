@@ -22,18 +22,28 @@ encontrarlos todos: `grep -rn "EJEMPLO" src supabase`.
 **Importante:** el nombre, el barrio y las 3 palabras condicionan la dirección de diseño de la
 Parte 4. Si cambian después, hay que revisar el diseño.
 
-## Horario (EJEMPLO)
+## Horario
+
+Decidido por el usuario (2026-12-22): **abre de lunes a viernes; cierra sábados, domingos y
+festivos**. Las horas de cada día siguen siendo EJEMPLO.
 
 | Día              | Mañana       | Tarde         |
 | ---------------- | ------------ | ------------- |
-| Lunes            | Cerrado      | Cerrado       |
-| Martes a viernes | 9:30 – 14:00 | 16:00 – 20:00 |
-| Sábado           | 9:00 – 14:00 | Cerrado       |
-| Domingo          | Cerrado      | Cerrado       |
+| Lunes a viernes  | 9:30 – 14:00 | 16:00 – 20:00 |
+| Sábado y domingo | Cerrado      | Cerrado       |
+| Festivos         | Cerrado      | Cerrado       |
 
-**Festivos:** el horario no conoce festivos (25 de diciembre, 1 de enero, fiestas locales…).
-La administradora debe crearlos como cierres desde el panel (Parte 7). Valorar si cargar los
-festivos de Valencia de 2027 como cierres de ejemplo.
+**Festivos cargados** (migración `20261222190000_festivos_nacionales.sql`, fuente BOE-A-2026-21254):
+los nacionales comunes a toda España, del 25-12-2026 al 25-12-2027. Se guardan como cierres
+de día completo, así que la administradora los verá y podrá editarlos en el panel.
+
+- **Faltan los autonómicos y locales**, que dependen de la ciudad real. Con la dirección de
+  ejemplo (Valencia), el BOE de 2027 da como autonómicos el 19 de marzo (San José) y el 29 de
+  marzo (Lunes de Pascua); a eso se suman las dos fiestas locales del ayuntamiento. Comprobarlos
+  en el boletín de la comunidad y en el ayuntamiento cuando se sepa la ciudad, y añadirlos como cierres.
+- **Cada año** hay que añadir los del año siguiente cuando el BOE los publique (suele ser en
+  octubre). Las reservas se abren con 60 días de antelación: los de 2028 hacen falta antes de
+  noviembre de 2027.
 
 ## Servicios (EJEMPLO)
 

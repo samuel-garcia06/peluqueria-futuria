@@ -104,6 +104,10 @@ sesión redirige a /entrar.
 - Dependencia `server-only` (la recomienda Next.js): si un archivo de servidor acaba por error en
   el navegador, el build falla en vez de filtrar código.
 - Rutas previstas: /entrar, /registro, /cuenta (cliente), /admin (panel). Se crean en las Partes 6 y 7.
+- Horario (decisión del usuario, 2026-12-22): lunes a viernes; cerrado sábados, domingos y
+  festivos. Festivos nacionales del BOE como cierres de día completo (el encargo ya define los
+  cierres como «vacaciones, festivos o franjas bloqueadas»), cargados por migración porque son
+  datos reales que también hacen falta en producción.
 - Proyecto con fines educativos: no se tienen en cuenta planes de pago ni uso comercial
   (Vercel Hobby y Supabase gratuito valen).
 - No se usa el correo de serie de Supabase. Propuesta (se decide en la Parte 6): en desarrollo,

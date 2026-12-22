@@ -15,10 +15,11 @@ insert into public.servicios (categoria, nombre, descripcion, precio_centimos, d
   ('Tratamiento', 'Hidratación profunda', 'Mascarilla nutritiva y masaje capilar.', 2500, 30, 100),
   ('Tratamiento', 'Alisado de keratina', 'Reduce el encrespado durante meses.', 12000, 180, 110);
 
--- 1 = lunes … 7 = domingo. Lunes y domingo cerrado; martes a viernes con descanso de mediodía.
+-- 1 = lunes … 7 = domingo. Lunes a viernes con descanso de mediodía; sábado y domingo
+-- cerrado. Los festivos nacionales están en la migración festivos_nacionales.
 insert into public.horarios (dia_semana, apertura, cierre) values
+  (1, '09:30', '14:00'), (1, '16:00', '20:00'),
   (2, '09:30', '14:00'), (2, '16:00', '20:00'),
   (3, '09:30', '14:00'), (3, '16:00', '20:00'),
   (4, '09:30', '14:00'), (4, '16:00', '20:00'),
-  (5, '09:30', '14:00'), (5, '16:00', '20:00'),
-  (6, '09:00', '14:00');
+  (5, '09:30', '14:00'), (5, '16:00', '20:00');

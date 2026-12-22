@@ -33,8 +33,38 @@ describe("servidor: horario y cierres", () => {
     });
   });
 
+  it("sábado y domingo no hay horario: la peluquería abre de lunes a viernes", async () => {
+    const horario = await listarHorarioCon(visitante);
+    const dias = new Set(horario.ok ? horario.datos.map((f) => f.diaSemana) : []);
+    expect([...dias].sort()).toEqual([1, 2, 3, 4, 5]);
+  });
+
+  it("los festivos nacionales de 2027 (BOE) están cerrados todo el día, en hora de Madrid", async () => {
+    const cierres = await listarCierresCon(visitante);
+    const lista = cierres.ok ? cierres.datos : [];
+    const ms = (iso: string) => new Date(iso).getTime();
+    // Horario de verano (UTC+2) en marzo tras el cambio, mayo y octubre; invierno (UTC+1) el resto.
+    const festivos = [
+      ["01-01", "+01:00"],
+      ["01-06", "+01:00"],
+      ["03-26", "+01:00"],
+      ["05-01", "+02:00"],
+      ["10-12", "+02:00"],
+      ["11-01", "+01:00"],
+      ["12-06", "+01:00"],
+      ["12-08", "+01:00"],
+      ["12-25", "+01:00"],
+    ] as const;
+    for (const [dia, zona] of festivos) {
+      const desde = ms(`2027-${dia}T00:00:00${zona}`);
+      const hasta = ms(`2027-${dia}T23:59:59${zona}`);
+      const cerrado = lista.some((c) => ms(c.inicio) <= desde && ms(c.fin) > hasta);
+      expect(cerrado, `festivo 2027-${dia}`).toBe(true);
+    }
+  });
+
   it("franjas: crear, editar y borrar (válido), en lunes de 7:00 a 8:00", async () => {
-    // Lunes temprano: fuera del horario de ejemplo, así no pisa ninguna franja real.
+    // Lunes a las 7: antes de abrir, así no pisa ninguna franja real.
     const creada = await crearFranjaCon(u.admin.db, {
       diaSemana: 1,
       apertura: "07:00",
