@@ -22,6 +22,11 @@ describe("validarEntorno", () => {
     expect(validarEntorno(valido).NEXT_PUBLIC_TURNSTILE_SITE_KEY).toBeUndefined();
   });
 
+  it("acepta Turnstile vacío, como viene en .env.example", () => {
+    const resultado = validarEntorno({ ...valido, NEXT_PUBLIC_TURNSTILE_SITE_KEY: "" });
+    expect(resultado.NEXT_PUBLIC_TURNSTILE_SITE_KEY).toBeUndefined();
+  });
+
   it("nombra cada variable que falta", () => {
     const mensaje = mensajeDe({});
     expect(mensaje).toContain("NEXT_PUBLIC_SUPABASE_URL: falta");

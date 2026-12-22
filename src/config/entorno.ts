@@ -1,11 +1,14 @@
 import { z } from "zod";
 
-// Un valor vacío en .env ("CLAVE=") cuenta como ausente, para avisar de que falta.
-const texto = (mensaje: string) =>
+// Un valor vacío en .env ("CLAVE=") cuenta como ausente: si es obligatoria se avisa de que
+// falta, y si es opcional se acepta.
+const vacioComoAusente = <T extends z.ZodType>(esquema: T) =>
   z.preprocess(
     (valor) => (typeof valor === "string" && valor.trim() === "" ? undefined : valor),
-    z.string({ error: mensaje }).trim(),
+    esquema,
   );
+
+const texto = (mensaje: string) => vacioComoAusente(z.string({ error: mensaje }).trim());
 
 const esLocal = (url: URL) => ["localhost", "127.0.0.1"].includes(url.hostname);
 
@@ -46,7 +49,7 @@ export const esquemaEntorno = z.object({
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: clavePublicable,
   NEXT_PUBLIC_SITE_URL: urlSegura("NEXT_PUBLIC_SITE_URL"),
   // Opcional hasta la Parte 6, cuando se activa el CAPTCHA de Turnstile.
-  NEXT_PUBLIC_TURNSTILE_SITE_KEY: texto("no es válida").optional(),
+  NEXT_PUBLIC_TURNSTILE_SITE_KEY: vacioComoAusente(z.string().trim().optional()),
 });
 
 export type Entorno = z.infer<typeof esquemaEntorno>;
