@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Prepara Supabase local (Docker) desde cero y lanza las pruebas de permisos contra él.
+# Prepara Supabase local (Docker) desde cero y lanza las pruebas de integración contra él.
 # Crea tres usuarios de prueba con contraseñas de usar y tirar: solo existen en tu ordenador.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -34,4 +34,4 @@ PRUEBAS_ADMINISTRADORA_EMAIL=administradora@example.com
 PRUEBAS_ADMINISTRADORA_PASSWORD=$CONTRASENA
 FIN
 
-PRUEBAS_ENV=.env.pruebas-local npx vitest run --project permisos "$@"
+PRUEBAS_ENV=.env.pruebas-local npx vitest run --project integracion "$@"

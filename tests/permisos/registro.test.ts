@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { crearVisitante } from "./clientes";
-import { esLocal } from "./entorno";
+import { crearVisitante } from "../soporte/clientes";
+import { esLocal } from "../soporte/entorno";
 
 // Crea usuarios nuevos: solo contra Supabase local (no envía correos ni deja cuentas reales).
 describe.runIf(esLocal)("registro: el disparador limpia los datos recibidos", () => {

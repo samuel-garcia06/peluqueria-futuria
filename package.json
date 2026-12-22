@@ -13,14 +13,17 @@
     "test:e2e": "playwright test",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test:permisos": "vitest run --project permisos",
-    "test:permisos:local": "./scripts/pruebas-locales.sh"
+    "test:integracion": "vitest run --project integracion",
+    "test:integracion:local": "./scripts/pruebas-locales.sh",
+    "db:tipos": "supabase gen types typescript --local --schema public > src/compartido/supabase/tipos.ts && prettier --write src/compartido/supabase/tipos.ts"
   },
   "dependencies": {
+    "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.121.0",
     "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "server-only": "^0.0.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {

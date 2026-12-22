@@ -6,8 +6,8 @@ Se actualiza en cada parada. Estados: ⬜ sin empezar · 🔄 en curso · ⏸️
 | ----- | -------------------------------------- | ----------------------- |
 | 0     | Contexto y CLAUDE.md                   | ✅ cerrada              |
 | 1     | Base del proyecto                      | ✅ cerrada              |
-| 2     | Base de datos y permisos               | ⏸️ esperando «seguimos» |
-| 3     | Backend y API                          | ⬜                      |
+| 2     | Base de datos y permisos               | ✅ cerrada              |
+| 3     | Backend y API                          | ⏸️ esperando «seguimos» |
 | 4     | Dirección de diseño (elige el usuario) | ⬜                      |
 | 5     | Sistema visual y web pública           | ⬜                      |
 | 6     | Cuentas y reserva de citas             | ⬜                      |
@@ -56,6 +56,22 @@ registro que solo corren en local); prueba de mutación detectada; Security Advi
 Un fallo intermitente en una ejecución local no se pudo reproducir (5 ejecuciones limpias
 después); se endurecieron las pruebas sensibles al reloj.
 
+## Parte 3 — 2026-12-22
+
+Hecho: clientes de Supabase (navegador, servidor con cookies, público sin sesión para la caché,
+proxy que refresca sesión); src/proxy.ts; resultado/mensajes/registro/sesión/validación
+compartidos; esquemas Zod por funcionalidad; operaciones de servidor de citas, servicios,
+horario/cierres y perfil; lecturas públicas cacheadas por etiqueta; Server Actions que refrescan
+la caché (`updateTag`); ruta GET /api/huecos; migración `soy_administradora()` (aplicada en local
+y en desarrollo); tipos de la BD generados; ayudas de pruebas movidas a tests/soporte.
+
+Comprobado: unit 45/45 (cazó un fallo: editar un campo de un servicio reiniciaba orden,
+descripción y activo); integración local 69/69 y desarrollo 65/65 (+4 solo locales); prueba de
+mutación (quitar la comprobación de administradora en el servidor) detectada; lint, format,
+typecheck, build y e2e 2/2 en verde; /api/huecos probada con el servidor real (huecos correctos
+en hora de Madrid, domingo y lunes vacíos, 400 con datos inválidos, sin caché); /cuenta sin
+sesión redirige a /entrar.
+
 ## Decisiones
 
 - Datos del negocio vacíos → ejemplo «Remolino Peluquería», Ruzafa (Valencia). Todo en docs/PENDIENTE.md.
@@ -64,7 +80,7 @@ después); se endurecieron las pruebas sensibles al reloj.
   `use cache` y se refresca por etiquetas cuando la administradora cambia algo.
 - Dependencias extra (aprobadas por ser herramientas del encargo): Prettier (formateador),
   prettier-plugin-tailwindcss (ordena las clases de Tailwind), eslint-config-prettier (evita
-  choques entre linter y formateador), @testing-library, jsdom y vite-tsconfig-paths (los pide la
+  choques entre linter y formateador), @testing-library y jsdom (los pide la
   guía oficial de Vitest para Next.js).
 - La validación de variables se salta solo en `next typegen` (generar tipos no las necesita).
 - Errores de las funciones SQL: el mensaje es un código corto (hueco_ocupado, limite_citas…)
@@ -77,6 +93,17 @@ después); se endurecieron las pruebas sensibles al reloj.
 - Se reutilizó el proyecto Supabase ya creado (vacío) en vez de crear otro.
 - Duraciones de servicio: múltiplos de 5 min (entre 5 y 600) en la base de datos.
 - Duraciones de servicio en múltiplos de 15 min para encajar con la rejilla de reservas.
+- Capa de servidor: cada operación es `xxxCon(db, entrada)` en `datos.ts` y la Server Action solo
+  le pasa el cliente con sesión. Así las pruebas ejercitan el mismo código con usuarios reales.
+- Acción de administración: doble barrera. El servidor pregunta `soy_administradora()` antes de
+  tocar datos (no se fía de nada que envíe el navegador) y la base de datos vuelve a comprobarlo.
+- `/api/huecos` es una ruta GET (no Server Action) porque el calendario de reservas consulta huecos
+  al cambiar de día sin sesión, y una Server Action es POST y no se debe usar para lecturas.
+- Lecturas públicas (servicios, horario, cierres) cacheadas con `use cache` y un cliente sin
+  sesión: nunca hay datos de usuario en la caché compartida. Los huecos no se cachean.
+- Dependencia `server-only` (la recomienda Next.js): si un archivo de servidor acaba por error en
+  el navegador, el build falla en vez de filtrar código.
+- Rutas previstas: /entrar, /registro, /cuenta (cliente), /admin (panel). Se crean en las Partes 6 y 7.
 - Proyecto con fines educativos: no se tienen en cuenta planes de pago ni uso comercial
   (Vercel Hobby y Supabase gratuito valen).
 - No se usa el correo de serie de Supabase. Propuesta (se decide en la Parte 6): en desarrollo,

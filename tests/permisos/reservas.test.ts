@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { prepararUsuarios } from "./preparacion";
+import { prepararUsuarios } from "../soporte/preparacion";
 import {
   cancelarCitasActivas,
   diaConHuecos,
@@ -7,7 +7,7 @@ import {
   huecosDe,
   servicioCorto,
   sumarMinutos,
-} from "./utilidades";
+} from "../soporte/utilidades";
 
 type Cita = {
   id: string;

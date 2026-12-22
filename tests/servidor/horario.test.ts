@@ -1,0 +1,126 @@
+import { describe, expect, it } from "vitest";
+import { reservarCitaCon } from "@/funcionalidades/citas/datos";
+import {
+  actualizarFranjaCon,
+  crearCierreCon,
+  crearFranjaCon,
+  eliminarCierreCon,
+  eliminarFranjaCon,
+  listarCierresAdminCon,
+  listarCierresCon,
+  listarHorarioCon,
+  obtenerReglasCon,
+} from "@/funcionalidades/horario/datos";
+import { crearVisitante } from "../soporte/clientes";
+import { prepararUsuarios } from "../soporte/preparacion";
+import { diaConHuecos, servicioCorto, sumarMinutos } from "../soporte/utilidades";
+
+describe("servidor: horario y cierres", () => {
+  const u = prepararUsuarios();
+  const visitante = crearVisitante();
+
+  it("lecturas públicas: horario, cierres (sin motivo) y reglas", async () => {
+    const horario = await listarHorarioCon(visitante);
+    expect(horario.ok && horario.datos[0]).toMatchObject({
+      apertura: expect.stringMatching(/^\d\d:\d\d$/),
+    });
+    const cierres = await listarCierresCon(visitante);
+    expect(cierres.ok).toBe(true);
+    const reglas = await obtenerReglasCon(visitante);
+    expect(reglas).toMatchObject({
+      ok: true,
+      datos: { zonaHoraria: "Europe/Madrid", maxCitasActivas: 3 },
+    });
+  });
+
+  it("franjas: crear, editar y borrar (válido), en lunes de 7:00 a 8:00", async () => {
+    // Lunes temprano: fuera del horario de ejemplo, así no pisa ninguna franja real.
+    const creada = await crearFranjaCon(u.admin.db, {
+      diaSemana: 1,
+      apertura: "07:00",
+      cierre: "08:00",
+    });
+    expect(creada).toMatchObject({ ok: true, datos: { diaSemana: 1, apertura: "07:00" } });
+    const id = creada.ok ? creada.datos.id : 0;
+    try {
+      const editada = await actualizarFranjaCon(u.admin.db, {
+        id,
+        diaSemana: 1,
+        apertura: "07:00",
+        cierre: "07:30",
+      });
+      expect(editada).toMatchObject({ ok: true, datos: { cierre: "07:30" } });
+    } finally {
+      expect(await eliminarFranjaCon(u.admin.db, { id })).toEqual({ ok: true, datos: null });
+    }
+    expect(await eliminarFranjaCon(u.admin.db, { id })).toMatchObject({ codigo: "no_encontrado" });
+  });
+
+  it("franjas: solapada, inválida, sin sesión y sin permiso", async () => {
+    const horario = await listarHorarioCon(visitante);
+    const real = horario.ok ? horario.datos[0]! : null;
+    const solapada = await crearFranjaCon(u.admin.db, {
+      diaSemana: real!.diaSemana,
+      apertura: real!.apertura,
+      cierre: real!.cierre,
+    });
+    expect(solapada).toMatchObject({ ok: false, codigo: "franja_solapada" });
+    const franja = { diaSemana: 1, apertura: "07:00", cierre: "08:00" };
+    expect(await crearFranjaCon(u.admin.db, { ...franja, cierre: "06:00" })).toMatchObject({
+      codigo: "datos_no_validos",
+    });
+    expect(await crearFranjaCon(visitante, franja)).toMatchObject({ codigo: "sin_sesion" });
+    expect(await crearFranjaCon(u.a.db, franja)).toMatchObject({ codigo: "sin_permiso" });
+    expect(await actualizarFranjaCon(u.a.db, { ...franja, id: real!.id })).toMatchObject({
+      codigo: "sin_permiso",
+    });
+    expect(await eliminarFranjaCon(u.a.db, { id: real!.id })).toMatchObject({
+      codigo: "sin_permiso",
+    });
+  });
+
+  it("cierre: crear avisa de las citas afectadas sin cancelarlas, y se borra", async () => {
+    const servicio = await servicioCorto(visitante);
+    const { huecos } = await diaConHuecos(visitante, servicio.id, 1);
+    const reserva = await reservarCitaCon(u.a.db, { servicioId: servicio.id, inicio: huecos[0] });
+    expect(reserva.ok).toBe(true);
+
+    const r = await crearCierreCon(u.admin.db, {
+      inicio: huecos[0],
+      fin: sumarMinutos(huecos[0]!, 60),
+      motivo: "[prueba] formación",
+    });
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    try {
+      const afectada = r.datos.citasAfectadas.find(
+        (c) => c.id === (reserva.ok ? reserva.datos.id : ""),
+      );
+      expect(afectada).toMatchObject({
+        estado: "pendiente",
+        cliente: { nombre: "Cliente A Prueba" },
+      });
+      const lista = await listarCierresAdminCon(u.admin.db);
+      expect(lista.ok && lista.datos.find((c) => c.id === r.datos.cierre.id)?.motivo).toBe(
+        "[prueba] formación",
+      );
+    } finally {
+      expect(await eliminarCierreCon(u.admin.db, { id: r.datos.cierre.id })).toEqual({
+        ok: true,
+        datos: null,
+      });
+    }
+  });
+
+  it("cierre: inválido, sin sesión y sin permiso", async () => {
+    const inicio = new Date(Date.now() + 100 * 86_400_000).toISOString();
+    const cierre = { inicio, fin: sumarMinutos(inicio, 60) };
+    expect(await crearCierreCon(u.admin.db, { inicio, fin: inicio })).toMatchObject({
+      codigo: "datos_no_validos",
+    });
+    expect(await crearCierreCon(visitante, cierre)).toMatchObject({ codigo: "sin_sesion" });
+    expect(await crearCierreCon(u.a.db, cierre)).toMatchObject({ codigo: "sin_permiso" });
+    expect(await listarCierresAdminCon(u.a.db)).toMatchObject({ codigo: "sin_permiso" });
+    expect(await eliminarCierreCon(u.a.db, { id: 1 })).toMatchObject({ codigo: "sin_permiso" });
+  });
+});

@@ -31,8 +31,9 @@ npm run build       # build de producción
 npm run lint        # ESLint
 npm run typecheck   # next typegen + tsc
 npm test            # Vitest: lógica (proyecto «unidad»)
-npm run test:permisos        # permisos contra Supabase de desarrollo (.env.test.local)
-npm run test:permisos:local  # permisos contra Supabase local en Docker, desde cero
+npm run test:integracion        # permisos + servidor contra Supabase de desarrollo (.env.test.local)
+npm run test:integracion:local  # lo mismo contra Supabase local en Docker, desde cero
+npm run db:tipos    # regenera src/compartido/supabase/tipos.ts desde la BD local
 npm run test:e2e    # Playwright sobre el build (escritorio y móvil)
 npm run format      # Prettier (format:check para solo comprobar)
 ```
@@ -41,16 +42,19 @@ npm run format      # Prettier (format:check para solo comprobar)
 
 ```
 src/app/                 rutas (finas: componen funcionalidades)
-src/funcionalidades/     citas/ servicios/ cuentas/ panel/
+src/funcionalidades/     citas/ servicios/ horario/ cuentas/ panel/
   <f>/ui/                componentes de interfaz
   <f>/logica/            reglas de negocio puras y esquemas Zod
-  <f>/datos/             acceso a datos, solo servidor (`import "server-only"`)
-  <f>/acciones.ts        Server Actions
-src/compartido/          componentes base, clientes Supabase, formato de resultado, utilidades
+  <f>/datos.ts           operaciones `xxxCon(db, entrada)`, solo servidor: validan, comprueban
+                         permisos y devuelven Resultado. Probadas con clientes reales
+  <f>/acciones.ts        Server Actions finas: crean el cliente con sesión y llaman a datos.ts
+  <f>/publico.ts         lecturas públicas cacheadas (`use cache` + etiqueta de src/compartido/cache.ts)
+src/compartido/          clientes Supabase (supabase/), resultado, mensajes, sesión, validación
+src/proxy.ts             refresca la sesión y redirige /cuenta y /admin a /entrar (no protege)
 src/config/negocio.ts    único sitio con nombre, dirección, contacto y redes
 src/config/entorno.ts    validación de variables de entorno (Zod)
 supabase/migrations/     migraciones SQL versionadas · supabase/seed.sql datos iniciales
-tests/                   permisos/ (Vitest contra Supabase) · e2e/ (Playwright)
+tests/                   permisos/ y servidor/ (Vitest contra Supabase) · soporte/ · e2e/ (Playwright)
 scripts/                 utilidades (pruebas-locales.sh)
 docs/                    ENCARGO, PROGRESO, PENDIENTE, SEGURIDAD, DESPLIEGUE
 ```
@@ -60,8 +64,9 @@ docs/                    ENCARGO, PROGRESO, PENDIENTE, SEGURIDAD, DESPLIEGUE
 - Nombres del dominio en español (citas, servicios, cierres). Funciones cortas, sin código muerto.
 - Comentarios en español solo para el porqué: reglas de negocio, seguridad, decisiones raras.
 - Precios en céntimos (enteros). Fechas en `timestamptz`; cálculos de día y hora en Europe/Madrid.
-- Resultado único de acciones: `{ ok: true, datos } | { ok: false, mensaje }`. Mensaje claro en
-  español para el usuario; detalle técnico solo en registros y sin datos personales.
+- Resultado único (`src/compartido/resultado.ts`): `{ ok: true, datos } | { ok: false, codigo,
+mensaje, campos? }`. Textos en `src/compartido/mensajes.ts`; detalle técnico solo en registros
+  (`registrarError`) y sin datos personales. Admin: `exigirAdministradora` antes de tocar datos.
 - Límites de reserva (2 h antelación, 60 días vista, 3 citas activas, 24 h para cancelar) en un
   único sitio de la base de datos.
 

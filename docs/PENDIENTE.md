@@ -31,6 +31,10 @@ Parte 4. Si cambian después, hay que revisar el diseño.
 | Sábado           | 9:00 – 14:00 | Cerrado       |
 | Domingo          | Cerrado      | Cerrado       |
 
+**Festivos:** el horario no conoce festivos (25 de diciembre, 1 de enero, fiestas locales…).
+La administradora debe crearlos como cierres desde el panel (Parte 7). Valorar si cargar los
+festivos de Valencia de 2027 como cierres de ejemplo.
+
 ## Servicios (EJEMPLO)
 
 Duraciones en múltiplos de 15 minutos, porque las citas empiezan en una rejilla de 15 minutos.

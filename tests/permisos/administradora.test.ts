@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { crearVisitante } from "./clientes";
-import { prepararUsuarios } from "./preparacion";
-import { diaConHuecos, esperarDenegado, esperarError, servicioCorto } from "./utilidades";
+import { crearVisitante } from "../soporte/clientes";
+import { prepararUsuarios } from "../soporte/preparacion";
+import { diaConHuecos, esperarDenegado, esperarError, servicioCorto } from "../soporte/utilidades";
 
 const NOMBRE_INACTIVO = "[prueba] servicio inactivo";
 
