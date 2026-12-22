@@ -2,18 +2,18 @@
 
 Se actualiza en cada parada. Estados: ⬜ sin empezar · 🔄 en curso · ⏸️ terminada, esperando «seguimos» · ✅ cerrada.
 
-| Parte | Tema                                   | Estado                |
-| ----- | -------------------------------------- | --------------------- |
-| 0     | Contexto y CLAUDE.md                   | ✅ cerrada            |
-| 1     | Base del proyecto                      | ✅ cerrada            |
-| 2     | Base de datos y permisos               | ✅ cerrada            |
-| 3     | Backend y API                          | ✅ cerrada            |
-| 4     | Dirección de diseño (elige el usuario) | ⏸️ esperando elección |
-| 5     | Sistema visual y web pública           | ⬜                    |
-| 6     | Cuentas y reserva de citas             | ⬜                    |
-| 7     | Panel de administración                | ⬜                    |
-| 8     | Revisión de seguridad completa         | ⬜                    |
-| 9     | Despliegue en Vercel                   | ⬜                    |
+| Parte | Tema                                   | Estado                  |
+| ----- | -------------------------------------- | ----------------------- |
+| 0     | Contexto y CLAUDE.md                   | ✅ cerrada              |
+| 1     | Base del proyecto                      | ✅ cerrada              |
+| 2     | Base de datos y permisos               | ✅ cerrada              |
+| 3     | Backend y API                          | ✅ cerrada              |
+| 4     | Dirección de diseño (elige el usuario) | ✅ cerrada              |
+| 5     | Sistema visual y web pública           | ⏸️ esperando «seguimos» |
+| 6     | Cuentas y reserva de citas             | ⬜                      |
+| 7     | Panel de administración                | ⬜                      |
+| 8     | Revisión de seguridad completa         | ⬜                      |
+| 9     | Despliegue en Vercel                   | ⬜                      |
 
 ## Parte 0 — 2026-12-22
 
@@ -97,7 +97,48 @@ mechones detrás del titular en móvil, rotulador solo en mayúsculas, aire del 
 scroll horizontal; botón visible sin hacer scroll en los 9 tamaños; foco de teclado visible;
 con «menos movimiento» todo se ve desde el primer instante. Lint, typecheck, unit 45/45, e2e 8/8.
 
-Recomendación: la 1, Remolino (motivos en la respuesta de la Parte 4).
+Recomendación: la 1, Remolino. **Elegida por el usuario: la 3, «Al milímetro», sin las notas a
+rotulador ni las medidas y ángulos.**
+
+## Parte 5 — 2026-12-22
+
+Hecho:
+
+- **Sistema visual** en `src/app/globals.css` (tokens de Tailwind): colores (papel, espejo, humo,
+  niebla, gris, grafito, tinta; rojo rotulador solo para el botón principal; error y éxito),
+  tamaños de titular y sección fluidos, márgenes, anchos, radios, sombra, curvas, duraciones y
+  animaciones. Componentes base en `src/compartido/ui`: botón y enlace-botón (3 variantes,
+  3 tamaños; normal, encima, foco, pulsado, desactivado y cargando), campo de formulario (ayuda,
+  error, opcional) y aviso (error, éxito, información). /laboratorio borrado.
+- **Web pública** (`src/app/(publico)` y `src/funcionalidades/web`): cabecera fija con menú,
+  «Mi cuenta» y «Reservar cita» siempre a mano; menú de móvil lateral; portada definitiva;
+  servicios y precios desde la base de datos, cada uno lleva a `/reservar?servicio=…`; galería
+  asimétrica con visor ampliado (teclado, flechas, Escape, deslizar con el dedo); opiniones de
+  ejemplo marcadas; dirección, teléfono pulsable, WhatsApp, «Cómo llegar» (abre la app de mapas,
+  sin mapas incrustados) y horario desde la base de datos con «Abierto ahora» calculado en hora
+  de Madrid (incluye festivos y próximos días cerrados); llamada final; pie completo.
+- Aviso legal, privacidad y cookies (borradores con aviso visible); páginas 404 y de error con el
+  mismo estilo.
+- SEO local: título y descripción por página, imagen para compartir, sitemap.xml, robots.txt
+  (oculta /cuenta, /admin, /entrar y /api), datos estructurados HairSalon solo con datos de la
+  web (horario sacado de la base de datos), icono.
+
+Comprobado:
+
+- Capturas a 375, 768, 1024 y 1440 px (en docs/capturas/parte-5, también menú y visor). Sin
+  scroll horizontal en ningún tamaño ni página. Ronda de mejoras tras revisarlas: tramos de
+  horario que se partían en dos líneas, doble espacio en «Reservar cita», línea del pie más ancha
+  que el contenido, textos legales centrados fuera de la rejilla, nombre largo en la cabecera
+  de móvil, fotos de la galería más grandes de lo necesario, enlaces de contacto con área táctil
+  de 23 px (ahora ≥ 24).
+- Consola del navegador sin errores (las precargas de /reservar y /cuenta, que aún no existen,
+  daban 404: se desactivó la precarga en esos enlaces).
+- Accesibilidad: foco visible en todo, enlace «Saltar al contenido», menú y visor con `<dialog>`
+  (atrapan el foco, Escape, devuelven el foco), textos alternativos en español, contraste AA,
+  «menos movimiento» respetado.
+- Lighthouse móvil sobre el build de producción (portada): rendimiento 93–98, accesibilidad 100,
+  buenas prácticas 100, SEO 100. Escritorio: 100 en todo. Aviso legal: 98/100/100/100.
+- Lint, typecheck, format, unit 62/62, e2e 24/24 (+2 que solo aplican en móvil).
 
 ## Decisiones
 
@@ -136,7 +177,17 @@ Recomendación: la 1, Remolino (motivos en la respuesta de la Parte 4).
   cierres como «vacaciones, festivos o franjas bloqueadas»), cargados por migración porque son
   datos reales que también hacen falta en producción.
 - Animaciones de entrada con CSS (se ven aunque falle JavaScript y respetan «menos
-  movimiento»); Motion solo para seguir al ratón, que CSS no puede hacer.
+  movimiento»); Motion solo donde CSS no llega: deslizar fotos con el dedo en el visor, que se
+  carga aparte al abrirlo para no pesar en la portada.
+- Rojo solo en el botón principal de reservar (el usuario quitó las notas a rotulador; el rojo
+  se conserva como color de acción, fácil de cambiar en un token).
+- «Abierto ahora» se calcula en el navegador con la hora real: la página sigue siendo estática
+  y cacheable, y el estado no se queda viejo.
+- Sin mapas de terceros: «Cómo llegar» abre la ruta en la app de mapas del móvil. Así no hay
+  cookies de terceros ni banner.
+- Enlaces a /reservar y /cuenta sin precarga: son páginas con sesión.
+- Lighthouse se ejecuta con la copia instalada en otro proyecto del usuario (no se añadió como
+  dependencia).
 - Laboratorio con CSS Modules por dirección (se borra en la Parte 5); el sistema definitivo irá en
   tokens de Tailwind.
 - Proyecto con fines educativos: no se tienen en cuenta planes de pago ni uso comercial

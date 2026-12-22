@@ -71,27 +71,42 @@ Duraciones en múltiplos de 15 minutos, porque las citas empiezan en una rejilla
   administradora@example.com. Contraseñas solo en `.env.test.local`. No deben existir en producción.
 - Protección contra contraseñas filtradas: solo plan Pro (aviso justificado en docs/PERMISOS.md).
 
-## Contenido que se añadirá en partes posteriores
+## Contenido de ejemplo en la web pública (Parte 5)
 
-- Opiniones de clientes: textos de ejemplo claramente marcados (Parte 5). Sustituir por reseñas reales.
-- Fotos: ver «Fotos» abajo.
-- Aviso legal, privacidad y cookies: borradores (Parte 5). **Debe revisarlos un profesional.**
-- Datos del titular para el aviso legal (nombre o razón social, NIF): sin dato.
+- **Opiniones**: los tres textos de «Lo que nos cuentan» son inventados y la web lo dice
+  («Textos de ejemplo» y «Opinión de ejemplo» en cada una). Sustituir por reseñas reales, con
+  permiso de cada clienta. Nunca presentarlas como reales mientras sean de ejemplo.
+- **Aviso legal, privacidad y cookies**: borradores con avisos visibles. **Debe revisarlos un
+  profesional.** Faltan los datos del titular (nombre o razón social, NIF, Registro Mercantil si
+  es sociedad), marcados entre corchetes.
+- **Cookies**: hoy solo hay cookies técnicas de sesión (no necesitan banner). Si se añade
+  cualquier otra (estadísticas, mapas incrustados, antispam de terceros), hay que revisar la
+  política y probablemente poner un banner.
+- **Teléfono**: el botón «Reservar» y los enlaces de llamar usan el número de ejemplo.
+- **Logo**: no hay; el nombre en texto hace de logo y el icono de pestaña es una «R» provisional
+  (`src/app/icon.svg`).
+- **Imagen para compartir** (`src/app/opengraph-image.jpg`): generada con el nombre y una foto de
+  ejemplo. Rehacerla con el nombre y una foto reales.
 
 ## Fotos (EJEMPLO, de banco de imágenes)
 
 No hay fotos ni logo del salón. Mientras tanto se usan fotos de **Unsplash** con la
 [licencia de Unsplash](https://unsplash.com/license): uso comercial gratuito, sin obligación de
 citar al autor (se cita igualmente). No se puede vender la foto tal cual. Descargadas al proyecto
-(`src/app/laboratorio/_fotos/`), nunca enlazadas desde otro servidor. **Sustituir por fotos reales
-del salón**: son mucho más creíbles y algunas personas de estas fotos pueden aparecer en otras webs.
+(`src/compartido/fotos/`), nunca enlazadas desde otro servidor. **Sustituir por fotos reales
+del salón**: son mucho más creíbles y las personas de estas fotos pueden aparecer en otras webs.
 
-| Archivo                   | Foto en Unsplash                                                                                                                    | Autor              |
-| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
-| `mechones-grises.jpg`     | [a close-up of a woman's hair](https://unsplash.com/photos/a-close-up-of-a-womans-hair-5L29ZIb5Scw)                                 | Reny Jose          |
-| `peluquera-y-clienta.jpg` | [Stylist drapes client with a black cape](https://unsplash.com/photos/stylist-drapes-client-with-a-black-cape-in-salon-UnSFmJCCrW0) | Land O'Lakes, Inc. |
-| `salon-de-color.jpg`      | [Woman in salon gives peace sign](https://unsplash.com/photos/woman-in-salon-gives-peace-sign-towards-camera-A5xiXjyxmAU)           | Land O'Lakes, Inc. |
-| `corte-tijera.jpg`        | [a woman cutting another woman's hair](https://unsplash.com/photos/a-woman-cutting-another-womans-hair-with-scissors-V2HDOQTJh3o)   | Farhad Ibrahimzade |
+| Archivo              | Dónde se usa                  | Foto en Unsplash                                       | Autor                  |
+| -------------------- | ----------------------------- | ------------------------------------------------------ | ---------------------- |
+| `corte-tijera.jpg`   | Portada e imagen de compartir | [V2HDOQTJh3o](https://unsplash.com/photos/V2HDOQTJh3o) | Farhad Ibrahimzade     |
+| `lavado.jpg`         | Galería                       | [Md_DhaFsnCQ](https://unsplash.com/photos/Md_DhaFsnCQ) | Lindsay Cash           |
+| `tijera-y-peine.jpg` | Galería                       | [sdh4g0H-uXg](https://unsplash.com/photos/sdh4g0H-uXg) | Josh Marty             |
+| `melena-ondas.jpg`   | Galería                       | [W6cwaL7PMSw](https://unsplash.com/photos/W6cwaL7PMSw) | "Jessie Dee" Dabrowski |
+| `salon-sillones.jpg` | Galería                       | [jsuWg7IXx1k](https://unsplash.com/photos/jsuWg7IXx1k) | Greg Trowman           |
+| `secado-cepillo.jpg` | Galería                       | [FkAZqQJTbXM](https://unsplash.com/photos/FkAZqQJTbXM) | Adam Winger            |
 
-Tipografías: todas de Google Fonts (licencia SIL Open Font License, uso comercial libre),
-servidas desde nuestro propio dominio por `next/font`, sin peticiones a Google.
+`salon-sillones.jpg` está recortada para quitar una estantería con productos de marca.
+`tijera-y-peine.jpg` tiene al fondo letras de un rótulo desenfocado sin marca legible.
+
+Tipografía: Schibsted Grotesk, de Google Fonts (licencia SIL Open Font License, uso comercial
+libre), servida desde nuestro propio dominio por `next/font`, sin peticiones a Google.

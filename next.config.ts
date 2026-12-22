@@ -21,6 +21,8 @@ const nextConfig: NextConfig = {
   typedRoutes: true,
   poweredByHeader: false,
   turbopack: {
+    // Raíz fija: en la carpeta personal hay otro package-lock.json que confunde la detección.
+    root: __dirname,
     rules: {
       "*.css": {
         loaders: ["@tailwindcss/turbopack"],

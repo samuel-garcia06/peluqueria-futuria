@@ -42,14 +42,17 @@ npm run format      # Prettier (format:check para solo comprobar)
 
 ```
 src/app/                 rutas (finas: componen funcionalidades)
-src/funcionalidades/     citas/ servicios/ horario/ cuentas/ panel/
+  (publico)/             web pública con cabecera y pie: portada y textos legales
+src/funcionalidades/     citas/ servicios/ horario/ cuentas/ panel/ web/ (piezas de la web pública)
   <f>/ui/                componentes de interfaz
   <f>/logica/            reglas de negocio puras y esquemas Zod
   <f>/datos.ts           operaciones `xxxCon(db, entrada)`, solo servidor: validan, comprueban
                          permisos y devuelven Resultado. Probadas con clientes reales
   <f>/acciones.ts        Server Actions finas: crean el cliente con sesión y llaman a datos.ts
   <f>/publico.ts         lecturas públicas cacheadas (`use cache` + etiqueta de src/compartido/cache.ts)
-src/compartido/          clientes Supabase (supabase/), resultado, mensajes, sesión, validación
+src/compartido/          clientes Supabase (supabase/), resultado, mensajes, sesión, validación,
+                         rutas.ts (rutas internas), ui/ (botón, campo, aviso, iconos), fotos/
+src/app/globals.css      tokens del sistema visual (@theme de Tailwind): usar siempre sus nombres
 src/proxy.ts             refresca la sesión y redirige /cuenta y /admin a /entrar (no protege)
 src/config/negocio.ts    único sitio con nombre, dirección, contacto y redes
 src/config/entorno.ts    validación de variables de entorno (Zod)
