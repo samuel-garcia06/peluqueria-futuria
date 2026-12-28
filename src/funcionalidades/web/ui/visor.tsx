@@ -2,32 +2,34 @@
 
 import { AnimatePresence, motion, useReducedMotion, type PanInfo } from "motion/react";
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { IconoAnterior, IconoCerrar, IconoSiguiente } from "@/compartido/ui/iconos";
-import type { FotoGaleria } from "./galeria";
+import { SIZES_VISOR, type FotoGaleria } from "./galeria";
 
 const boton =
   "inline-flex size-12 items-center justify-center rounded-full bg-papel/10 text-papel transition-colors duration-(--media) hover:bg-papel/20 active:bg-papel/30 focus-visible:outline-3 focus-visible:outline-papel";
 
 // Visor a pantalla completa. Teclado: flechas para pasar, Escape para cerrar.
 // Táctil: deslizar a los lados (arrastre con Motion, que CSS no puede hacer).
-export default function Visor({
-  fotos,
-  inicial,
-  onCerrar,
-}: {
+export type PropsVisor = {
   fotos: FotoGaleria[];
   inicial: number;
-  onCerrar: () => void;
-}) {
+  /** Nombre que une la foto con su miniatura en la transición del navegador. */
+  nombre: string;
+  /** Recibe la última foto vista. */
+  onCerrar: (ultima: number) => void;
+};
+
+export default function Visor({ fotos, inicial, nombre, onCerrar }: PropsVisor) {
   const dialogo = useRef<HTMLDialogElement>(null);
   const [[indice, direccion], setPosicion] = useState<[number, number]>([inicial, 0]);
   const reducir = useReducedMotion();
   const total = fotos.length;
   const ir = (paso: number) => setPosicion(([i]) => [(i + paso + total) % total, paso]);
-  const cerrar = () => dialogo.current?.close();
+  const cerrar = () => onCerrar(indice);
 
-  useEffect(() => {
+  // Antes de pintar: la transición desde la miniatura necesita el diálogo ya abierto.
+  useLayoutEffect(() => {
     dialogo.current?.showModal();
   }, []);
 
@@ -43,7 +45,11 @@ export default function Visor({
     <dialog
       ref={dialogo}
       aria-label="Galería ampliada"
-      onClose={onCerrar}
+      onCancel={(e) => {
+        e.preventDefault(); // Escape: que cierre con la misma transición que el botón
+        cerrar();
+      }}
+      onClose={cerrar}
       onKeyDown={(e) => {
         if (e.key === "ArrowRight") ir(1);
         if (e.key === "ArrowLeft") ir(-1);
@@ -62,7 +68,7 @@ export default function Visor({
         </div>
 
         <div className="relative overflow-hidden">
-          <AnimatePresence initial={false} custom={direccion} mode="popLayout">
+          <AnimatePresence initial={false} custom={direccion}>
             <motion.figure
               key={indice}
               custom={direccion}
@@ -74,16 +80,16 @@ export default function Visor({
               dragConstraints={{ left: 0, right: 0 }}
               dragElastic={0.6}
               onDragEnd={alSoltar}
-              className="absolute inset-0 m-0 cursor-grab touch-pan-y active:cursor-grabbing"
+              className="absolute inset-0 m-0 grid cursor-grab touch-pan-y place-items-center active:cursor-grabbing"
             >
               <Image
                 src={foto.foto}
                 alt={foto.alt}
-                fill
-                sizes="100vw"
+                sizes={SIZES_VISOR}
                 placeholder="blur"
                 draggable={false}
-                className="pointer-events-none object-contain select-none"
+                style={{ viewTransitionName: nombre }}
+                className="pointer-events-none h-auto max-h-full w-auto max-w-full select-none"
               />
             </motion.figure>
           </AnimatePresence>

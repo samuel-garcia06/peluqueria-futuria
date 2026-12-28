@@ -1,0 +1,223 @@
+/* Piezas con geometría propia de la portada (opiniones, visita, cierre, pie) y de error. */
+
+/* La cita empieza apagada y se entinta al bajar. Sin soporte o sin movimiento, en negro. */
+.opinion-grande {
+  color: var(--color-tinta);
+  font-size: clamp(2.5rem, 7.1vw, 8.75rem);
+  line-height: 1;
+  text-wrap: balance;
+  hanging-punctuation: first;
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) and (background-clip: text) {
+    .opinion-grande span {
+      padding-block: 0.1em; /* que el recorte no se coma los acentos ni las colas */
+      background: linear-gradient(var(--color-tinta), var(--color-tinta)) no-repeat
+        var(--color-apagado);
+      background-clip: text;
+      color: transparent;
+      animation: cita-entinta linear both;
+      animation-timeline: view();
+      animation-range: contain 0% contain 62%;
+    }
+  }
+}
+@keyframes cita-entinta {
+  from {
+    background-size: 0 100%;
+  }
+  to {
+    background-size: 100% 100%;
+  }
+}
+@media (forced-colors: active) {
+  .opinion-grande span {
+    background: none;
+    color: CanvasText;
+  }
+}
+
+.visita-foto {
+  position: relative;
+  display: flex;
+  align-items: end;
+  min-height: clamp(20rem, 78vw, 34rem);
+  padding: 0 var(--spacing-margen) clamp(1.5rem, 3.4vw, 4rem) var(--margen-pagina);
+  overflow: hidden;
+  background: var(--color-tinta);
+}
+.visita-foto::after {
+  content: "";
+  position: absolute;
+  inset: 45% 0 0;
+  background: linear-gradient(transparent, rgb(17 18 20 / 0.82) 62%);
+}
+.visita-foto h2 {
+  position: relative;
+  z-index: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .horario-estado {
+    animation: aparece 0.5s var(--ease-salida);
+  }
+  @supports (animation-timeline: view()) {
+    .visita-foto > img {
+      animation: visita-acerca linear both;
+      animation-timeline: view();
+    }
+  }
+}
+@keyframes visita-acerca {
+  from {
+    scale: 1.14;
+  }
+}
+
+/* ---------- Foto partida por el corte (cierre y cita solicitada) ---------- */
+.partida {
+  --x1: 62%;
+  --x2: 86%;
+  --raya: clamp(6px, 0.84vw, 16px);
+  position: absolute;
+  inset: 0;
+  container-type: size;
+}
+.partida > div {
+  position: absolute;
+  inset: 0;
+}
+.partida-a {
+  clip-path: polygon(
+    var(--x1) 0,
+    var(--x2) 0,
+    calc(var(--x2) - 34cqh) 100%,
+    calc(var(--x1) - 34cqh) 100%
+  );
+}
+.partida-b {
+  clip-path: polygon(
+    calc(var(--x2) + var(--raya)) 0,
+    100% 0,
+    100% 100%,
+    calc(var(--x2) + var(--raya) - 34cqh) 100%
+  );
+}
+/* La foto solo ocupa la parte que se ve, para que el encuadre no dependa del texto. */
+.partida > div > div {
+  position: absolute;
+  inset: 0 0 0 calc(var(--x1) - 34cqh);
+}
+.partida-b > div {
+  translate: 1.7cqh -5cqh;
+  scale: 1.12;
+}
+.partida img {
+  object-fit: cover;
+}
+.partida:not([data-color]) img {
+  filter: grayscale(1) contrast(1.08);
+}
+
+.cierre {
+  position: relative;
+  display: grid;
+  overflow: clip;
+  background: var(--color-tinta);
+  color: var(--color-papel);
+}
+.cierre-texto {
+  position: relative;
+  z-index: 1;
+  padding: clamp(4rem, 16vw, 6rem) var(--margen-pagina) clamp(3rem, 10vw, 4rem);
+}
+.cierre-foto {
+  --x1: 34cqh;
+  --x2: calc(34cqh + 46%);
+  position: relative;
+  order: 1;
+  height: clamp(17rem, 82vw, 34rem);
+}
+@media (min-width: 64rem) {
+  .cierre {
+    min-height: min(56vw, 92svh);
+    align-items: center;
+  }
+  .cierre-texto {
+    padding-block: clamp(5rem, 9vw, 10rem);
+  }
+  .cierre-foto {
+    --x1: 74%;
+    --x2: 92%;
+    position: absolute;
+    height: auto;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    /* Los dos trozos resbalan por el corte en sentidos contrarios hasta encajar. */
+    .cierre-foto .partida-a {
+      animation: resbala-baja linear both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 50%;
+    }
+    .cierre-foto .partida-b {
+      animation: resbala-sube linear both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 50%;
+    }
+  }
+}
+@keyframes resbala-baja {
+  from {
+    translate: 23.8cqh -70cqh;
+  }
+}
+@keyframes resbala-sube {
+  from {
+    translate: -23.8cqh 70cqh;
+  }
+}
+
+/* ---------- Pie ---------- */
+.pie-firma {
+  container-type: inline-size;
+  margin-block: clamp(2.5rem, 6vw, 6.5rem) clamp(1.5rem, 2.5vw, 2.5rem);
+}
+.pie-firma > span {
+  font-size: 17cqw;
+}
+
+/* ---------- 404 y error: la palabra cortada en dos ---------- */
+.tajo {
+  position: relative;
+  container-type: inline-size;
+  user-select: none;
+}
+.tajo > span {
+  display: block;
+  width: fit-content;
+  font-size: 58cqw;
+  line-height: 0.94;
+  white-space: nowrap;
+}
+.tajo > span:first-child {
+  /* 120 % de alto (1,13em) x 0,34 = 0,384em de desplazamiento: el ángulo de la marca. */
+  clip-path: polygon(-10% -10%, 62% -10%, calc(62% - 0.384em) 110%, -10% 110%);
+}
+.tajo > span:last-child {
+  position: absolute;
+  top: 0;
+  left: 0;
+  translate: 2.4cqw -7cqw;
+  clip-path: polygon(64% -10%, 120% -10%, 120% 110%, calc(64% - 0.384em) 110%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tajo > span:last-child {
+    animation: tajo-resbala 0.7s cubic-bezier(0.7, 0, 0.2, 1) 0.25s backwards;
+  }
+}
+@keyframes tajo-resbala {
+  from {
+    translate: 0 0;
+  }
+}

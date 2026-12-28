@@ -15,11 +15,13 @@ export default function NoEncontrada() {
       <Cabecera />
       <main id="contenido" className="flex flex-1">
         <PantallaMensaje
-          codigo="Error 404"
+          codigo="404"
           titulo="Aquí no hay nada que cortar."
           acciones={
             <>
-              <EnlaceBoton href={RUTAS.inicio}>Ir a la portada</EnlaceBoton>
+              <EnlaceBoton href={RUTAS.inicio} variante="oscuro" tamano="grande">
+                Ir a la portada
+              </EnlaceBoton>
               <a
                 href={enlaceTelefono}
                 className="py-2 font-semibold underline underline-offset-[6px]"
@@ -29,7 +31,9 @@ export default function NoEncontrada() {
             </>
           }
         >
-          <p>La página que buscas no existe o ha cambiado de dirección.</p>
+          <p>
+            Esta página no existe, o alguien se pasó con las tijeras. Lo demás sigue en su sitio.
+          </p>
         </PantallaMensaje>
       </main>
       <Pie />

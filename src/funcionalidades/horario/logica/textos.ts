@@ -63,8 +63,8 @@ export function horasDelDia(franjas: FranjaSemanal[], dia: number) {
   return delDia.length ? delDia.join(" y ") : "Cerrado";
 }
 
-/** Agrupa días seguidos con el mismo horario: «Lunes a viernes» + «9:30–14:00 y 16:00–20:00». */
-export function resumenHorario(franjas: FranjaSemanal[]): LineaHorario[] {
+/** Días seguidos con el mismo horario, con el primero y el último (1 = lunes). */
+export function horarioAgrupado(franjas: FranjaSemanal[]) {
   const lineas: { desde: number; hasta: number; horas: string }[] = [];
   for (let dia = 1; dia <= 7; dia++) {
     const horas = horasDelDia(franjas, dia);
@@ -72,13 +72,20 @@ export function resumenHorario(franjas: FranjaSemanal[]): LineaHorario[] {
     if (ultima && ultima.horas === horas) ultima.hasta = dia;
     else lineas.push({ desde: dia, hasta: dia, horas });
   }
-  return lineas.map(({ desde, hasta, horas }) => {
-    const a = NOMBRES_DIA[desde - 1]!;
-    const b = NOMBRES_DIA[hasta - 1]!;
-    const dias = desde === hasta ? a : hasta === desde + 1 ? `${a} y ${b}` : `${a} a ${b}`;
-    return { dias: mayuscula(dias), horas };
+  return lineas.map((linea) => {
+    const a = NOMBRES_DIA[linea.desde - 1]!;
+    const b = NOMBRES_DIA[linea.hasta - 1]!;
+    const cuantos = linea.hasta - linea.desde;
+    const dias = cuantos === 0 ? a : cuantos === 1 ? `${a} y ${b}` : `${a} a ${b}`;
+    return { ...linea, dias: mayuscula(dias) };
   });
 }
+
+/** Horario agrupado, solo textos: «Lunes a viernes» + «9:30–14:00 y 16:00–20:00». */
+export const resumenHorario = (franjas: FranjaSemanal[]): LineaHorario[] =>
+  horarioAgrupado(franjas).map(({ dias, horas }) => ({ dias, horas }));
+
+export const nombreDia = (diaSemana: number) => NOMBRES_DIA[diaSemana - 1] ?? "";
 
 /** Horario de cada día de la semana, de lunes a domingo. */
 export const horarioPorDia = (franjas: FranjaSemanal[]) =>

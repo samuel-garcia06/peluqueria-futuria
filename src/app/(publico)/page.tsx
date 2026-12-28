@@ -11,8 +11,8 @@ export default function Portada() {
     <>
       <DatosEstructurados />
       <Hero />
-      <ListaServicios />
       <SeccionGaleria />
+      <ListaServicios />
       <Opiniones />
       <Ubicacion />
       <LlamadaFinal />

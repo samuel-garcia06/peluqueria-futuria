@@ -1,6 +1,8 @@
 @import "tailwindcss";
 @import "./estilos/heroe.css";
 @import "./estilos/servicios.css";
+@import "./estilos/galeria.css";
+@import "./estilos/secciones.css";
 
 /*
  * Tokens de diseño · rediseño «El corte» (docs/referencia-diseno, aprobado por el usuario).

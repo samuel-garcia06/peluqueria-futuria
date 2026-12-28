@@ -18,7 +18,9 @@ export default function ErrorPublico({ error, retry }: { error: unknown; retry: 
       titulo="Algo no ha salido bien."
       acciones={
         <>
-          <Boton onClick={retry}>Volver a intentarlo</Boton>
+          <Boton onClick={retry} variante="oscuro" tamano="grande">
+            Volver a intentarlo
+          </Boton>
           <a href={enlaceTelefono} className="py-2 font-semibold underline underline-offset-[6px]">
             o llama al {negocio.contacto.telefonoVisible}
           </a>
