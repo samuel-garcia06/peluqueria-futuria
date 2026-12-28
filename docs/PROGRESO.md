@@ -250,7 +250,7 @@ bajos), con prueba cada uno. Informe, excepciones y riesgos aceptados en docs/SE
 - Migración `20261228170000_revision_seguridad.sql` aplicada en local y en el proyecto de desarrollo
   (desde el SQL Editor, con permiso del usuario, y apuntada en el registro de migraciones).
 - Panel de desarrollo: contraseña mínima 10 y `http://localhost:3000/**` como dirección de vuelta.
-  Falta activar el CAPTCHA (lo hace el usuario: docs/CORREO.md, paso 2).
+  CAPTCHA activado por el usuario con la clave de prueba y comprobado.
 - Pruebas: integración local 89/89, remota 80 (+9 solo locales), navegador 73, unitarias 114.
 - La sesión de `./scripts/supabase.sh` ha caducado: hace falta `login` antes de volver a usarla.
 - Prueba inestable arreglada: `elegirDia` ya no cuenta el día de hoy, que por la tarde se quedaba

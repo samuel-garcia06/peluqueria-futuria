@@ -8,7 +8,7 @@ de contraseña funcionen. **Nunca pegues claves en el chat**: cada paso dice dó
 | Dónde                         | Confirmar email | Verificación antibots (Turnstile)   | Correos                                |
 | ----------------------------- | --------------- | ----------------------------------- | -------------------------------------- |
 | Supabase local (Docker)       | Activado        | Activada con la clave de **prueba** | No salen: se ven en Mailpit (`:58624`) |
-| Proyecto de desarrollo remoto | Desactivado     | Sin activar (paso 2)                | Ninguno (no se usa el correo de serie) |
+| Proyecto de desarrollo remoto | Desactivado     | Activada con la clave de **prueba** | Ninguno (no se usa el correo de serie) |
 | Producción (Parte 9)          | Activado        | Clave **real** (paso 3)             | SMTP propio (paso 4)                   |
 
 Las pruebas automáticas (`npm run test:e2e` y `npm run test:integracion:local`) usan Supabase

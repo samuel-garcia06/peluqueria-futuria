@@ -67,7 +67,7 @@ Duraciones en múltiplos de 15 minutos, porque las citas empiezan en una rejilla
 
 - **«Confirm email» desactivado** (Authentication → Sign In / Providers) para no usar el correo
   de serie de Supabase. Se activa cuando haya SMTP propio (docs/CORREO.md, paso 4).
-- **Verificación antibots**: activarla con la clave secreta de prueba (docs/CORREO.md, paso 2).
+- **Verificación antibots**: activada con la clave secreta de prueba (2026-12-28).
 - Usuarios de prueba: cliente-a@example.com, cliente-b@example.com y
   administradora@example.com. Contraseñas solo en `.env.test.local`. No deben existir en producción.
 - Protección contra contraseñas filtradas: solo plan Pro (aviso justificado en docs/PERMISOS.md).

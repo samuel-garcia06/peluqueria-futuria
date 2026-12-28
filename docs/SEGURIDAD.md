@@ -21,29 +21,29 @@ aplicado.
 
 ## Qué se comprobó
 
-| Punto                     | Cómo                                                                   | Resultado                                                                                                                 |
-| ------------------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| Datos de otras personas   | API directa como cliente A sobre perfil y citas de B, cambiando ids    | Bien: vacío o denegado                                                                                                    |
-| Hacerse administradora    | `user_metadata` manipulado, tabla privada, funciones de administración | Bien: denegado                                                                                                            |
-| Acciones del panel        | Las 11 Server Actions, por POST directo con sesión de clienta          | Bien: `sin_permiso` en todas                                                                                              |
-| Escritura directa         | INSERT/UPDATE en citas, cambiar precio o id, borrar perfil             | Bien: denegado                                                                                                            |
-| RLS y GRANT               | Inventario de las 7 tablas y 13 funciones en la base de datos local    | Bien: RLS en todas, permisos mínimos                                                                                      |
-| SECURITY DEFINER          | Lectura de cada función                                                | Bien: `search_path` vacío, permiso comprobado dentro, sin EXECUTE a PUBLIC                                                |
-| Security Advisor          | Panel del proyecto de desarrollo, tras la migración                    | Bien: 0 errores. Los 9 avisos y 2 sugerencias son los justificados en docs/PERMISOS.md                                    |
-| Inyección SQL             | Textos con SQL en nombres e ids                                        | Bien: se tratan como texto o se rechazan                                                                                  |
-| XSS                       | `<script>` en el nombre; búsqueda de HTML sin escapar en el código     | Bien: React lo escapa. El único HTML directo (datos para buscadores) escapa `<`                                           |
-| Valores extremos          | Fechas infinitas o remotas, textos largos, campos de más               | Fallos 1 y 5; el resto se rechaza                                                                                         |
-| Redirecciones             | Direcciones con puntos, barras y codificación                          | Fallo 2                                                                                                                   |
-| CSRF                      | Acción con sesión válida y origen de otra web                          | Bien: rechazada; cookies `SameSite=Lax`                                                                                   |
-| Caché                     | Cabeceras de las páginas con sesión                                    | Bien: `no-store`. La caché compartida usa un cliente sin sesión                                                           |
-| Token falsificado         | Token sin firma (`alg: none`)                                          | Bien: 401                                                                                                                 |
-| Cierre de sesión          | Reutilizar los tokens tras salir                                       | El de renovación deja de valer. El de acceso, si alguien lo copió antes, dura hasta 1 h (riesgo 2)                        |
-| Fuerza bruta y registros  | Entrar, registrarse y recuperar sin CAPTCHA                            | Bien en local: rechazado. **En remoto el CAPTCHA está desactivado** (ver «Pendiente a mano»). No se hizo un ataque masivo |
-| Secretos                  | Código, todo el historial de Git y archivos que recibe el navegador    | Bien: solo la clave publicable. Ningún `.env` real en Git                                                                 |
-| Dependencias              | `npm audit`                                                            | 0 vulnerabilidades                                                                                                        |
-| Registros                 | Lectura de `registrarError`                                            | Bien: operación y código, sin datos personales                                                                            |
-| Borrado de cuenta         | Borrar un usuario en local                                             | Bien: desaparecen perfil, citas y sesiones                                                                                |
-| `Secure` y HSTS con https | Solo con pruebas unitarias                                             | **No comprobado en una web https real**: se comprueba tras desplegar (Parte 9)                                            |
+| Punto                     | Cómo                                                                   | Resultado                                                                                               |
+| ------------------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Datos de otras personas   | API directa como cliente A sobre perfil y citas de B, cambiando ids    | Bien: vacío o denegado                                                                                  |
+| Hacerse administradora    | `user_metadata` manipulado, tabla privada, funciones de administración | Bien: denegado                                                                                          |
+| Acciones del panel        | Las 11 Server Actions, por POST directo con sesión de clienta          | Bien: `sin_permiso` en todas                                                                            |
+| Escritura directa         | INSERT/UPDATE en citas, cambiar precio o id, borrar perfil             | Bien: denegado                                                                                          |
+| RLS y GRANT               | Inventario de las 7 tablas y 13 funciones en la base de datos local    | Bien: RLS en todas, permisos mínimos                                                                    |
+| SECURITY DEFINER          | Lectura de cada función                                                | Bien: `search_path` vacío, permiso comprobado dentro, sin EXECUTE a PUBLIC                              |
+| Security Advisor          | Panel del proyecto de desarrollo, tras la migración                    | Bien: 0 errores. Los 9 avisos y 2 sugerencias son los justificados en docs/PERMISOS.md                  |
+| Inyección SQL             | Textos con SQL en nombres e ids                                        | Bien: se tratan como texto o se rechazan                                                                |
+| XSS                       | `<script>` en el nombre; búsqueda de HTML sin escapar en el código     | Bien: React lo escapa. El único HTML directo (datos para buscadores) escapa `<`                         |
+| Valores extremos          | Fechas infinitas o remotas, textos largos, campos de más               | Fallos 1 y 5; el resto se rechaza                                                                       |
+| Redirecciones             | Direcciones con puntos, barras y codificación                          | Fallo 2                                                                                                 |
+| CSRF                      | Acción con sesión válida y origen de otra web                          | Bien: rechazada; cookies `SameSite=Lax`                                                                 |
+| Caché                     | Cabeceras de las páginas con sesión                                    | Bien: `no-store`. La caché compartida usa un cliente sin sesión                                         |
+| Token falsificado         | Token sin firma (`alg: none`)                                          | Bien: 401                                                                                               |
+| Cierre de sesión          | Reutilizar los tokens tras salir                                       | El de renovación deja de valer. El de acceso, si alguien lo copió antes, dura hasta 1 h (riesgo 2)      |
+| Fuerza bruta y registros  | Entrar, registrarse y recuperar sin CAPTCHA                            | Bien en local: rechazado. En remoto, entrar sin CAPTCHA también se rechaza. No se hizo un ataque masivo |
+| Secretos                  | Código, todo el historial de Git y archivos que recibe el navegador    | Bien: solo la clave publicable. Ningún `.env` real en Git                                               |
+| Dependencias              | `npm audit`                                                            | 0 vulnerabilidades                                                                                      |
+| Registros                 | Lectura de `registrarError`                                            | Bien: operación y código, sin datos personales                                                          |
+| Borrado de cuenta         | Borrar un usuario en local                                             | Bien: desaparecen perfil, citas y sesiones                                                              |
+| `Secure` y HSTS con https | Solo con pruebas unitarias                                             | **No comprobado en una web https real**: se comprueba tras desplegar (Parte 9)                          |
 
 ## Cabeceras y excepciones de la CSP
 
@@ -84,5 +84,4 @@ Solo se guardan nombre, teléfono, email y citas. Si una clienta pide el borrado
 
 ## Pendiente a mano
 
-1. **Activar el CAPTCHA en el proyecto de desarrollo**: docs/CORREO.md, paso 2.
-2. **En producción (Parte 9)**: contraseña mínima 10 y CAPTCHA con la clave real.
+**En producción (Parte 9)**: contraseña mínima 10 y CAPTCHA con la clave real.
