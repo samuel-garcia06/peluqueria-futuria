@@ -32,7 +32,7 @@ las ve todas) y no cambia nada.
 base de datos).
 
 Cuentas (Supabase Auth): registro, entrada y recuperación exigen la verificación antibots
-(Turnstile) y email confirmado para entrar; contraseña de 8 caracteres como mínimo. Ver
+(Turnstile) y email confirmado para entrar; contraseña de 10 caracteres como mínimo. Ver
 docs/CORREO.md.
 
 ## Reglas de reserva (en `private.ajustes_reserva`)
@@ -40,9 +40,10 @@ docs/CORREO.md.
 - Inicio en la rejilla de 15 minutos, dentro del horario y fuera de cierres.
 - Al menos 2 horas de antelación y como mucho 60 días vista.
 - Máximo 3 citas activas futuras por cliente (aguanta peticiones simultáneas).
+- Máximo 10 reservas por cliente en 24 horas, sin contar las que cancela el salón.
 - Dos citas activas nunca se solapan (restricción de exclusión, aguanta reservas simultáneas).
 - Cancelación en línea hasta 24 horas antes.
-- Hace falta nombre y teléfono en el perfil.
+- Hace falta nombre y teléfono en el perfil; una vez puestos se cambian, pero no se vacían.
 
 Para cambiar un límite, en Supabase → SQL Editor:
 
@@ -64,6 +65,6 @@ cancelada, completada, no_presentada → (finales)
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `anon/authenticated_security_definer_function_executable` en `huecos_disponibles`, `reglas_reserva`, `reservar_cita`, `cancelar_mi_cita`, `cambiar_estado_cita`, `cierres_con_motivo` | WARN  | **Justificado.** Son a propósito las únicas vías para tocar citas; cada una comprueba quién llama (`auth.uid()`, `es_administradora()`), usa `search_path` vacío y solo tiene EXECUTE el rol que la necesita. Las pruebas de permisos lo verifican. |
 | Mismo aviso en `public.rls_auto_enable()` (función de Supabase)                                                                                                                       | WARN  | **Resuelto** en la migración `…170300`: se retira EXECUTE a anon y authenticated.                                                                                                                                                                   |
-| `auth_leaked_password_protection`                                                                                                                                                     | WARN  | **Justificado.** Solo existe en el plan Pro. Se compensa en la Parte 6 con contraseña mínima de 8 caracteres, CAPTCHA y límites de intentos.                                                                                                        |
+| `auth_leaked_password_protection`                                                                                                                                                     | WARN  | **Justificado.** Solo existe en el plan Pro. Se compensa en la Parte 6 con contraseña mínima de 10 caracteres, CAPTCHA y límites de intentos.                                                                                                       |
 | `rls_enabled_no_policy` en `private.administradoras` y `private.ajustes_reserva`                                                                                                      | INFO  | **Justificado.** Nadie debe leerlas por la API; solo las funciones internas. RLS sin políticas = todo denegado.                                                                                                                                     |
 | `unused_index`                                                                                                                                                                        | INFO  | **Justificado.** Base de datos recién creada; se usarán con datos reales.                                                                                                                                                                           |

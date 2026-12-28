@@ -3,13 +3,17 @@ import { z } from "zod";
 // Piezas de validación comunes. Repiten las reglas de la base de datos para dar mensajes
 // claros; la base de datos sigue siendo quien manda.
 
+// Caracteres de control, invisibles o que cambian la dirección del texto: permitirían un
+// nombre «en blanco» o que en el panel se leyera otra cosa.
+const NO_VISIBLES = /[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/;
+
 export const texto = (min: number, max: number, campo: string) =>
   z
     .string({ error: `Escribe ${campo}.` })
     .trim()
     .min(min, min <= 1 ? `Escribe ${campo}.` : `${campo} es demasiado corto.`)
     .max(max, `Máximo ${max} caracteres.`)
-    .refine((valor) => !/[\u0000-\u001f\u007f]/.test(valor), "Contiene caracteres no válidos.");
+    .refine((valor) => !NO_VISIBLES.test(valor), "Contiene caracteres no válidos.");
 
 // Acepta "600 11 22 33", "+34 600-112-233"… y lo guarda solo con dígitos (y + delante).
 export const telefono = z

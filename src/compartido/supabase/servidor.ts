@@ -3,6 +3,7 @@ import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { connection } from "next/server";
 import { entorno } from "@/config/entorno";
+import { opcionesCookies } from "./cookies";
 import type { Database } from "./tipos";
 
 // Cliente con la sesión del usuario (cookies). Uno nuevo por petición: nunca global.
@@ -15,6 +16,7 @@ export async function crearClienteServidor() {
     NEXT_PUBLIC_SUPABASE_URL,
     NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
     {
+      cookieOptions: opcionesCookies(),
       cookies: {
         getAll: () => almacen.getAll(),
         setAll(cookiesNuevas) {

@@ -36,8 +36,14 @@ export async function entrar(page: Page, usuario: Usuario) {
   await expect(page).not.toHaveURL(/\/entrar/);
 }
 
-const diasLibres = (page: Page) =>
-  page.getByRole("group", { name: /^Días de/ }).locator("button[data-fecha]:not([disabled])");
+// Sin contar hoy: por la tarde se queda sin huecos a mitad de las pruebas y correría un día
+// la cuenta de las demás, que acabarían peleándose por la misma hora.
+const diasLibres = (page: Page) => {
+  const hoy = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid" }).format(new Date());
+  return page
+    .getByRole("group", { name: /^Días de/ })
+    .locator(`button[data-fecha]:not([disabled]):not([data-fecha="${hoy}"])`);
+};
 
 /** Elige el día libre número `posicion` (0 = el primero), pasando de mes si hace falta. */
 export async function elegirDia(page: Page, posicion: number) {

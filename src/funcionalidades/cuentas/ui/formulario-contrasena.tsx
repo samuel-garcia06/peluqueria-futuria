@@ -59,7 +59,7 @@ export function FormularioContrasena() {
         type="password"
         autoComplete="new-password"
         required
-        ayuda="Al menos 8 caracteres."
+        ayuda="Al menos 10 caracteres. Mejor una frase que una palabra."
         error={errores.contrasena}
       />
       <Campo

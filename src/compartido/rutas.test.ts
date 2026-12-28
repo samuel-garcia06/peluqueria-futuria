@@ -14,6 +14,11 @@ describe("rutaInterna", () => {
       "https://otra-web.example",
       "//otra-web.example",
       "/\\otra-web.example",
+      "/.//otra-web.example",
+      "/a/..//otra-web.example",
+      "/./\\otra-web.example",
+      "/%2e//otra-web.example",
+      "/\t/otra-web.example",
       "javascript:alert(1)",
       "reservar",
       "",
@@ -39,5 +44,6 @@ describe("rutaDeVuelta", () => {
     expect(rutaDeVuelta("https://otra-web.example/reservar", origen)).toBe("/cuenta");
     expect(rutaDeVuelta(null, origen)).toBe("/cuenta");
     expect(rutaDeVuelta("//otra-web.example", origen)).toBe("/cuenta");
+    expect(rutaDeVuelta(`${origen}/.//otra-web.example`, origen)).toBe("/cuenta");
   });
 });

@@ -17,6 +17,8 @@ export const MENSAJES = {
   fuera_de_horario: "Esa hora está fuera del horario del salón.",
   cerrado: "El salón está cerrado en esa fecha u hora.",
   limite_citas: "Ya tienes el máximo de citas pendientes. Cancela alguna o llámanos.",
+  demasiadas_reservas:
+    "Has hecho muchas reservas seguidas. Espera a mañana o llámanos y te ayudamos.",
   cita_no_encontrada: "No encontramos esa cita.",
   cita_no_activa: "Esa cita ya no está activa.",
   cancelacion_tardia: `Ya no se puede cancelar en línea. Llámanos al ${negocio.contacto.telefonoVisible} y lo arreglamos.`,

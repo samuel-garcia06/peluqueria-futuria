@@ -55,12 +55,13 @@ src/compartido/          clientes Supabase (supabase/), resultado, mensajes, ses
 src/app/globals.css      tokens del sistema visual (@theme de Tailwind): usar siempre sus nombres
 src/proxy.ts             refresca la sesión y redirige /cuenta y /admin a /entrar (no protege)
 src/config/negocio.ts    único sitio con nombre, dirección, contacto y redes
+src/config/cabeceras.ts  CSP y demás cabeceras: un servicio externo nuevo se permite aquí
 src/config/entorno.ts    validación de variables de entorno (Zod)
 supabase/migrations/     migraciones SQL versionadas · supabase/seed.sql datos iniciales
 tests/                   permisos/ y servidor/ (Vitest contra Supabase) · soporte/ · e2e/ (Playwright)
 scripts/                 preparar-local.sh (BD local desde cero + usuarios), pruebas-locales.sh,
                          e2e-local.sh, supabase.sh
-docs/                    ENCARGO, PROGRESO, PENDIENTE, PERMISOS, CORREO (pasos manuales de cuentas)
+docs/                    ENCARGO, PROGRESO, PENDIENTE, PERMISOS, SEGURIDAD, CORREO (pasos manuales de cuentas)
 ```
 
 ## Convenciones
@@ -71,7 +72,7 @@ docs/                    ENCARGO, PROGRESO, PENDIENTE, PERMISOS, CORREO (pasos m
 - Resultado único (`src/compartido/resultado.ts`): `{ ok: true, datos } | { ok: false, codigo,
 mensaje, campos? }`. Textos en `src/compartido/mensajes.ts`; detalle técnico solo en registros
   (`registrarError`) y sin datos personales. Admin: `exigirAdministradora` antes de tocar datos.
-- Límites de reserva (2 h antelación, 60 días vista, 3 citas activas, 24 h para cancelar) en un
+- Límites de reserva (2 h antelación, 60 días vista, 3 citas activas, 10 reservas al día, 24 h para cancelar) en un
   único sitio de la base de datos.
 
 ## Seguridad: base de datos (Parte 2)

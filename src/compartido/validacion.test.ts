@@ -24,6 +24,8 @@ describe("perfil", () => {
     [{ nombre: "", telefono: "600112233" }, "nombre"],
     [{ nombre: "x".repeat(81), telefono: "600112233" }, "nombre"],
     [{ nombre: "Ana\u0000", telefono: "600112233" }, "nombre"],
+    [{ nombre: "\u200b\u200b", telefono: "600112233" }, "nombre"],
+    [{ nombre: "a\u202eb", telefono: "600112233" }, "nombre"],
     [{ nombre: "Ana", telefono: "llámame" }, "telefono"],
     [{ nombre: "Ana", telefono: "12345" }, "telefono"],
   ])("rechaza %o en %s", (entrada, campo) => {

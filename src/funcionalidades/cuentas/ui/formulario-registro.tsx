@@ -128,7 +128,7 @@ export function FormularioRegistro({ siguiente }: { siguiente: string }) {
         type="password"
         autoComplete="new-password"
         required
-        ayuda="Al menos 8 caracteres. Mejor una frase que una palabra."
+        ayuda="Al menos 10 caracteres. Mejor una frase que una palabra."
         error={errores.contrasena}
       />
       <Captcha ref={captcha} />

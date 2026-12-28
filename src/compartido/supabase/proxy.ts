@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { entorno } from "@/config/entorno";
+import { opcionesCookies } from "./cookies";
 import type { Database } from "./tipos";
 
 // Rutas que piden sesión. Redirigir aquí es solo comodidad: cada página y cada acción
@@ -15,6 +16,7 @@ export async function actualizarSesion(peticion: NextRequest) {
     NEXT_PUBLIC_SUPABASE_URL,
     NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
     {
+      cookieOptions: opcionesCookies(),
       cookies: {
         getAll: () => peticion.cookies.getAll(),
         setAll(cookiesNuevas, cabeceras) {

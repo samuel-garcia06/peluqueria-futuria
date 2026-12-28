@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { cabecerasSeguridad } from "./src/config/cabeceras";
 import { entorno, ErrorEntorno } from "./src/config/entorno";
 
 // Comprobar las variables al arrancar (dev, build y start): si falta alguna, Next.js se
@@ -20,6 +21,19 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   typedRoutes: true,
   poweredByHeader: false,
+  async headers() {
+    const { NEXT_PUBLIC_SITE_URL, NEXT_PUBLIC_SUPABASE_URL } = entorno();
+    return [
+      {
+        source: "/:ruta*",
+        headers: cabecerasSeguridad({
+          sitio: NEXT_PUBLIC_SITE_URL,
+          supabase: NEXT_PUBLIC_SUPABASE_URL,
+          desarrollo: process.env.NODE_ENV === "development",
+        }),
+      },
+    ];
+  },
   turbopack: {
     // Raíz fija: en la carpeta personal hay otro package-lock.json que confunde la detección.
     root: __dirname,

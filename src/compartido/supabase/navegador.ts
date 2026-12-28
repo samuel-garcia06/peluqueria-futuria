@@ -1,5 +1,6 @@
 import { createBrowserClient } from "@supabase/ssr";
 import { entorno } from "@/config/entorno";
+import { opcionesCookies } from "./cookies";
 import type { Database } from "./tipos";
 
 // Cliente para el navegador. Se usa para registro, inicio de sesión y recuperación de
@@ -10,5 +11,6 @@ export function crearClienteNavegador() {
   return createBrowserClient<Database>(
     NEXT_PUBLIC_SUPABASE_URL,
     NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+    { cookieOptions: opcionesCookies() },
   );
 }

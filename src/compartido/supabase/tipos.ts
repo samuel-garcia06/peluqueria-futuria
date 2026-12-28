@@ -34,6 +34,7 @@ export type Database = {
       citas: {
         Row: {
           actualizado_en: string;
+          cancelada_por_cliente: boolean;
           cliente_id: string;
           creado_en: string;
           duracion_minutos: number;
@@ -48,6 +49,7 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           actualizado_en?: string;
+          cancelada_por_cliente?: boolean;
           cliente_id: string;
           creado_en?: string;
           duracion_minutos: number;
@@ -61,6 +63,7 @@ export type Database = {
         };
         Update: {
           actualizado_en?: string;
+          cancelada_por_cliente?: boolean;
           cliente_id?: string;
           creado_en?: string;
           duracion_minutos?: number;
@@ -191,6 +194,7 @@ export type Database = {
         Args: { p_cita_id: string; p_estado: string };
         Returns: {
           actualizado_en: string;
+          cancelada_por_cliente: boolean;
           cliente_id: string;
           creado_en: string;
           duracion_minutos: number;
@@ -213,6 +217,7 @@ export type Database = {
         Args: { p_cita_id: string };
         Returns: {
           actualizado_en: string;
+          cancelada_por_cliente: boolean;
           cliente_id: string;
           creado_en: string;
           duracion_minutos: number;
@@ -268,6 +273,7 @@ export type Database = {
         Args: { p_inicio: string; p_servicio_id: number };
         Returns: {
           actualizado_en: string;
+          cancelada_por_cliente: boolean;
           cliente_id: string;
           creado_en: string;
           duracion_minutos: number;

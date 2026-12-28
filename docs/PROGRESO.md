@@ -11,8 +11,8 @@ Se actualiza en cada parada. Estados: ⬜ sin empezar · 🔄 en curso · ⏸️
 | 4     | Dirección de diseño (elige el usuario) | ✅ cerrada              |
 | 5     | Sistema visual y web pública           | ✅ cerrada              |
 | 6     | Cuentas y reserva de citas             | ✅ cerrada              |
-| 7     | Panel de administración                | ⏸️ esperando «seguimos» |
-| 8     | Revisión de seguridad completa         | ⬜                      |
+| 7     | Panel de administración                | ✅ cerrada              |
+| 8     | Revisión de seguridad completa         | ⏸️ esperando «seguimos» |
 | 9     | Despliegue en Vercel                   | ⬜                      |
 
 ## Parte 0 — 2026-12-22
@@ -242,7 +242,24 @@ Comprobado:
 - Corregido por las pruebas: dos pruebas usaban el mismo día y se pisaban; ahora cada una tiene
   su día fijo (contado desde el principio).
 
+## Parte 8 — 2026-12-28
+
+Hecho: revisión completa con ataques reales en local; 7 fallos corregidos (1 alto, 4 medios, 2
+bajos), con prueba cada uno. Informe, excepciones y riesgos aceptados en docs/SEGURIDAD.md.
+
+- Migración `20261228170000_revision_seguridad.sql`: aplicada en local, **sin subir al proyecto de
+  desarrollo** (la sesión de la CLI ha caducado). Hasta subirla, `npm run test:integracion` contra el
+  remoto fallará en `abuso.test.ts`.
+- La prueba de contraseña mínima falla hasta reiniciar el Supabase local; el ajuste se verificó en
+  un contenedor aparte.
+- Prueba inestable arreglada: `elegirDia` ya no cuenta el día de hoy, que por la tarde se quedaba
+  sin huecos a mitad de las pruebas.
+
 ## Decisiones
+
+- CSP con `'unsafe-inline'` en scripts: la alternativa estricta es incompatible con las páginas
+  preparadas de antemano (Cache Components). Explicado en docs/SEGURIDAD.md.
+- El límite de 10 reservas al día no cuenta las que cancela el salón (`cancelada_por_cliente`).
 
 - Panel: `exigirPanel()` en layout y páginas; un cliente recibe 404 (no «sin permiso») para no
   delatar el panel. Botones del panel sin rojo de marca. Los cierres nunca cancelan citas.

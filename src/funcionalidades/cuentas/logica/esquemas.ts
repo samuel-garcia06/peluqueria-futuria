@@ -13,11 +13,15 @@ export type EntradaPerfil = z.input<typeof esquemaPerfil>;
 
 const email = z.email({ error: "Escribe un email válido." }).trim().toLowerCase().max(254);
 
-// 8 como mínimo (lo exige Supabase) y 72 como máximo (más allá no se tiene en cuenta).
+// 10 como mínimo (lo exige Supabase) y 72 como máximo (más allá no se tiene en cuenta).
 export const contrasena = z
   .string({ error: "Escribe una contraseña." })
-  .min(8, "La contraseña debe tener al menos 8 caracteres.")
-  .max(72, "La contraseña puede tener como mucho 72 caracteres.");
+  .min(10, "La contraseña debe tener al menos 10 caracteres.")
+  .max(72, "La contraseña puede tener como mucho 72 caracteres.")
+  .refine(
+    (valor) => !/^(\d+|(.)\2+)$/.test(valor),
+    "Es demasiado fácil de adivinar. Usa una frase.",
+  );
 
 export const esquemaEntrar = z.object({
   email,

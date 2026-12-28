@@ -84,7 +84,8 @@ hace falta un servicio de envío con un dominio propio.
    - **Reset password**: asunto «Cambia tu contraseña»; pega
      `supabase/plantillas/recuperar-contrasena.html`.
    - En las dos, cambia «Remolino Peluquería» (EJEMPLO) por el nombre real.
-7. **Authentication → Sign In / Providers → Email**: activa **Confirm email**.
+7. **Authentication → Sign In / Providers → Email**: activa **Confirm email** y pon
+   **Minimum password length** en `10`.
 8. **Authentication → URL Configuration**: Site URL = la dirección de la web
    (`https://tu-dominio`) y en Redirect URLs añade `https://tu-dominio/**`.
 

@@ -37,6 +37,8 @@ export const SIN_PRECARGA = { prefetch: false } as const;
  * Devuelve `valor` solo si es una ruta de esta web (empieza por «/», no por «//» ni «/\»,
  * y no cambia de dominio al interpretarla). Si no, `porDefecto`. Evita que un enlace
  * malicioso como /entrar?siguiente=https://otra-web.example lleve fuera tras iniciar sesión.
+ * Se comprueba también el resultado: «/.//otra-web.example» parece interna, pero al quitarle
+ * los puntos queda «//otra-web.example», que el navegador entiende como otra web.
  */
 export function rutaInterna(
   valor: string | null | undefined,
@@ -47,7 +49,7 @@ export function rutaInterna(
   }
   const base = "http://interno.invalid";
   const url = URL.parse(valor, base);
-  if (!url || url.origin !== base) return porDefecto as Route;
+  if (!url || url.origin !== base || url.pathname.startsWith("//")) return porDefecto as Route;
   // Ya comprobado que es una ruta de esta web; el tipo Route no puede saberlo de antemano.
   return `${url.pathname}${url.search}${url.hash}` as Route;
 }
