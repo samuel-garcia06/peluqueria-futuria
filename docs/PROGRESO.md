@@ -472,7 +472,7 @@ La consulta de días libres pasa de unos 170 a 192 ms en el peor caso (62 días,
 **Parte 4.** Recorrido de una mañana en 1440 y 375 px: confirmar tres, apuntar, buscar, cancelar y
 cerrar una tarde. Corregido: botón de Ajustes fuera de la pantalla en móvil; «Apuntar cita» en un día sin
 huecos ofrece ir al siguiente día abierto; los cierres van antes que el horario semanal; el aviso «No
-cabe» queda junto a «Guardar cita». Borradas 12 piezas sin uso.
+cabe» queda junto a «Guardar cita». Borradas 13 piezas sin uso.
 
 Comprobado al final: lint, formato, tipos y build OK; unitarias 155/155; integración local 112/112;
 navegador 93 pasan, 3 omitidas (las de un solo tamaño), 0 fallos. Capturas a 375, 768, 1440 y 1920 px en
