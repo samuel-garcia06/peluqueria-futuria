@@ -4,7 +4,8 @@ import type { AnchorHTMLAttributes, ComponentPropsWithRef, ReactNode } from "rea
 import { IconoCargando } from "./iconos";
 import { unir } from "./unir";
 
-export type Variante = "primario" | "secundario" | "fantasma" | "oscuro" | "claro" | "peligro";
+export type Variante =
+  "primario" | "secundario" | "fantasma" | "oscuro" | "claro" | "peligro" | "peligro-suave";
 export type Tamano = "normal" | "compacto" | "grande";
 
 // Estados: normal, ratón encima, foco (anillo visible solo con teclado), pulsado,
@@ -23,6 +24,9 @@ const VARIANTES: Record<Variante, string> = {
     "border border-papel/50 text-papel hover:border-papel hover:bg-papel hover:text-tinta active:bg-niebla active:text-tinta focus-visible:outline-papel disabled:text-niebla",
   // Confirmar algo que no se puede deshacer (cancelar una cita, quitar un cierre).
   peligro: "bg-error text-papel hover:bg-[#7f170e] active:bg-[#7f170e] disabled:bg-gris",
+  // Abre esa confirmación.
+  "peligro-suave":
+    "border border-error/50 text-error hover:border-error hover:bg-error hover:text-papel disabled:border-niebla disabled:text-gris",
 };
 
 const TAMANOS: Record<Tamano, string> = {

@@ -1,6 +1,6 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
-import { ETIQUETAS } from "@/compartido/cache";
+import { CADA_POCO, ETIQUETAS } from "@/compartido/cache";
 import type { Resultado } from "@/compartido/resultado";
 import { crearClientePublico } from "@/compartido/supabase/publico";
 import {
@@ -22,14 +22,14 @@ const datosODescartar = <T>(resultado: Resultado<T>, que: string): T => {
 export async function horarioPublico(): Promise<Franja[]> {
   "use cache";
   cacheTag(ETIQUETAS.horario);
-  cacheLife("days");
+  cacheLife(CADA_POCO);
   return datosODescartar(await listarHorarioCon(crearClientePublico()), "el horario");
 }
 
 export async function cierresPublicos(): Promise<Cierre[]> {
   "use cache";
   cacheTag(ETIQUETAS.horario);
-  cacheLife("hours");
+  cacheLife(CADA_POCO);
   return datosODescartar(await listarCierresCon(crearClientePublico()), "los cierres");
 }
 

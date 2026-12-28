@@ -3,8 +3,9 @@
 import { useId, useRef, useState, type FormEvent } from "react";
 import { Aviso } from "@/compartido/ui/aviso";
 import { Boton } from "@/compartido/ui/boton";
-import { Campo } from "@/compartido/ui/campo";
+import { Campo, estilosCaja } from "@/compartido/ui/campo";
 import { IconoAlerta } from "@/compartido/ui/iconos";
+import { unir } from "@/compartido/ui/unir";
 import { actualizarServicio, crearServicio } from "@/funcionalidades/servicios/acciones";
 import type { ServicioAdmin } from "@/funcionalidades/servicios/datos";
 import {
@@ -140,8 +141,8 @@ export function FormularioServicio({
         ayuda="Por ejemplo 28 o 28,50."
         error={errores.precioCentimos}
       />
-      <div className="grid gap-1.5">
-        <label htmlFor={`${id}-duracion`} className="text-[0.95rem] font-semibold">
+      <div className="grid content-start gap-1.5">
+        <label htmlFor={`${id}-duracion`} className="font-semibold">
           Duración
         </label>
         <select
@@ -149,7 +150,7 @@ export function FormularioServicio({
           name="duracion"
           defaultValue={servicio?.duracionMinutos ?? 30}
           aria-invalid={errores.duracionMinutos ? true : undefined}
-          className="min-h-12 w-full rounded-control border border-niebla bg-papel px-3 text-base text-tinta hover:border-grafito focus-visible:border-grafito focus-visible:ring-3 focus-visible:ring-grafito/20 focus-visible:outline-none"
+          className={estilosCaja(!!errores.duracionMinutos)}
         >
           {duraciones.map((m) => (
             <option key={m} value={m}>
@@ -165,7 +166,7 @@ export function FormularioServicio({
         ) : null}
       </div>
       <div className="grid gap-1.5 sm:col-span-2">
-        <label htmlFor={`${id}-descripcion`} className="text-[0.95rem] font-semibold">
+        <label htmlFor={`${id}-descripcion`} className="font-semibold">
           Descripción <span className="font-normal text-gris">(opcional)</span>
         </label>
         <textarea
@@ -175,7 +176,7 @@ export function FormularioServicio({
           maxLength={500}
           defaultValue={servicio?.descripcion}
           aria-invalid={errores.descripcion ? true : undefined}
-          className="w-full rounded-control border border-niebla bg-papel px-3.5 py-3 text-base text-tinta hover:border-grafito focus-visible:border-grafito focus-visible:ring-3 focus-visible:ring-grafito/20 focus-visible:outline-none"
+          className={unir(estilosCaja(!!errores.descripcion), "py-3")}
         />
         {errores.descripcion ? (
           <p className="text-sm font-semibold text-error">{errores.descripcion}</p>

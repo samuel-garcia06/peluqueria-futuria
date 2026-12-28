@@ -129,8 +129,10 @@ export function GestorServicios({ servicios }: { servicios: ServicioAdmin[] }) {
                     {servicio.nombre}
                   </h2>
                   <p className="text-gris">
-                    {servicio.categoria} · {formatearDuracion(servicio.duracionMinutos)} ·{" "}
-                    {formatearPrecio(servicio.precioCentimos)}
+                    {servicio.categoria}, {formatearDuracion(servicio.duracionMinutos)},{" "}
+                    <b className="font-semibold text-tinta">
+                      {formatearPrecio(servicio.precioCentimos)}
+                    </b>
                   </p>
                 </div>
                 <div className="col-span-2 flex flex-wrap items-center gap-2 sm:col-span-1">

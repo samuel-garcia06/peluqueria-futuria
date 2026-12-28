@@ -14,7 +14,7 @@ Se actualiza en cada parada. Estados: ⬜ sin empezar · 🔄 en curso · ⏸️
 | 7     | Panel de administración                | ✅ cerrada                 |
 | 8     | Revisión de seguridad completa         | ✅ cerrada                 |
 | R     | Rediseño (antes de la Parte 9)         | ✅ cerrada                 |
-| P1    | Panel nuevo: el calendario             | ⏸️ terminada, esperando OK |
+| P1    | Panel nuevo: el calendario             | ✅ cerrada                 |
 | P2    | Panel nuevo: ficha, ajustes y móvil    | ⬜                         |
 | P3    | Panel nuevo: citas por teléfono        | ⬜                         |
 | P4    | Panel nuevo: repaso final              | ⬜                         |

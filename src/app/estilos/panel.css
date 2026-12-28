@@ -6,12 +6,11 @@
   z-index: 30;
   display: grid;
   grid-template:
-    "logo ajustes" auto
-    "vistas vistas" auto
-    "buscar buscar" auto / 1fr auto;
+    "logo vistas lupa ajustes" auto
+    "buscar buscar buscar buscar" auto / 1fr auto auto auto;
   align-items: center;
-  gap: 0.75rem 1.25rem;
-  padding: 0.75rem var(--margen-panel);
+  gap: 0 0.5rem;
+  padding: 0.5rem var(--margen-panel);
   border-bottom: 1px solid var(--color-humo);
   background: var(--color-papel);
 }
@@ -42,7 +41,16 @@
 }
 @media (width < 48rem) {
   .barra-panel {
-    position: static; /* en el móvil ocuparía media pantalla */
+    position: static; /* en el móvil lo que se queda arriba es la tira de días */
+  }
+  .barra-panel .buscador {
+    margin-top: 0.5rem;
+  }
+  .barra-panel .selector-vista {
+    grid-template-columns: repeat(2, 3.25rem);
+  }
+  .barra-panel .selector-vista a {
+    min-height: 2.25rem;
   }
 }
 
@@ -75,6 +83,19 @@
   outline-offset: 3px;
 }
 
+.selector-vista a[data-solo="movil"] {
+  display: none;
+}
+@media (width < 48rem) {
+  .barra-panel [data-solo="grande"] {
+    display: none !important;
+  }
+  .selector-vista a[data-solo="movil"] {
+    display: grid;
+    order: -1;
+  }
+}
+
 .buscador {
   grid-area: buscar;
   position: relative;
@@ -105,7 +126,7 @@
 .columna-panel {
   display: contents;
 }
-.columna-panel > :first-child {
+.arriba-panel {
   grid-area: arriba;
 }
 .por-confirmar {
@@ -137,6 +158,173 @@
   }
   .columna-panel > * {
     grid-area: auto !important;
+  }
+  /* Con una cita abierta, su ficha ocupa el sitio de la próxima cita. */
+  .panel-lateral + .arriba-panel {
+    display: none;
+  }
+}
+
+/* Lo que se abre junto al calendario: columna, cajón a la derecha u hoja desde abajo. */
+.panel-lateral {
+  display: grid;
+  align-content: start;
+  gap: 1.25rem;
+}
+@media (width < 80rem) {
+  .panel-lateral {
+    position: fixed;
+    inset: var(--barra-panel) 0 0 auto;
+    z-index: 25;
+    width: 23rem;
+    padding: 1.5rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-left: 1px solid var(--color-niebla);
+    background: var(--color-papel);
+    box-shadow: var(--shadow-flotante);
+    animation: entra-lado var(--media) var(--ease-salida);
+  }
+}
+@keyframes entra-lado {
+  from {
+    translate: 2rem 0;
+    opacity: 0;
+  }
+}
+@keyframes entra-abajo {
+  from {
+    translate: 0 3rem;
+    opacity: 0;
+  }
+}
+.barra-movil {
+  display: none;
+}
+@media (width < 48rem) {
+  .panel-lateral,
+  .por-confirmar {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 35;
+    width: auto;
+    max-height: 82svh;
+    padding: 1.25rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border: 0;
+    border-top: 2px solid var(--color-tinta);
+    background: var(--color-papel);
+    box-shadow: 0 -12px 40px rgb(22 23 27 / 0.22);
+    animation: entra-abajo 220ms var(--ease-salida);
+  }
+  /* Para que también las últimas horas puedan quedar por encima de la hoja. */
+  .panel-calendario:has(.panel-lateral) {
+    padding-bottom: 80svh;
+  }
+  .cita {
+    scroll-margin-top: 5rem;
+  }
+  .por-confirmar:not([data-abierta]) {
+    display: none;
+  }
+  .barra-movil {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 20;
+    display: flex;
+    gap: 0.625rem;
+    padding: 0.625rem var(--margen-panel) calc(0.625rem + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--color-humo);
+    background: var(--color-papel);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .panel-lateral,
+  .por-confirmar {
+    animation: none !important;
+  }
+}
+
+.filtros-panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 1rem;
+  margin: 0.5rem -0.625rem;
+}
+.semana-movil {
+  display: none;
+}
+@media (width < 48rem) {
+  /* Una sola línea que se desliza con el dedo: el calendario empieza antes. */
+  .filtros-panel {
+    flex-wrap: nowrap;
+    margin: 0.25rem calc(-1 * var(--margen-panel)) 0;
+    padding-inline: calc(var(--margen-panel) - 0.625rem);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .semana-movil {
+    position: sticky;
+    top: 0;
+    z-index: 15;
+    display: grid;
+    grid-template-columns: 1.5rem repeat(7, minmax(0, 1fr)) 1.5rem;
+    gap: 0.2rem;
+    margin: 0.75rem calc(-0.75 * var(--margen-panel)) 0;
+    padding-block: 0.375rem;
+    background: var(--color-papel);
+    font-variant-numeric: tabular-nums;
+  }
+  .dia-tira {
+    position: relative;
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    min-height: 3.25rem;
+    border-radius: var(--radius-control);
+    background: var(--color-espejo);
+    color: var(--color-tinta);
+    line-height: 1.15;
+  }
+  .dia-tira > span {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--color-gris);
+  }
+  .dia-tira > b {
+    font-size: 1.1rem;
+  }
+  .dia-tira > i {
+    position: absolute;
+    top: -0.2rem;
+    right: -0.2rem;
+    width: 0.7rem;
+    height: 0.7rem;
+    border-style: solid;
+    border-radius: 3px;
+  }
+  .dia-tira[data-cerrado] {
+    background: transparent;
+    color: var(--color-gris);
+  }
+  .dia-tira[data-hoy] > b {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+  }
+  .dia-tira[aria-current] {
+    background: var(--color-tinta);
+    color: var(--color-papel);
+  }
+  .dia-tira[aria-current] > span {
+    color: var(--color-niebla);
+  }
+  .dia-tira:focus-visible {
+    outline: 3px solid var(--color-grafito);
+    outline-offset: 2px;
   }
 }
 
@@ -185,6 +373,36 @@
 .proxima .atajo:focus-visible {
   outline: 3px solid var(--color-papel);
   outline-offset: 2px;
+}
+@media (width < 48rem) {
+  .panel-calendario {
+    gap: 0.75rem;
+    padding: 0.75rem var(--margen-panel) 6.5rem;
+  }
+  /* Una línea: qué viene ahora y a quién llamar. */
+  .proxima {
+    grid-template: "cuando cuando llamar" auto "reloj quien llamar" auto / auto minmax(0, 1fr) auto;
+    gap: 0.125rem 0.75rem;
+    padding: 0.625rem 0.625rem 0.625rem 1rem;
+  }
+  .proxima .cuando,
+  .proxima .quien {
+    font-size: 0.95rem;
+  }
+  .proxima .reloj {
+    font-size: 1.75rem;
+  }
+  .proxima .quien > * {
+    overflow: hidden;
+    font-size: 0.95rem;
+    line-height: 1.25;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .proxima .quien .estado,
+  .proxima .atajo {
+    display: none;
+  }
 }
 @media (width >= 48rem) and (width < 80rem) {
   .proxima {
@@ -266,14 +484,15 @@
     --estrecha: 2.25rem;
     --hora: 4.25rem;
   }
-  /* Provisional hasta la Parte 2: en el móvil la semana se desplaza de lado. */
+  /* Siete columnas no se leerían: solo el día elegido en la tira. */
   .rejilla[data-vista="semana"] {
-    --minima: 7.5rem;
-    margin-right: calc(-1 * var(--margen-panel));
-    overflow-x: auto;
+    --cabeza: 0.75rem;
+    grid-template-columns: var(--eje) minmax(0, 1fr) !important;
   }
-  .rejilla[data-vista="semana"] .cabeza-dia {
-    top: 0;
+  .rejilla .dia-rejilla:not([data-elegido]),
+  .rejilla .cabeza-dia,
+  .rejilla[data-otro-dia] .etiqueta-ahora {
+    display: none;
   }
 }
 
@@ -292,6 +511,14 @@
   font-weight: 600;
   line-height: 1;
   color: var(--color-gris);
+}
+.eje > .tapada {
+  visibility: hidden;
+}
+@media (width < 48rem) {
+  .rejilla[data-otro-dia] .eje > .tapada {
+    visibility: visible;
+  }
 }
 .eje > .etiqueta-ahora {
   right: 0;
@@ -452,6 +679,14 @@
 .cita > span {
   display: block;
 }
+@media (width < 48rem) {
+  .cita {
+    font-size: 1.0625rem;
+  }
+  .cita .que {
+    font-size: 0.95rem;
+  }
+}
 .cita .que,
 .cita .falta {
   font-size: 0.86rem;
@@ -468,6 +703,12 @@
 .cita[data-alto="medio"] {
   padding-block: 0.15rem;
   line-height: 1.15;
+}
+.cita[data-alto="medio"] .quien {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 .cita[data-alto="medio"] .que {
   overflow: hidden;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cuantas, telefonoLegible } from "./textos";
+import { cuantas, enlaceWhatsapp, telefonoLegible } from "./textos";
 
 describe("telefonoLegible", () => {
   it.each([
@@ -14,4 +14,14 @@ describe("cuantas", () => {
     expect(cuantas(1, "cita")).toBe("1 cita");
     expect(cuantas(0, "cita")).toBe("0 citas");
   });
+});
+
+describe("enlaceWhatsapp", () => {
+  it.each([
+    ["611000013", "https://wa.me/34611000013"],
+    ["+34711000013", "https://wa.me/34711000013"],
+    ["0033612345678", "https://wa.me/33612345678"],
+    ["960000013", null],
+    ["+34860000013", null],
+  ])("%s → %s", (entrada, salida) => expect(enlaceWhatsapp(entrada)).toBe(salida));
 });

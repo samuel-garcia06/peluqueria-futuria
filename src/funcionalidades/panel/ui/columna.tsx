@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { estilosBoton } from "@/compartido/ui/boton";
 import { IconoCerrar, IconoTelefono } from "@/compartido/ui/iconos";
 import { unir } from "@/compartido/ui/unir";
 import type { CitaAdmin } from "@/funcionalidades/citas/datos";
@@ -10,13 +11,14 @@ import {
   sumarDias,
   type Fecha,
 } from "@/funcionalidades/citas/logica/fechas";
-import { formatearDuracion } from "@/funcionalidades/servicios/logica/formato";
-import { cuantas } from "../logica/textos";
+import { formatearDuracion, formatearPrecio } from "@/funcionalidades/servicios/logica/formato";
+import { cuantas, enlaceWhatsapp, telefonoLegible } from "../logica/textos";
 import { dentroDe, MAX_ATRAS, rutaPanel, type Consulta } from "../logica/vista";
-import { AccionesCita } from "./acciones-cita";
+import { AccionesCita, EstadoCitaAbierta } from "./acciones-cita";
 import { EnfocarAlAbrir } from "./enfocar-al-abrir";
 import { EtiquetaEstado } from "./estado-cita";
-import { TarjetaCita } from "./tarjeta-cita";
+import { PanelLateral } from "./panel-lateral";
+import type { Pendiente } from "./por-confirmar";
 
 // Columna lateral del calendario: arriba, la próxima cita (o lo que se haya buscado o abierto);
 // debajo, siempre, lo que falta por confirmar.
@@ -73,7 +75,7 @@ export function ProximaCita({
               className="llamar inline-flex min-h-12 items-center justify-center gap-2 rounded-control bg-papel px-5 font-bold text-tinta transition-colors duration-(--media) hover:bg-humo focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-papel"
             >
               <IconoTelefono />
-              Llamar
+              <span className="max-md:sr-only">Llamar</span>
               <span className="sr-only"> a {cita.cliente.nombre}</span>
             </a>
           ) : null}
@@ -94,98 +96,88 @@ export function ProximaCita({
   );
 }
 
-export function PorConfirmar({
-  citas,
-  consulta,
-  zona,
-  hoy,
-  ahora,
-}: Comunes & { citas: CitaAdmin[] }) {
+/** Lo que necesita la lista «Por confirmar», ya escrito para la pantalla. */
+export function aPendientes(
+  citas: CitaAdmin[],
+  { consulta, zona, hoy, ahora }: Comunes,
+): Pendiente[] {
+  const lista = citas.map((cita) => ({
+    id: cita.id,
+    nombre: cita.cliente.nombre,
+    dia: nombreDia(fechaDe(cita.inicio, zona), hoy),
+    hora: horaEn(cita.inicio, zona),
+    cuando: diaYHora(cita.inicio, zona),
+    servicio: cita.servicioNombre,
+    pasada: Date.parse(cita.inicio) < ahora,
+    href: abrir(cita, consulta, zona),
+  }));
   // Primero las que se está a tiempo de contestar; al final, las que ya pasaron sin respuesta.
-  const pasada = (c: CitaAdmin) => Date.parse(c.inicio) < ahora;
-  const orden = [...citas.filter((c) => !pasada(c)), ...citas.filter(pasada)];
-  return (
-    <section id="por-confirmar" aria-labelledby="titulo-por-confirmar" className="por-confirmar">
-      <h2
-        id="titulo-por-confirmar"
-        tabIndex={-1}
-        className="flex items-center gap-3 text-tinta focus-visible:outline-none"
-      >
-        <span className="titular text-[1.75rem] leading-none">Por confirmar</span>
-        <span
-          data-estado={citas.length ? "pendiente" : "completada"}
-          className="estado min-w-9 rounded-control px-2 py-1 text-center text-lg leading-none font-bold tabular-nums"
-        >
-          {citas.length}
-        </span>
-      </h2>
-      {orden.length ? (
-        <ul className="mt-4 grid gap-2.5 md:max-xl:grid-cols-2">
-          {orden.map((cita) => (
-            <li
-              key={cita.id}
-              className="flex items-center justify-between gap-3 rounded-panel border border-niebla p-4"
-            >
-              <div className="grid min-w-0 gap-0.5">
-                <Link
-                  href={abrir(cita, consulta, zona)}
-                  scroll={false}
-                  className={unir(enlace, "truncate text-lg text-tinta")}
-                >
-                  {cita.cliente.nombre}
-                </Link>
-                <p className="text-gris">
-                  {nombreDia(fechaDe(cita.inicio, zona), hoy)}, {horaEn(cita.inicio, zona)}
-                </p>
-                <p className="truncate text-gris">{cita.servicioNombre}</p>
-                {pasada(cita) ? (
-                  <p className="text-sm font-semibold text-aviso">Ya ha pasado sin contestar</p>
-                ) : null}
-              </div>
-              <AccionesCita
-                soloConfirmar
-                empezada={pasada(cita)}
-                cita={{
-                  id: cita.id,
-                  estado: cita.estado,
-                  cliente: cita.cliente.nombre,
-                  cuando: diaYHora(cita.inicio, zona),
-                }}
-              />
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className="mt-3 text-gris">Todas las solicitudes están contestadas.</p>
-      )}
-    </section>
-  );
+  return [...lista.filter((c) => !c.pasada), ...lista.filter((c) => c.pasada)];
 }
 
-export function CitaAbierta({ cita, consulta, zona, hoy, ahora }: Comunes & { cita: CitaAdmin }) {
-  const cerrar = rutaPanel({ ...consulta, cita: undefined });
+export function CitaAbierta({ cita, consulta, zona, ahora }: Comunes & { cita: CitaAdmin }) {
+  const { nombre, telefono } = cita.cliente;
+  const whatsapp = telefono ? enlaceWhatsapp(telefono) : null;
+  const paraAcciones = {
+    id: cita.id,
+    estado: cita.estado,
+    cliente: nombre,
+    cuando: diaYHora(cita.inicio, zona),
+  };
   return (
-    <section aria-labelledby="titulo-cita" className="grid content-start gap-3">
-      <div className="flex items-center justify-between gap-3">
-        <h2
-          id="titulo-cita"
-          tabIndex={-1}
-          className="scroll-mt-28 text-lg font-bold text-tinta focus-visible:outline-none"
-        >
-          {nombreDia(fechaDe(cita.inicio, zona), hoy)}
-        </h2>
-        <Link
-          href={cerrar}
-          scroll={false}
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-control px-2 font-semibold hover:bg-espejo focus-visible:outline-3 focus-visible:outline-grafito"
-        >
-          {consulta.busqueda ? "Volver a los resultados" : "Cerrar"}
-          <IconoCerrar />
-        </Link>
+    <PanelLateral
+      idTitulo="titulo-cita"
+      titulo={
+        <>
+          <span className="font-semibold text-gris">
+            {mayuscula(diaLargo(fechaDe(cita.inicio, zona)))}
+          </span>
+          <span className="titular text-[clamp(1.9rem,1rem+1.4vw,2.9rem)] leading-none whitespace-nowrap">
+            {horaEn(cita.inicio, zona)} a {horaEn(cita.fin, zona)}
+          </span>
+        </>
+      }
+      cerrar={rutaPanel({ ...consulta, cita: undefined })}
+      textoCerrar={consulta.busqueda ? "Volver" : "Cerrar"}
+      volverA={`[data-cita="${cita.id}"]`}
+    >
+      <div className="grid justify-items-start gap-1">
+        <p className="text-2xl font-bold wrap-anywhere text-tinta">{nombre}</p>
+        <p className="text-lg text-gris">
+          {cita.servicioNombre}, {formatearDuracion(cita.duracionMinutos)},{" "}
+          {formatearPrecio(cita.precioCentimos)}
+        </p>
+        <p className="text-lg tabular-nums">
+          {telefono ? telefonoLegible(telefono) : <span className="text-gris">Sin teléfono</span>}
+        </p>
+        <div className="mt-2">
+          <EstadoCitaAbierta key={cita.id} cita={paraAcciones} />
+        </div>
       </div>
-      <TarjetaCita cita={cita} zona={zona} ahora={ahora} />
-      <EnfocarAlAbrir id="titulo-cita" clave={cita.id} />
-    </section>
+      {telefono ? (
+        <div className="flex gap-3 *:flex-1">
+          <a href={`tel:${telefono}`} className={estilosBoton("secundario")}>
+            <IconoTelefono />
+            Llamar
+            <span className="sr-only"> a {nombre}</span>
+          </a>
+          {whatsapp ? (
+            <a
+              href={whatsapp}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={estilosBoton("secundario")}
+            >
+              WhatsApp
+              <span className="sr-only"> a {nombre} (se abre aparte)</span>
+            </a>
+          ) : null}
+        </div>
+      ) : null}
+      {/* Con `key`, al abrir otra cita se cierra la confirmación que hubiera a medias: si no, el
+          mismo diálogo pasaría a cancelar la cita nueva. */}
+      <AccionesCita key={cita.id} cita={paraAcciones} empezada={Date.parse(cita.inicio) <= ahora} />
+    </PanelLateral>
   );
 }
 

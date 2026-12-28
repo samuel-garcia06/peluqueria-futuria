@@ -5,10 +5,10 @@ import { RUTAS, primerValor } from "@/compartido/rutas";
 import { Aviso } from "@/compartido/ui/aviso";
 import { obtenerMiPerfilCon } from "@/funcionalidades/cuentas/datos";
 import { FormularioPerfil } from "@/funcionalidades/cuentas/ui/formulario-perfil";
-import { exigirPanel } from "@/funcionalidades/panel/acceso";
+import { exigirPanel, tituloDelPanel } from "@/funcionalidades/panel/acceso";
 import { EsqueletoLista, TituloPanel } from "@/funcionalidades/panel/ui/titulo-panel";
 
-export const metadata: Metadata = { title: "Mis datos" };
+export const generateMetadata = (): Promise<Metadata> => tituloDelPanel("Mis datos");
 
 export default function PaginaDatos({ searchParams }: PageProps<"/admin/datos">) {
   return (

@@ -5,7 +5,6 @@ import { BarraPanel } from "@/funcionalidades/panel/ui/barra-panel";
 import { RefrescoPanel } from "@/funcionalidades/panel/ui/refresco-panel";
 
 export const metadata: Metadata = {
-  title: { default: "Panel", template: "%s · Panel" },
   robots: { index: false, follow: false },
 };
 

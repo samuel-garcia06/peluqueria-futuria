@@ -11,8 +11,8 @@ export function TituloPanel({
 }) {
   return (
     <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
-      <div className="grid gap-1">
-        <h1 className="text-[2.25rem] leading-none font-bold tracking-tight text-tinta lg:text-5xl">
+      <div className="grid gap-2">
+        <h1 className="titular text-[clamp(1.9rem,1.4rem+2vw,3rem)] leading-none text-tinta">
           {titulo}
         </h1>
         {detalle ? <p className="text-lg text-gris first-letter:uppercase">{detalle}</p> : null}

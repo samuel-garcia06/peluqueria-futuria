@@ -26,7 +26,7 @@ registrar cliente-a@example.com "Cliente A" 600000001
 registrar cliente-b@example.com "Cliente B" 600000002
 registrar administradora@example.com "Administradora" 600000003
 # Usuarios para las pruebas en navegador: uno por prueba y tamaño, para que no se pisen.
-for n in $(seq 1 16); do registrar "e2e-$n@example.com" "Cliente E2E $n" "6110000$(printf '%02d' "$n")"; done
+for n in $(seq 1 18); do registrar "e2e-$n@example.com" "Cliente E2E $n" "6110000$(printf '%02d' "$n")"; done
 
 # Se confirman directamente en la base de datos local para no depender del correo.
 psql "$DB" -q -c "update auth.users set email_confirmed_at = now() where email_confirmed_at is null;"

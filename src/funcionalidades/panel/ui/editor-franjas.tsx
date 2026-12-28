@@ -4,7 +4,9 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { Aviso } from "@/compartido/ui/aviso";
 import { Boton } from "@/compartido/ui/boton";
+import { estilosCaja } from "@/compartido/ui/campo";
 import { IconoMas } from "@/compartido/ui/iconos";
+import { unir } from "@/compartido/ui/unir";
 import { actualizarFranja, crearFranja, eliminarFranja } from "@/funcionalidades/horario/acciones";
 import type { Franja } from "@/funcionalidades/horario/datos";
 import { esquemaFranja } from "@/funcionalidades/horario/logica/esquemas";
@@ -29,7 +31,7 @@ export function EditorFranjas({ franjas }: { franjas: Franja[] }) {
   return (
     <section aria-labelledby="titulo-franjas" className="grid content-start gap-4">
       <div className="grid gap-1">
-        <h2 id="titulo-franjas" className="text-destacado font-bold text-tinta">
+        <h2 id="titulo-franjas" className="text-2xl font-bold text-tinta">
           Horario semanal
         </h2>
         <p className="text-gris">
@@ -179,8 +181,6 @@ function FormularioFranja({
     alTerminar(`Horario del ${nombreDia.toLowerCase()} guardado.`);
   }
 
-  const campo =
-    "min-h-12 w-full rounded-control border border-niebla bg-papel px-3 text-base text-tinta tabular-nums hover:border-grafito focus-visible:border-grafito focus-visible:ring-3 focus-visible:ring-grafito/20 focus-visible:outline-none";
   return (
     <form
       onSubmit={enviar}
@@ -189,7 +189,7 @@ function FormularioFranja({
       className="grid gap-3 rounded-control border border-grafito p-3"
     >
       <div className="grid grid-cols-2 gap-3">
-        <label className="grid gap-1.5 text-[0.95rem] font-semibold">
+        <label className="grid gap-1.5 font-semibold">
           Abre
           <input
             type="time"
@@ -197,10 +197,10 @@ function FormularioFranja({
             step={900}
             required
             defaultValue={edicion.franja?.apertura ?? "09:30"}
-            className={campo}
+            className={unir(estilosCaja(), "tabular-nums")}
           />
         </label>
-        <label className="grid gap-1.5 text-[0.95rem] font-semibold">
+        <label className="grid gap-1.5 font-semibold">
           Cierra
           <input
             type="time"
@@ -208,7 +208,7 @@ function FormularioFranja({
             step={900}
             required
             defaultValue={edicion.franja?.cierre ?? "14:00"}
-            className={campo}
+            className={unir(estilosCaja(), "tabular-nums")}
           />
         </label>
       </div>

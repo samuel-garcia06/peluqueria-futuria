@@ -1,6 +1,6 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
-import { ETIQUETAS } from "@/compartido/cache";
+import { CADA_POCO, ETIQUETAS } from "@/compartido/cache";
 import { crearClientePublico } from "@/compartido/supabase/publico";
 import { listarServiciosActivosCon, type ServicioPublico } from "./datos";
 
@@ -10,7 +10,7 @@ import { listarServiciosActivosCon, type ServicioPublico } from "./datos";
 export async function serviciosPublicos(): Promise<ServicioPublico[]> {
   "use cache";
   cacheTag(ETIQUETAS.servicios);
-  cacheLife("days");
+  cacheLife(CADA_POCO);
   const resultado = await listarServiciosActivosCon(crearClientePublico());
   // Lanzar en vez de devolver vacío: un error no se guarda en caché y la página muestra
   // su pantalla de error en lugar de "no hay servicios".

@@ -122,7 +122,7 @@ export function GestorCierres({
   return (
     <section aria-labelledby="titulo-cierres" className="grid content-start gap-4">
       <div className="grid gap-1">
-        <h2 id="titulo-cierres" className="text-destacado font-bold text-tinta">
+        <h2 id="titulo-cierres" className="text-2xl font-bold text-tinta">
           Días y horas cerrados
         </h2>
         <p className="text-gris">
@@ -138,7 +138,7 @@ export function GestorCierres({
         className="grid gap-4 rounded-panel border border-niebla bg-papel p-4 sm:p-5"
       >
         <fieldset className="grid gap-2">
-          <legend className="mb-2 text-[0.95rem] font-semibold">Qué quieres bloquear</legend>
+          <legend className="mb-2 font-semibold">Qué quieres bloquear</legend>
           <div className="flex rounded-control border border-niebla p-1">
             {(
               [
@@ -192,7 +192,7 @@ export function GestorCierres({
             />
           </div>
         ) : (
-          <div className="grid gap-4 sm:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-2">
             <Campo
               etiqueta="Día"
               name="fecha"
@@ -201,7 +201,7 @@ export function GestorCierres({
               required
               defaultValue={hoy}
               error={errores.fecha}
-              className="sm:col-span-3"
+              className="sm:col-span-2"
             />
             <Campo etiqueta="De" name="de" type="time" step={900} required error={errores.de} />
             <Campo etiqueta="A" name="a" type="time" step={900} required error={errores.a} />
@@ -226,7 +226,7 @@ export function GestorCierres({
             </p>
             <p className="text-grafito">
               No se cancelan solas. Si bloqueas, siguen en pie: llama a cada persona y cancélala o
-              muévela desde Citas.
+              busca otro hueco desde el calendario.
             </p>
             <ListaAfectadas citas={propuesta.afectadas} zona={zona} />
             <div className="flex flex-wrap gap-2">
@@ -323,7 +323,7 @@ function ListaAfectadas({ citas, zona }: { citas: CitaAdmin[]; zona: string }) {
             {diaYHora(cita.inicio, zona)}
           </span>
           <span>
-            {cita.cliente.nombre} · {cita.servicioNombre}
+            {cita.cliente.nombre}, {cita.servicioNombre}
           </span>
           {cita.cliente.telefono ? (
             <a

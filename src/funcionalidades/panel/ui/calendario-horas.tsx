@@ -25,7 +25,7 @@ import {
 } from "../logica/rejilla";
 import { telefonoLegible } from "../logica/textos";
 import { rutaPanel, type Consulta } from "../logica/vista";
-import { ESTADO_PANEL } from "./estado-cita";
+import { BloqueCita, type DatosBloque } from "./bloque-cita";
 
 type Props = {
   dias: JornadaDia[];
@@ -70,6 +70,8 @@ export function CalendarioHoras({ dias, citas, franjas, consulta, zona, hoy, aho
     <div
       className="rejilla"
       data-vista={consulta.vista}
+      // En el móvil la semana enseña solo el día elegido, con la tira de días para cambiar.
+      data-otro-dia={consulta.fecha !== hoy || undefined}
       style={
         {
           "--horas": visibles.hasta - visibles.desde,
@@ -81,14 +83,16 @@ export function CalendarioHoras({ dias, citas, franjas, consulta, zona, hoy, aho
       }
     >
       <div aria-hidden className="eje">
-        {horas.map((m) =>
+        {horas.map((m) => (
           // La etiqueta de la hora actual taparía la de una hora en punto muy cercana.
-          marcaAhora && Math.abs(m - minutoAhora) < 15 ? null : (
-            <span key={m} style={{ top: enCss(escala.hastaMinuto(m)) }}>
-              {hora(m)}
-            </span>
-          ),
-        )}
+          <span
+            key={m}
+            className={marcaAhora && Math.abs(m - minutoAhora) < 15 ? "tapada" : undefined}
+            style={{ top: enCss(escala.hastaMinuto(m)) }}
+          >
+            {hora(m)}
+          </span>
+        ))}
         {marcaAhora ? (
           <span className="etiqueta-ahora" style={{ top: enCss(escala.hastaMinuto(minutoAhora)) }}>
             {hora(minutoAhora)}
@@ -127,6 +131,30 @@ type Situada = Colocada<{
   cancelada: boolean;
 }>;
 
+const aBloque = (
+  { cita, desde, hasta }: Situada,
+  consulta: Consulta,
+  zona: string,
+): DatosBloque => ({
+  id: cita.id,
+  estado: cita.estado,
+  nombre: cita.cliente.nombre,
+  servicio: cita.servicioNombre,
+  inicio: horaEn(cita.inicio, zona),
+  fin: horaEn(cita.fin, zona),
+  minutos: hasta - desde,
+  href: rutaPanel({ ...consulta, cita: cita.id }),
+  abierta: consulta.cita === cita.id,
+  filtro: consulta.estado,
+  detalle:
+    consulta.vista === "dia"
+      ? {
+          duracion: formatearDuracion(cita.duracionMinutos),
+          telefono: cita.cliente.telefono ? telefonoLegible(cita.cliente.telefono) : "",
+        }
+      : undefined,
+});
+
 function Columna({
   dia,
   citas,
@@ -151,6 +179,7 @@ function Columna({
   hoy: Fecha;
 }) {
   const enSemana = consulta.vista === "semana";
+  const elegido = dia.fecha === consulta.fecha;
   const sitio = (t: Tramo) => ({
     top: enCss(escala.hastaMinuto(Math.max(t.desde, limites.desde))),
     height: enCss(
@@ -174,12 +203,13 @@ function Columna({
           hasta: limites.hasta,
         },
       ].filter((t) => t.hasta > t.desde);
-  const rotulo = dia.cerrado && !estrecha ? ratoLibre(limites, citas, 45) : null;
+  const rotulo = dia.cerrado && (!estrecha || elegido) ? ratoLibre(limites, citas, 45) : null;
   const nombre = diaLargo(dia.fecha);
 
   return (
     <section
       aria-label={`${nombre}${dia.cerrado ? `, cerrado${dia.motivo ? `, ${dia.motivo}` : ""}` : ""}`}
+      data-elegido={elegido || undefined}
       className={unir("dia-rejilla", estrecha && "dia-estrecho")}
     >
       {enSemana ? (
@@ -203,7 +233,9 @@ function Columna({
           ? null
           : dia.descansos.map((t) => (
               <div key={t.desde} className="fuera" style={sitio(t)}>
-                {rotularDescanso ? <span>Descanso</span> : null}
+                {rotularDescanso || elegido ? (
+                  <span className={rotularDescanso ? undefined : "md:hidden"}>Descanso</span>
+                ) : null}
               </div>
             ))}
         {dia.cierres.filter(seVe).map((t) => (
@@ -212,12 +244,18 @@ function Columna({
           </div>
         ))}
         {rotulo ? (
-          <div className="absolute inset-x-0" style={{ top: sitio(rotulo).top }}>
+          <div
+            className={unir("absolute inset-x-0", estrecha && "md:hidden")}
+            style={{ top: sitio(rotulo).top }}
+          >
             <RotuloCierre motivo={dia.motivo} />
           </div>
         ) : null}
-        {!citas.length && !enSemana && !dia.cerrado ? (
-          <p className="sin-citas" style={{ top: sitio(dia.abierto[0]!).top }}>
+        {!citas.length && elegido && !dia.cerrado ? (
+          <p
+            className={unir("sin-citas", enSemana && "md:hidden")}
+            style={{ top: sitio(dia.abierto[0]!).top }}
+          >
             Ninguna cita este día.
           </p>
         ) : null}
@@ -228,7 +266,7 @@ function Columna({
               className="absolute"
               style={{ ...sitio(c), left: `${c.izquierda * 100}%`, width: `${c.ancho * 100}%` }}
             >
-              <BloqueCita situada={c} consulta={consulta} zona={zona} />
+              <BloqueCita cita={aBloque(c, consulta, zona)} />
             </li>
           ))}
         </ol>
@@ -250,48 +288,3 @@ const RotuloCierre = ({ motivo }: { motivo: string }) => (
     {motivo ? <span>{motivo}</span> : null}
   </p>
 );
-
-function BloqueCita({
-  situada: { cita, desde, hasta },
-  consulta,
-  zona,
-}: {
-  situada: Situada;
-  consulta: Consulta;
-  zona: string;
-}) {
-  const minutos = hasta - desde;
-  const estado = ESTADO_PANEL[cita.estado].texto;
-  const enDia = consulta.vista === "dia";
-  const inicio = horaEn(cita.inicio, zona);
-  return (
-    <Link
-      href={rutaPanel({ ...consulta, cita: cita.id })}
-      scroll={false}
-      data-estado={cita.estado}
-      data-alto={minutos < 45 ? "linea" : minutos < 90 ? "medio" : "bloque"}
-      // Con un filtro puesto, las demás no desaparecen: parecería que hay hueco.
-      data-atenuada={(consulta.estado && consulta.estado !== cita.estado) || undefined}
-      aria-current={consulta.cita === cita.id || undefined}
-      aria-label={`${inicio} ${cita.cliente.nombre}, ${cita.servicioNombre}, hasta las ${horaEn(cita.fin, zona)}, ${estado.toLowerCase()}`}
-      className="cita estado"
-    >
-      <span className="quien">
-        <b>{inicio}</b> {cita.cliente.nombre}
-      </span>
-      {cita.estado === "no_presentada" && !enDia ? <span className="falta">no vino</span> : null}
-      <span className="que">
-        {cita.servicioNombre}
-        {enDia ? `, ${formatearDuracion(cita.duracionMinutos)}` : null}
-      </span>
-      {enDia ? (
-        <>
-          <span className="telefono">
-            {cita.cliente.telefono ? telefonoLegible(cita.cliente.telefono) : null}
-          </span>
-          <span className="como">{estado}</span>
-        </>
-      ) : null}
-    </Link>
-  );
-}
