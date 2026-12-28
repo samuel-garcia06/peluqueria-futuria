@@ -3,7 +3,6 @@ import {
   fechaDe,
   horaEn,
   instanteEn,
-  lunesDe,
   sumarDias,
   type Fecha,
 } from "@/funcionalidades/citas/logica/fechas";
@@ -17,23 +16,6 @@ export const rangoDias = (desde: Fecha, dias: number, zona: string): Rango => ({
   desde: instanteEn(desde, "00:00", zona),
   hasta: instanteEn(sumarDias(desde, dias), "00:00", zona),
 });
-
-export const rangoDia = (fecha: Fecha, zona: string) => rangoDias(fecha, 1, zona);
-
-export const diasDeSemana = (fecha: Fecha): Fecha[] =>
-  Array.from({ length: 7 }, (_, i) => sumarDias(lunesDe(fecha), i));
-
-export const rangoSemana = (fecha: Fecha, zona: string) => rangoDias(lunesDe(fecha), 7, zona);
-
-/** Agrupa por día (en la zona) cosas que tienen `inicio`, respetando su orden. */
-export function agruparPorDia<T extends { inicio: string }>(lista: T[], zona: string) {
-  const grupos = new Map<Fecha, T[]>();
-  for (const elemento of lista) {
-    const dia = fechaDe(elemento.inicio, zona);
-    grupos.set(dia, [...(grupos.get(dia) ?? []), elemento]);
-  }
-  return grupos;
-}
 
 const mayuscula = (texto: string) => texto.charAt(0).toUpperCase() + texto.slice(1);
 

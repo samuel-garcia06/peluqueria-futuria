@@ -88,6 +88,7 @@ test("una clienta que llama a las acciones del panel recibe «sin permiso»", as
   const periodo = { inicio: "2027-01-01T00:00:00Z", fin: "2027-03-01T00:00:00Z" };
   const acciones: [string, unknown][] = [
     ["cambiarEstadoCita", { citaId: cita, estado: "confirmada" }],
+    ["apuntarCita", { servicioId: 1, inicio: periodo.inicio, nombre: "x", telefono: "600000000" }],
     ["crearServicio", { nombre: "x", categoria: "x", precioCentimos: 0, duracionMinutos: 15 }],
     ["actualizarServicio", { id: 1, precioCentimos: 0 }],
     ["cambiarActivoServicio", { id: 1, activo: false }],

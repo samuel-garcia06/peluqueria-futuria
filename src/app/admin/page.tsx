@@ -95,6 +95,11 @@ async function Calendario({ parametros }: { parametros: PageProps<"/admin">["sea
           fecha === hoy ? minutosEn(new Date(ahora).toISOString(), zona) : 0,
         );
 
+  // Para saltar desde un día sin huecos (hoy, al final de la jornada).
+  const siguienteAbierto = Array.from({ length: 30 }, (_, i) => sumarDias(consulta.fecha, i + 1))
+    .filter((fecha) => fecha <= ultimoDia)
+    .find((fecha) => !jornadaDe(fecha, franjas.datos, cierres.datos, zona).cerrado);
+
   return (
     <ProveedorCambios>
       <ProveedorBorrador>
@@ -108,6 +113,7 @@ async function Calendario({ parametros }: { parametros: PageProps<"/admin">["sea
                 libres={libresElDia(consulta.fecha)}
                 hoy={hoy}
                 ultimoDia={ultimoDia}
+                siguienteAbierto={siguienteAbierto}
                 zona={zona}
               />
             ) : null}

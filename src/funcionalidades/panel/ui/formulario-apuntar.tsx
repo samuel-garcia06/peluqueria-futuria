@@ -9,7 +9,7 @@ import { IconoAlerta } from "@/compartido/ui/iconos";
 import { unir } from "@/compartido/ui/unir";
 import { apuntarCita } from "@/funcionalidades/citas/acciones";
 import { esquemaApuntar } from "@/funcionalidades/citas/logica/esquemas";
-import { instanteEn, type Fecha } from "@/funcionalidades/citas/logica/fechas";
+import { diaLargo, instanteEn, type Fecha } from "@/funcionalidades/citas/logica/fechas";
 import {
   enfocarPrimerError,
   erroresCampos,
@@ -36,6 +36,7 @@ export function FormularioApuntar({
   libres,
   hoy,
   ultimoDia,
+  siguienteAbierto,
   zona,
 }: {
   servicios: ServicioParaApuntar[];
@@ -44,6 +45,7 @@ export function FormularioApuntar({
   libres: Tramo[];
   hoy: Fecha;
   ultimoDia: Fecha;
+  siguienteAbierto: Fecha | undefined;
   zona: string;
 }) {
   const router = useRouter();
@@ -161,7 +163,7 @@ export function FormularioApuntar({
           >
             {minuto === null ? (
               <option value="" disabled>
-                {horas.length ? "Elige" : "Sin huecos"}
+                {horas.length ? "Elige" : "Ninguna"}
               </option>
             ) : null}
             {opciones.map((m) => (
@@ -172,9 +174,20 @@ export function FormularioApuntar({
           </select>
         </div>
         {!errorHora && !horas.length ? (
-          <p className="col-span-2 text-sm font-semibold text-gris">
-            Ese día no queda ningún hueco{duracion ? " para este servicio" : ""}.
-          </p>
+          <div className="col-span-2 flex flex-wrap items-center gap-x-3 text-sm font-semibold text-gris">
+            <p>Ese día no queda ningún hueco{duracion ? " para este servicio" : ""}.</p>
+            {siguienteAbierto ? (
+              <Boton
+                type="button"
+                variante="secundario"
+                tamano="compacto"
+                className="mt-2"
+                onClick={() => ir({ fecha: siguienteAbierto, hora: undefined })}
+              >
+                Ir al {diaLargo(siguienteAbierto)}
+              </Boton>
+            ) : null}
+          </div>
         ) : null}
       </div>
       <Campo

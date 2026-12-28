@@ -43,7 +43,8 @@ npm run format      # Prettier (format:check para solo comprobar)
 ```
 src/app/                 rutas (finas: componen funcionalidades)
   (publico)/             web pública con cabecera y pie: portada y textos legales
-  admin/                 panel: page.tsx es el calendario; (ajustes)/ servicios, horario y datos
+  admin/                 panel: page.tsx es el calendario (vista, día, cita o formulario abiertos van
+                         en la dirección); (ajustes)/ servicios, horario y datos
 src/funcionalidades/     citas/ servicios/ horario/ cuentas/ panel/ web/ (piezas de la web pública)
   <f>/ui/                componentes de interfaz
   <f>/logica/            reglas de negocio puras y esquemas Zod
@@ -87,8 +88,10 @@ mensaje, campos? }`. Textos en `src/compartido/mensajes.ts`; detalle técnico so
 - Rol de administradora solo en `private.administradoras` (esquema no expuesto). Nunca en
   `perfiles` ni en `user_metadata`.
 - Citas: sin INSERT/UPDATE/DELETE directos. Solo vía funciones `huecos_disponibles`,
-  `reservar_cita`, `cancelar_mi_cita`, `cambiar_estado_cita`. El cliente sale de `auth.uid()`;
+  `reservar_cita`, `cancelar_mi_cita`, `cambiar_estado_cita` y `apuntar_cita` (administradora:
+  citas por teléfono, sin cuenta, con `contacto_nombre` y `contacto_telefono`). El cliente sale de `auth.uid()`;
   precio, duración y fin se calculan en el servidor.
+- Una cita puede no tener cliente: en consultas de administración, nunca `perfiles!inner` a secas.
 - Restricción de exclusión: dos citas pendiente/confirmada no se solapan. Límite de 3 citas
   resistente a peticiones simultáneas.
 - SECURITY DEFINER: `search_path = ''`, nombres con esquema, comprobación de permisos dentro,

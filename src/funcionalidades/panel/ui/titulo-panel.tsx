@@ -22,14 +22,6 @@ export function TituloPanel({
   );
 }
 
-export function Vacio({ children }: { children: ReactNode }) {
-  return (
-    <p className="rounded-panel border border-dashed border-niebla px-5 py-8 text-center text-gris">
-      {children}
-    </p>
-  );
-}
-
 export function EsqueletoLista({ filas = 3 }: { filas?: number }) {
   return (
     <div aria-hidden className="grid gap-3">

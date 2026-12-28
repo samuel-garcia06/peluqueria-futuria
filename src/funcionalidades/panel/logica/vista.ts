@@ -20,7 +20,6 @@ import {
 
 export const VISTAS = ["dia", "semana", "mes"] as const;
 export type Vista = (typeof VISTAS)[number];
-export const NOMBRE_VISTA: Record<Vista, string> = { dia: "Día", semana: "Semana", mes: "Mes" };
 
 export type Consulta = {
   vista: Vista;

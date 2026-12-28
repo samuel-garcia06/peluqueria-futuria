@@ -35,13 +35,14 @@ async function Horario() {
         titulo="Horario y cierres"
         detalle="Cuándo se puede reservar y qué días cierras."
       />
+      {/* Primero lo que se toca a menudo: cerrar una tarde. El horario semanal casi no cambia. */}
       <div className="grid gap-14 lg:grid-cols-2 lg:gap-12">
-        <EditorFranjas franjas={franjas.datos} />
         <GestorCierres
           cierres={cierres.datos.filter((c) => Date.parse(c.fin) > ahora)}
           zona={zona}
           hoy={hoyEn(zona, new Date(ahora))}
         />
+        <EditorFranjas franjas={franjas.datos} />
       </div>
     </>
   );

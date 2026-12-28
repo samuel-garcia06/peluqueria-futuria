@@ -42,12 +42,6 @@ export const IconoTelefono = (p: Props) => (
     <path d="M5 4h3.5l1.5 4-2 1.5a11 11 0 0 0 6.5 6.5l1.5-2 4 1.5V19a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1Z" />
   </svg>
 );
-export const IconoUbicacion = (p: Props) => (
-  <svg {...base(p)}>
-    <path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z" />
-    <circle cx="12" cy="9.5" r="2.5" />
-  </svg>
-);
 export const IconoAlerta = (p: Props) => (
   <svg {...base(p)}>
     <circle cx="12" cy="12" r="9" />
@@ -69,19 +63,6 @@ export const IconoInfo = (p: Props) => (
 export const IconoCargando = (p: Props) => (
   <svg {...base(p)} className={`animate-gira ${p.className ?? ""}`}>
     <path d="M12 3a9 9 0 1 0 9 9" />
-  </svg>
-);
-export const IconoTijeras = (p: Props) => (
-  <svg {...base(p)}>
-    <circle cx="6.5" cy="6.5" r="2.5" />
-    <circle cx="6.5" cy="17.5" r="2.5" />
-    <path d="M8.6 8 20 18M8.6 16 20 6" />
-  </svg>
-);
-export const IconoReloj = (p: Props) => (
-  <svg {...base(p)}>
-    <circle cx="12" cy="12" r="8.5" />
-    <path d="M12 7.5V12l3 2" />
   </svg>
 );
 export const IconoMas = (p: Props) => (

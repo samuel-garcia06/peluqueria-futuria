@@ -18,7 +18,6 @@ type Contexto = {
   estados: Estados;
   fallos: Record<string, string>;
   cambiar: (id: string, estado: EstadoCita, anuncio: string) => void;
-  anunciar: (texto: string) => void;
 };
 
 const NINGUNO: Estados = {};
@@ -57,7 +56,7 @@ export function ProveedorCambios({ children }: { children: ReactNode }) {
   };
 
   return (
-    <Cambios value={{ estados, fallos, cambiar, anunciar: setAnuncio }}>
+    <Cambios value={{ estados, fallos, cambiar }}>
       {children}
       <p className="sr-only" role="status">
         {anuncio}

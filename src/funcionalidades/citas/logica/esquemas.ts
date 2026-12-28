@@ -63,4 +63,3 @@ export const esquemaFiltroCitasAdmin = z
 export type EntradaApuntar = z.input<typeof esquemaApuntar>;
 export type EntradaReserva = z.input<typeof esquemaReserva>;
 export type EntradaCambioEstado = z.input<typeof esquemaCambioEstado>;
-export type FiltroCitasAdmin = z.input<typeof esquemaFiltroCitasAdmin>;

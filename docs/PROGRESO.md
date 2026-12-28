@@ -2,23 +2,23 @@
 
 Se actualiza en cada parada. Estados: ⬜ sin empezar · 🔄 en curso · ⏸️ terminada, esperando «seguimos» · ✅ cerrada.
 
-| Parte | Tema                                   | Estado                     |
-| ----- | -------------------------------------- | -------------------------- |
-| 0     | Contexto y CLAUDE.md                   | ✅ cerrada                 |
-| 1     | Base del proyecto                      | ✅ cerrada                 |
-| 2     | Base de datos y permisos               | ✅ cerrada                 |
-| 3     | Backend y API                          | ✅ cerrada                 |
-| 4     | Dirección de diseño (elige el usuario) | ✅ cerrada                 |
-| 5     | Sistema visual y web pública           | ✅ cerrada                 |
-| 6     | Cuentas y reserva de citas             | ✅ cerrada                 |
-| 7     | Panel de administración                | ✅ cerrada                 |
-| 8     | Revisión de seguridad completa         | ✅ cerrada                 |
-| R     | Rediseño (antes de la Parte 9)         | ✅ cerrada                 |
-| P1    | Panel nuevo: el calendario             | ✅ cerrada                 |
-| P2    | Panel nuevo: ficha, ajustes y móvil    | ⬜                         |
-| P3    | Panel nuevo: citas por teléfono        | ⬜                         |
-| P4    | Panel nuevo: repaso final              | ⬜                         |
-| 9     | Despliegue en Vercel                   | ⬜                         |
+| Parte | Tema                                   | Estado                       |
+| ----- | -------------------------------------- | ---------------------------- |
+| 0     | Contexto y CLAUDE.md                   | ✅ cerrada                   |
+| 1     | Base del proyecto                      | ✅ cerrada                   |
+| 2     | Base de datos y permisos               | ✅ cerrada                   |
+| 3     | Backend y API                          | ✅ cerrada                   |
+| 4     | Dirección de diseño (elige el usuario) | ✅ cerrada                   |
+| 5     | Sistema visual y web pública           | ✅ cerrada                   |
+| 6     | Cuentas y reserva de citas             | ✅ cerrada                   |
+| 7     | Panel de administración                | ✅ cerrada                   |
+| 8     | Revisión de seguridad completa         | ✅ cerrada                   |
+| R     | Rediseño (antes de la Parte 9)         | ✅ cerrada                   |
+| P1    | Panel nuevo: el calendario             | ✅ cerrada                   |
+| P2    | Panel nuevo: ficha, ajustes y móvil    | ✅ cerrada                   |
+| P3    | Panel nuevo: citas por teléfono        | ⏸️ falta aplicarla en remoto |
+| P4    | Panel nuevo: repaso final              | ⏸️ terminada, esperando OK   |
+| 9     | Despliegue en Vercel                   | ⬜                           |
 
 ## Parte 0 — 2026-12-22
 
@@ -274,7 +274,7 @@ bajos), con prueba cada uno. Informe, excepciones y riesgos aceptados en docs/SE
 
 - Panel: `exigirPanel()` en layout y páginas; un cliente recibe 404 (no «sin permiso») para no
   delatar el panel. Botones del panel sin rojo de marca. Los cierres nunca cancelan citas.
-- Pruebas en navegador: `preparar-local.sh` crea 16 usuarios e2e (13–16 son del panel).
+- Pruebas en navegador: `preparar-local.sh` crea 18 usuarios e2e (13–18 son del panel).
 - Datos del negocio vacíos → ejemplo «Remolino Peluquería», Ruzafa (Valencia). Todo en docs/PENDIENTE.md.
 - Gestor de paquetes: npm (viene con Node; uno solo para no liar).
 - Cache Components activado (recomendación actual de Next.js): la web pública se cachea con
@@ -414,9 +414,6 @@ rendimiento 90–91, resto 100, CLS 0, **LCP simulado 3,5–3,7 s (objetivo 2,5 
 la red limitada de verdad, LCP 2,0 s y rendimiento 98. Reserva: rendimiento 84 (LCP 2,8 s, 460 ms de
 bloqueo), resto 100, CLS 0.
 
-`casillasDelMes` y `horarioPorDia` ya solo las usan sus pruebas: se conservan para el calendario del
-panel nuevo; si allí no hacen falta, borrarlas.
-
 Capturas: `docs/capturas/rediseno/despues` y las comparativas `docs/capturas/rediseno/comparativa-*.jpg`.
 
 ## Panel nuevo · Parte 1: el calendario — 2026-12-28
@@ -450,8 +447,34 @@ Comprobado: lint, formato, typecheck y build OK; unitarias 144/144; integración
 85 pasan, 3 omitidas (las de un solo tamaño), 0 fallos. Capturas a 768, 1024, 1440 y 1920 px en `docs/capturas/panel/parte-1`, sin desbordes.
 Sin comprobar: Safari, Firefox, un móvil físico y un lector de pantalla real.
 
-Conocido, sin corregir: si dos sesiones cambian servicios casi a la vez, la portada puede servir la
+Conocido (mitigado en la Parte 2, ver abajo): si dos sesiones cambian servicios casi a la vez, la portada puede servir la
 lista anterior (10 de 385 cambios en una prueba forzada; con una sola administradora, 0 de 238). Viene
 de la caché de Next.js y ya estaba antes. No está comprobado cuánto dura si nadie cambia nada más.
 Puede hacer fallar alguna vez la prueba «crear un servicio y desactivarlo», que corre en dos tamaños
 a la vez con la misma cuenta.
+
+## Panel nuevo · Partes 2, 3 y 4 — 2026-12-28
+
+El usuario pidió hacerlas seguidas y parar antes de la Parte 9. Rama `panel-nuevo`, un commit por parte,
+sin subir a GitHub (`main` sí se subió antes de empezar, con el rediseño y la parte 1).
+
+**Parte 2.** Ficha en columna, cajón (tableta) u hoja desde abajo (móvil); el cambio de estado se ve al
+momento y se deshace si el servidor falla (`panel/ui/cambios.tsx`); móvil con el día por horas, tira de
+días y barra inferior; Ajustes con el estilo nuevo. Los títulos del panel solo los recibe la
+administradora. La portada rehace servicios y horario cada 5 minutos (`CADA_POCO`): acota la lista
+anterior que podía quedar con dos sesiones a la vez. **No se ha comprobado con una prueba propia.**
+
+**Parte 3.** `apuntar_cita` y migración `20261228200000_citas_por_telefono.sql`, **solo en Supabase
+local**. Mientras no se aplique en remoto, el panel nuevo falla contra ese proyecto (pide columnas que
+no existen). El día y la hora van en la dirección (`apuntar=1&hora=`); el nombre y el teléfono, nunca.
+La consulta de días libres pasa de unos 170 a 192 ms en el peor caso (62 días, en local).
+
+**Parte 4.** Recorrido de una mañana en 1440 y 375 px: confirmar tres, apuntar, buscar, cancelar y
+cerrar una tarde. Corregido: botón de Ajustes fuera de la pantalla en móvil; «Apuntar cita» en un día sin
+huecos ofrece ir al siguiente día abierto; los cierres van antes que el horario semanal; el aviso «No
+cabe» queda junto a «Guardar cita». Borradas 12 piezas sin uso.
+
+Comprobado al final: lint, formato, tipos y build OK; unitarias 155/155; integración local 112/112;
+navegador 93 pasan, 3 omitidas (las de un solo tamaño), 0 fallos. Capturas a 375, 768, 1440 y 1920 px en
+`docs/capturas/panel/`, sin desbordes. Sin comprobar: Safari, Firefox, un móvil físico y un lector de
+pantalla real.

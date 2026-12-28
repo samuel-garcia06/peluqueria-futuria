@@ -86,11 +86,3 @@ export const resumenHorario = (franjas: FranjaSemanal[]): LineaHorario[] =>
   horarioAgrupado(franjas).map(({ dias, horas }) => ({ dias, horas }));
 
 export const nombreDia = (diaSemana: number) => NOMBRES_DIA[diaSemana - 1] ?? "";
-
-/** Horario de cada día de la semana, de lunes a domingo. */
-export const horarioPorDia = (franjas: FranjaSemanal[]) =>
-  NOMBRES_DIA.map((nombre, i) => ({
-    diaSemana: i + 1,
-    nombre: mayuscula(nombre),
-    horas: horasDelDia(franjas, i + 1),
-  }));

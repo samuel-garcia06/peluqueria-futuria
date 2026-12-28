@@ -17,8 +17,3 @@ export async function serviciosPublicos(): Promise<ServicioPublico[]> {
   if (!resultado.ok) throw new Error(`No se pudieron cargar los servicios (${resultado.codigo})`);
   return resultado.datos;
 }
-
-export async function servicioPublico(id: number): Promise<ServicioPublico | null> {
-  const servicios = await serviciosPublicos();
-  return servicios.find((servicio) => servicio.id === id) ?? null;
-}

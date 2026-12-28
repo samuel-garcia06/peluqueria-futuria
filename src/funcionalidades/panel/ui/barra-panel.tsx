@@ -35,10 +35,12 @@ export function BarraPanel() {
       ) : (
         <Link
           href={RUTAS.panel}
-          className="flex min-h-11 items-center gap-1.5 justify-self-start rounded-control pr-2 font-semibold whitespace-nowrap underline-offset-4 [grid-area:vistas] hover:underline focus-visible:outline-3 focus-visible:outline-grafito max-md:text-[0.95rem]"
+          className="flex min-h-11 items-center gap-1.5 justify-self-start rounded-control pr-2 font-semibold whitespace-nowrap underline-offset-4 [grid-area:vistas] hover:underline focus-visible:outline-3 focus-visible:outline-grafito"
         >
           <IconoAnterior />
-          Volver al calendario
+          <span>
+            Volver<span className="max-md:sr-only"> al calendario</span>
+          </span>
         </Link>
       )}
       <MenuAjustes />

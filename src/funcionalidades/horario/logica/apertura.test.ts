@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { estadoApertura, instanteLocal, intervalosAbiertos } from "./apertura";
-import { describirEstado, horarioPorDia, resumenHorario } from "./textos";
+import { describirEstado, resumenHorario } from "./textos";
 
 const ZONA = "Europe/Madrid";
 // Horario real del salón: lunes a viernes con descanso; fin de semana cerrado.
@@ -87,12 +87,5 @@ describe("textos del horario", () => {
       { dias: "Lunes a viernes", horas: "9:30–14:00 y 16:00–20:00" },
       { dias: "Sábado y domingo", horas: "Cerrado" },
     ]);
-  });
-
-  it("da el horario de cada día, también los cerrados", () => {
-    const dias = horarioPorDia(FRANJAS);
-    expect(dias).toHaveLength(7);
-    expect(dias[0]).toEqual({ diaSemana: 1, nombre: "Lunes", horas: "9:30–14:00 y 16:00–20:00" });
-    expect(dias[5]).toEqual({ diaSemana: 6, nombre: "Sábado", horas: "Cerrado" });
   });
 });
