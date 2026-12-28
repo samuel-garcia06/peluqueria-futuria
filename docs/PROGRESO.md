@@ -247,11 +247,12 @@ Comprobado:
 Hecho: revisión completa con ataques reales en local; 7 fallos corregidos (1 alto, 4 medios, 2
 bajos), con prueba cada uno. Informe, excepciones y riesgos aceptados en docs/SEGURIDAD.md.
 
-- Migración `20261228170000_revision_seguridad.sql`: aplicada en local, **sin subir al proyecto de
-  desarrollo** (la sesión de la CLI ha caducado). Hasta subirla, `npm run test:integracion` contra el
-  remoto fallará en `abuso.test.ts`.
-- La prueba de contraseña mínima falla hasta reiniciar el Supabase local; el ajuste se verificó en
-  un contenedor aparte.
+- Migración `20261228170000_revision_seguridad.sql` aplicada en local y en el proyecto de desarrollo
+  (desde el SQL Editor, con permiso del usuario, y apuntada en el registro de migraciones).
+- Panel de desarrollo: contraseña mínima 10 y `http://localhost:3000/**` como dirección de vuelta.
+  Falta activar el CAPTCHA (lo hace el usuario: docs/CORREO.md, paso 2).
+- Pruebas: integración local 89/89, remota 80 (+9 solo locales), navegador 73, unitarias 114.
+- La sesión de `./scripts/supabase.sh` ha caducado: hace falta `login` antes de volver a usarla.
 - Prueba inestable arreglada: `elegirDia` ya no cuenta el día de hoy, que por la tarde se quedaba
   sin huecos a mitad de las pruebas.
 

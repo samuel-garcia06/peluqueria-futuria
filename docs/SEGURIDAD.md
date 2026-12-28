@@ -1,7 +1,7 @@
 # Revisión de seguridad (Parte 8) — 2026-12-28
 
-Ataques hechos contra la web en local (build de producción) y Supabase local en Docker. Al proyecto
-de desarrollo remoto solo se le han hecho consultas de lectura.
+Ataques hechos contra la web en local (build de producción) y Supabase local en Docker. En el
+proyecto de desarrollo remoto, las pruebas de permisos y una sola llamada del fallo 1 ya corregido.
 
 ## Fallos encontrados
 
@@ -15,35 +15,35 @@ de desarrollo remoto solo se le han hecho consultas de lectura.
 | 6   | Cookies de sesión sin la marca `Secure`                                                                                                                 | Baja     | `src/compartido/supabase/cookies.ts`: `Secure` cuando la web usa https                                      | `cookies.test.ts`                              |
 | 7   | Se aceptaban contraseñas como `12345678`                                                                                                                | Baja     | Mínimo 10 caracteres; el formulario rechaza además las de solo cifras o un carácter repetido                | `abuso.test.ts`                                |
 
-**Estado:** corregidos en el código y en la base de datos local. **En el proyecto de desarrollo remoto
-los fallos 1, 3 y 5 siguen abiertos hasta subir la migración, y el 7 hasta cambiar el ajuste** (ver «Pendiente
-a mano»). Producción aún no existe y nacerá con todo aplicado.
+**Estado:** corregidos en el código, en local y en el proyecto de desarrollo remoto (migración
+aplicada y contraseña mínima en 10; antes estaba en 6). Producción aún no existe y nacerá con todo
+aplicado.
 
 ## Qué se comprobó
 
-| Punto                     | Cómo                                                                   | Resultado                                                                                                         |
-| ------------------------- | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| Datos de otras personas   | API directa como cliente A sobre perfil y citas de B, cambiando ids    | Bien: vacío o denegado                                                                                            |
-| Hacerse administradora    | `user_metadata` manipulado, tabla privada, funciones de administración | Bien: denegado                                                                                                    |
-| Acciones del panel        | Las 11 Server Actions, por POST directo con sesión de clienta          | Bien: `sin_permiso` en todas                                                                                      |
-| Escritura directa         | INSERT/UPDATE en citas, cambiar precio o id, borrar perfil             | Bien: denegado                                                                                                    |
-| RLS y GRANT               | Inventario de las 7 tablas y 13 funciones en la base de datos local    | Bien: RLS en todas, permisos mínimos                                                                              |
-| SECURITY DEFINER          | Lectura de cada función                                                | Bien: `search_path` vacío, permiso comprobado dentro, sin EXECUTE a PUBLIC                                        |
-| Security Advisor          | —                                                                      | **No comprobado hoy**: la sesión de la herramienta ha caducado. Última revisión, 2026-12-22 (docs/PERMISOS.md)    |
-| Inyección SQL             | Textos con SQL en nombres e ids                                        | Bien: se tratan como texto o se rechazan                                                                          |
-| XSS                       | `<script>` en el nombre; búsqueda de HTML sin escapar en el código     | Bien: React lo escapa. El único HTML directo (datos para buscadores) escapa `<`                                   |
-| Valores extremos          | Fechas infinitas o remotas, textos largos, campos de más               | Fallos 1 y 5; el resto se rechaza                                                                                 |
-| Redirecciones             | Direcciones con puntos, barras y codificación                          | Fallo 2                                                                                                           |
-| CSRF                      | Acción con sesión válida y origen de otra web                          | Bien: rechazada; cookies `SameSite=Lax`                                                                           |
-| Caché                     | Cabeceras de las páginas con sesión                                    | Bien: `no-store`. La caché compartida usa un cliente sin sesión                                                   |
-| Token falsificado         | Token sin firma (`alg: none`)                                          | Bien: 401                                                                                                         |
-| Cierre de sesión          | Reutilizar los tokens tras salir                                       | El de renovación deja de valer. El de acceso, si alguien lo copió antes, dura hasta 1 h (riesgo 2)                |
-| Fuerza bruta y registros  | Entrar, registrarse y recuperar sin CAPTCHA                            | Bien en local: rechazado. **No comprobado en remoto** (depende del ajuste del panel). No se hizo un ataque masivo |
-| Secretos                  | Código, todo el historial de Git y archivos que recibe el navegador    | Bien: solo la clave publicable. Ningún `.env` real en Git                                                         |
-| Dependencias              | `npm audit`                                                            | 0 vulnerabilidades                                                                                                |
-| Registros                 | Lectura de `registrarError`                                            | Bien: operación y código, sin datos personales                                                                    |
-| Borrado de cuenta         | Borrar un usuario en local                                             | Bien: desaparecen perfil, citas y sesiones                                                                        |
-| `Secure` y HSTS con https | Solo con pruebas unitarias                                             | **No comprobado en una web https real**: se comprueba tras desplegar (Parte 9)                                    |
+| Punto                     | Cómo                                                                   | Resultado                                                                                                                 |
+| ------------------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Datos de otras personas   | API directa como cliente A sobre perfil y citas de B, cambiando ids    | Bien: vacío o denegado                                                                                                    |
+| Hacerse administradora    | `user_metadata` manipulado, tabla privada, funciones de administración | Bien: denegado                                                                                                            |
+| Acciones del panel        | Las 11 Server Actions, por POST directo con sesión de clienta          | Bien: `sin_permiso` en todas                                                                                              |
+| Escritura directa         | INSERT/UPDATE en citas, cambiar precio o id, borrar perfil             | Bien: denegado                                                                                                            |
+| RLS y GRANT               | Inventario de las 7 tablas y 13 funciones en la base de datos local    | Bien: RLS en todas, permisos mínimos                                                                                      |
+| SECURITY DEFINER          | Lectura de cada función                                                | Bien: `search_path` vacío, permiso comprobado dentro, sin EXECUTE a PUBLIC                                                |
+| Security Advisor          | Panel del proyecto de desarrollo, tras la migración                    | Bien: 0 errores. Los 9 avisos y 2 sugerencias son los justificados en docs/PERMISOS.md                                    |
+| Inyección SQL             | Textos con SQL en nombres e ids                                        | Bien: se tratan como texto o se rechazan                                                                                  |
+| XSS                       | `<script>` en el nombre; búsqueda de HTML sin escapar en el código     | Bien: React lo escapa. El único HTML directo (datos para buscadores) escapa `<`                                           |
+| Valores extremos          | Fechas infinitas o remotas, textos largos, campos de más               | Fallos 1 y 5; el resto se rechaza                                                                                         |
+| Redirecciones             | Direcciones con puntos, barras y codificación                          | Fallo 2                                                                                                                   |
+| CSRF                      | Acción con sesión válida y origen de otra web                          | Bien: rechazada; cookies `SameSite=Lax`                                                                                   |
+| Caché                     | Cabeceras de las páginas con sesión                                    | Bien: `no-store`. La caché compartida usa un cliente sin sesión                                                           |
+| Token falsificado         | Token sin firma (`alg: none`)                                          | Bien: 401                                                                                                                 |
+| Cierre de sesión          | Reutilizar los tokens tras salir                                       | El de renovación deja de valer. El de acceso, si alguien lo copió antes, dura hasta 1 h (riesgo 2)                        |
+| Fuerza bruta y registros  | Entrar, registrarse y recuperar sin CAPTCHA                            | Bien en local: rechazado. **En remoto el CAPTCHA está desactivado** (ver «Pendiente a mano»). No se hizo un ataque masivo |
+| Secretos                  | Código, todo el historial de Git y archivos que recibe el navegador    | Bien: solo la clave publicable. Ningún `.env` real en Git                                                                 |
+| Dependencias              | `npm audit`                                                            | 0 vulnerabilidades                                                                                                        |
+| Registros                 | Lectura de `registrarError`                                            | Bien: operación y código, sin datos personales                                                                            |
+| Borrado de cuenta         | Borrar un usuario en local                                             | Bien: desaparecen perfil, citas y sesiones                                                                                |
+| `Secure` y HSTS con https | Solo con pruebas unitarias                                             | **No comprobado en una web https real**: se comprueba tras desplegar (Parte 9)                                            |
 
 ## Cabeceras y excepciones de la CSP
 
@@ -84,16 +84,5 @@ Solo se guardan nombre, teléfono, email y citas. Si una clienta pide el borrado
 
 ## Pendiente a mano
 
-**En tu ordenador** (la contraseña mínima local se aplica al reiniciar):
-`npx supabase stop && npx supabase start`
-
-**Proyecto de desarrollo:**
-
-1. En una terminal, en la carpeta del proyecto: `./scripts/supabase.sh login`.
-2. Subir la migración (con permiso del usuario): `./scripts/supabase.sh db push`.
-3. Panel de Supabase → **Authentication → Sign In / Providers → Email** → **Minimum password
-   length**: `10`.
-4. **Authentication → Bot and Abuse Protection**: CAPTCHA activado (docs/CORREO.md, paso 2).
-5. Repasar **Advisors → Security Advisor**.
-
-Los pasos 3 y 4 se repiten en producción (Parte 9).
+1. **Activar el CAPTCHA en el proyecto de desarrollo**: docs/CORREO.md, paso 2.
+2. **En producción (Parte 9)**: contraseña mínima 10 y CAPTCHA con la clave real.
