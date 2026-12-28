@@ -258,6 +258,11 @@ bajos), con prueba cada uno. Informe, excepciones y riesgos aceptados en docs/SE
 
 ## Decisiones
 
+- Turnstile (decisión del usuario, 2026-12-28): se mantiene la clave de **prueba** también al
+  publicar, porque es un proyecto de prueba. Hoy la web no arranca con ella fuera de localhost
+  (src/config/entorno.ts): en la Parte 9, permitirlo solo con una variable explícita, sin quitar la
+  comprobación. Con clientes reales, poner las claves reales (docs/CORREO.md, paso 3).
+
 - CSP con `'unsafe-inline'` en scripts: la alternativa estricta es incompatible con las páginas
   preparadas de antemano (Cache Components). Explicado en docs/SEGURIDAD.md.
 - El límite de 10 reservas al día no cuenta las que cancela el salón (`cancelada_por_cliente`).

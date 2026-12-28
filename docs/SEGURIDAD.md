@@ -84,4 +84,6 @@ Solo se guardan nombre, teléfono, email y citas. Si una clienta pide el borrado
 
 ## Pendiente a mano
 
-**En producción (Parte 9)**: contraseña mínima 10 y CAPTCHA con la clave real.
+**En producción (Parte 9)**: contraseña mínima 10 y CAPTCHA activado. Por decisión del
+usuario se mantiene la clave de prueba mientras sea un proyecto de prueba: **no frena a los robots**, así
+que habría que cambiarla antes de tener clientes reales.

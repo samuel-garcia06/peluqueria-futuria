@@ -76,7 +76,8 @@ Duraciones en múltiplos de 15 minutos, porque las citas empiezan en una rejilla
 
 - **SMTP propio con dominio**: sin él no llegan los correos de confirmación ni de cambio de
   contraseña a clientes reales. Pasos en docs/CORREO.md.
-- **Claves reales de Turnstile** para el dominio de producción (docs/CORREO.md, paso 3). Ahora
+- **Claves reales de Turnstile** (solo si la web pasa a tener clientes reales; mientras sea un
+  proyecto de prueba se mantiene la de prueba, decisión del usuario) para el dominio de producción (docs/CORREO.md, paso 3). Ahora
   se usan las de prueba de Cloudflare, que solo valen en `localhost`.
 - **Plantillas de correo** (`supabase/plantillas/`): el nombre «Remolino Peluquería» es EJEMPLO.
 - **Cancelar con menos de 24 horas**: la web pide llamar al teléfono de EJEMPLO.
