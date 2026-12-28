@@ -9,6 +9,7 @@ import { BotonCerrarSesion } from "@/funcionalidades/cuentas/ui/boton-cerrar-ses
 const ENLACES = [
   [RUTAS.panelServicios, "Servicios y precios"],
   [RUTAS.panelHorario, "Horario y cierres"],
+  [RUTAS.panelDatos, "Mi nombre y teléfono"],
   [RUTAS.inicio, "Ver la web"],
 ] as const;
 

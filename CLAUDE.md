@@ -43,7 +43,7 @@ npm run format      # Prettier (format:check para solo comprobar)
 ```
 src/app/                 rutas (finas: componen funcionalidades)
   (publico)/             web pública con cabecera y pie: portada y textos legales
-  admin/                 panel: page.tsx es el calendario; (ajustes)/ servicios y horario
+  admin/                 panel: page.tsx es el calendario; (ajustes)/ servicios, horario y datos
 src/funcionalidades/     citas/ servicios/ horario/ cuentas/ panel/ web/ (piezas de la web pública)
   <f>/ui/                componentes de interfaz
   <f>/logica/            reglas de negocio puras y esquemas Zod

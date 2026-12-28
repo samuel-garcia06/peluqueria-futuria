@@ -118,11 +118,11 @@ La prueba final: si pongo tu portada al lado de la maqueta, tienen que parecer d
 
 **Movimiento.** Pocas animaciones y muy afinadas: entradas ligadas al scroll que no se repitan iguales en cada sección, y respuesta inmediata a ratón, foco y pulsación. Sin secuestrar el scroll, sin cursor personalizado y sin pantalla de carga.
 
-# FASE 3. Reserva, cuenta y panel
+# FASE 3. Reserva y cuenta
 
 - **Reserva.** Como en `8`: titular grande, días y horas en piezas amplias y resumen oscuro con el borde inclinado. Mantén la posibilidad de ver otras semanas y meses y el atajo «Primer hueco libre», que la maqueta no enseña. La transición de `7` no puede retrasar la navegación. El resumen se va llenando según eliges, en lugar de mostrar huecos vacíos. En móvil, resumen y botón accesibles abajo. La confirmación sigue `9`, con el día real de la cita, y conserva «Añadir al calendario» y «Cómo llegar». Reservar no puede requerir más pasos que ahora.
 - **Entrar, registro, recuperar y mi cuenta.** Formularios con la identidad de la marca. La próxima cita es la protagonista de «Mi cuenta». «Guardar cambios» deja de ser rojo.
-- **Panel.** Adopta logotipo, tipografía y tokens, pero manda la claridad: nada decorativo que retrase a la peluquera. Resuelve el vacío de «Hoy» cuando no hay citas.
+- **Panel.** No lo rediseñes en esta fase: tiene su propio encargo en `docs/referencia-panel/PROMPT.md`. Limítate a que siga funcionando y no se vea roto.
 - Diseña todos los estados: carga, vacío, error, desactivado, foco y éxito.
 
 # FASE 4. Pulido y comprobación
@@ -145,6 +145,6 @@ La prueba final: si pongo tu portada al lado de la maqueta, tienen que parecer d
 
 ## Entrega final
 
-Para y enséñame: capturas del antes y el después de portada, reserva, cuenta y panel; los resultados reales de las pruebas y de Lighthouse; qué debo revisar yo y en qué URL; y qué queda pendiente. Si algo no lo has podido comprobar, dímelo tal cual.
+Para y enséñame: capturas del antes y el después de portada, reserva y cuenta; los resultados reales de las pruebas y de Lighthouse; qué debo revisar yo y en qué URL; y qué queda pendiente. Si algo no lo has podido comprobar, dímelo tal cual.
 
 Empieza por «Antes de tocar nada» y sigue hasta el final de la **Fase 1**.

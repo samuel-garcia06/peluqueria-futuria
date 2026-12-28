@@ -15,6 +15,7 @@ export const RUTAS = {
   panel: "/admin",
   panelServicios: "/admin/servicios",
   panelHorario: "/admin/horario",
+  panelDatos: "/admin/datos",
 } as const satisfies Record<string, Route>;
 
 /** Enlace a la reserva con el servicio ya elegido. */

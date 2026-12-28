@@ -438,6 +438,8 @@ Decisiones:
   la ficha de la Parte 2. También es provisional que en móvil la semana se desplace de lado.
 - «Por confirmar» incluye las de los últimos 30 días que pasaron sin contestar.
 - La búsqueda mira lo que viene y 3 meses atrás, ampliable con «Buscar más atrás».
+- A petición del usuario: la administradora entra directa al calendario y `/cuenta` la lleva allí. Su
+  nombre, teléfono y contraseña se cambian en Ajustes → «Mi nombre y teléfono» (`/admin/datos`).
 - «Apuntar cita» no se muestra hasta la Parte 3.
 - El calendario se refresca solo cada minuto y al volver a la pestaña, si hay conexión.
 

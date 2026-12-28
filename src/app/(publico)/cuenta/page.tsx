@@ -7,7 +7,7 @@ import { ahoraMs } from "@/compartido/reloj";
 import { RUTAS, conVuelta, primerValor } from "@/compartido/rutas";
 import { crearClienteServidor } from "@/compartido/supabase/servidor";
 import { Aviso } from "@/compartido/ui/aviso";
-import { EnlaceBoton, estilosBoton } from "@/compartido/ui/boton";
+import { EnlaceBoton } from "@/compartido/ui/boton";
 import { unir } from "@/compartido/ui/unir";
 import { listarMisCitasCon, type CitaCliente } from "@/funcionalidades/citas/datos";
 import { cuandoNosVemos, diaYHora, fechaDe, hoyEn } from "@/funcionalidades/citas/logica/fechas";
@@ -46,6 +46,12 @@ async function Cuenta({ parametros }: { parametros: PageProps<"/cuenta">["search
     exigirAdministradora(db),
   ]);
   if (!perfil.ok && perfil.codigo === "sin_sesion") redirect(conVuelta(RUTAS.entrar, RUTAS.cuenta));
+  // La administradora no reserva: su sitio es el calendario, y sus datos están en Ajustes.
+  if (administradora.ok) {
+    redirect(
+      primerValor(aviso) === "contrasena" ? `${RUTAS.panelDatos}?aviso=contrasena` : RUTAS.panel,
+    );
+  }
   if (!perfil.ok || !citas.ok) throw new Error("No se pudo cargar la cuenta");
 
   const ahora = await ahoraMs();
@@ -78,11 +84,6 @@ async function Cuenta({ parametros }: { parametros: PageProps<"/cuenta">["search
         <div className="mx-auto grid max-w-contenido gap-[clamp(2.5rem,5vw,5rem)] px-margen py-[clamp(2rem,4vw,4rem)] pb-[clamp(3rem,6vw,6rem)]">
           <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
             <h1 className="titular text-destacado">{nombre ? `Hola, ${nombre}` : "Mi cuenta"}</h1>
-            {administradora.ok ? (
-              <Link href={RUTAS.panel} className={estilosBoton("claro")}>
-                Abrir el panel
-              </Link>
-            ) : null}
           </div>
 
           {primerValor(aviso) === "contrasena" ? (

@@ -24,7 +24,7 @@ const nombreDe = (u: Usuario) => `Cliente E2E ${/^e2e-(\d+)@/.exec(u.email)![1]}
 
 async function entrarAlPanel(page: Page) {
   await entrar(page, administradora());
-  await page.goto("/admin");
+  await expect(page).toHaveURL(/\/admin$/); // directa al calendario, sin pasar por la cuenta
   await expect(page.getByRole("navigation", { name: "Vista" })).toBeVisible();
 }
 
@@ -67,10 +67,11 @@ test.describe("acceso", () => {
       "/admin/citas?vista=lista",
       "/admin/servicios",
       "/admin/horario",
+      "/admin/datos",
     ]) {
       const html = await (await page.request.get(ruta)).text();
       expect(html, ruta).not.toMatch(
-        /Próxima cita|Por confirmar|Ver canceladas|Horario semanal|Nuevo servicio/,
+        /Próxima cita|Por confirmar|Ver canceladas|Horario semanal|Nuevo servicio|Cambiar contraseña/,
       );
       expect(html, ruta).not.toContain(nombreDe(clienta(info, 1)));
       expect(html, ruta).not.toMatch(/6110000\d\d/);
@@ -215,6 +216,31 @@ test("desde Ajustes se llega a servicios y horario, y se vuelve", async ({ page 
   await expect(page.getByRole("link", { name: "Ver la web" })).toBeHidden(); // menú cerrado
   await page.getByRole("link", { name: "Volver al calendario" }).click();
   await expect(page.getByRole("navigation", { name: "Vista" })).toBeVisible();
+});
+
+test("la administradora no pasa por «Mi cuenta» y cambia sus datos en Ajustes", async ({
+  page,
+}, info) => {
+  await entrarAlPanel(page);
+  await page.goto("/cuenta");
+  await expect(page).toHaveURL(/\/admin$/);
+  await expect(page.getByRole("navigation", { name: "Vista" })).toBeVisible();
+
+  await page.getByRole("button", { name: "Ajustes" }).click();
+  await page.getByRole("link", { name: "Mi nombre y teléfono" }).click();
+  await expect(page.getByRole("heading", { name: "Mis datos", level: 1 })).toBeVisible();
+  // Las dos pantallas comparten cuenta: solo una guarda, para no pisarse.
+  if (movil(info)) return;
+  const nombre = page.getByLabel("Nombre", { exact: true });
+  const anterior = await nombre.inputValue();
+  await nombre.fill("Administradora Nueva");
+  await page.getByRole("button", { name: "Guardar cambios" }).click();
+  await expect(page.getByText("Datos guardados.")).toBeVisible();
+  await page.reload();
+  await expect(nombre).toHaveValue("Administradora Nueva");
+  await nombre.fill(anterior);
+  await page.getByRole("button", { name: "Guardar cambios" }).click();
+  await expect(page.getByText("Datos guardados.")).toBeVisible();
 });
 
 test("crear un servicio y desactivarlo: la web pública lo refleja", async ({ page }, info) => {
