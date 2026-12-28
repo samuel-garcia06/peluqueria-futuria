@@ -29,6 +29,8 @@ describe("la dirección", () => {
       busqueda: undefined,
       atras: 1,
       cita: undefined,
+      apuntar: false,
+      hora: undefined,
     });
     expect(leerConsulta({ fecha: "2027-02-30" }, HOY).fecha).toBe(HOY);
   });
@@ -42,10 +44,24 @@ describe("la dirección", () => {
       busqueda: "Núñez & hija",
       atras: 2,
       cita: "3f2504e0-4f89-41d3-9a0c-0305e82c3301",
+      apuntar: false,
+      hora: undefined,
     } as const;
     const url = new URL(rutaPanel(c), "http://x");
     expect(leerConsulta(Object.fromEntries(url.searchParams), HOY)).toEqual(c);
     expect(rutaPanel({})).toBe("/admin");
+  });
+
+  it("apuntar una cita: día y hora en la dirección; una cita abierta manda", () => {
+    const p = { vista: "dia", fecha: "2027-01-05", apuntar: "1", hora: "9:30" };
+    const c = leerConsulta(p, HOY);
+    expect(c).toMatchObject({ apuntar: true, hora: "9:30" });
+    expect(rutaPanel(c)).toBe("/admin?vista=dia&fecha=2027-01-05&apuntar=1&hora=9%3A30");
+    expect(leerConsulta({ ...p, hora: "25:00" }, HOY).hora).toBeUndefined();
+    expect(leerConsulta({ ...p, vista: "mes" }, HOY).apuntar).toBe(false);
+    expect(leerConsulta({ ...p, cita: "3f2504e0-4f89-41d3-9a0c-0305e82c3301" }, HOY).apuntar).toBe(
+      false,
+    );
   });
 
   it("los enlaces de la pantalla antigua llevan al mismo sitio", () => {

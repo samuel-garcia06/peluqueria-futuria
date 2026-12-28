@@ -24,7 +24,7 @@ const control =
 
 export function CabeceraPeriodo({ consulta, hoy }: { consulta: Consulta; hoy: Fecha }) {
   // Al moverse por el calendario se cierra la cita abierta, pero la búsqueda sigue.
-  const ir = (fecha: Fecha) => rutaPanel({ ...consulta, fecha, cita: undefined });
+  const ir = (fecha: Fecha) => rutaPanel({ ...consulta, fecha, cita: undefined, hora: undefined });
   const [anterior, siguiente] = UNIDAD[consulta.vista];
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
@@ -88,7 +88,7 @@ export function TiraDias({
   /** Fechas de las citas sin contestar. */
   pendientes: Fecha[];
 }) {
-  const ir = (fecha: Fecha) => rutaPanel({ ...consulta, fecha, cita: undefined });
+  const ir = (fecha: Fecha) => rutaPanel({ ...consulta, fecha, cita: undefined, hora: undefined });
   const flecha =
     "grid min-h-13 place-items-center rounded-control focus-visible:outline-3 focus-visible:outline-grafito";
   return (

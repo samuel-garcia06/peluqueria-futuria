@@ -89,7 +89,11 @@ export function Boton({
 }
 
 type PropsEnlace = Comunes &
-  Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "href"> & { href: Route; prefetch?: boolean };
+  Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "href"> & {
+    href: Route;
+    prefetch?: boolean;
+    scroll?: boolean;
+  };
 
 /** Enlace con aspecto de botón (navega, así que es un <a>, no un <button>). */
 export function EnlaceBoton({

@@ -40,7 +40,9 @@ export function PanelLateral({
       // Al quitarse el panel, el navegador deja el foco en ninguna parte.
       if (document.activeElement && document.activeElement !== document.body) return;
       const destino =
-        document.querySelector<HTMLElement>(volverA) ?? document.getElementById("titulo-periodo");
+        // Puede haber dos botones iguales, uno para cada tamaño de pantalla.
+        [...document.querySelectorAll<HTMLElement>(volverA)].find((e) => e.checkVisibility()) ??
+        document.getElementById("titulo-periodo");
       destino?.focus({ preventScroll: true });
     };
   }, [idTitulo, volverA]);

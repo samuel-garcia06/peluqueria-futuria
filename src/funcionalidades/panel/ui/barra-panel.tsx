@@ -6,8 +6,10 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useId, useState } from "react";
 import { RUTAS } from "@/compartido/rutas";
-import { IconoAnterior, IconoBuscar } from "@/compartido/ui/iconos";
+import { estilosBoton } from "@/compartido/ui/boton";
+import { IconoAnterior, IconoBuscar, IconoMas } from "@/compartido/ui/iconos";
 import { Logotipo } from "@/compartido/ui/logotipo";
+import { unir } from "@/compartido/ui/unir";
 import { MenuAjustes } from "./menu-ajustes";
 
 const VISTAS = [
@@ -33,7 +35,7 @@ export function BarraPanel() {
       ) : (
         <Link
           href={RUTAS.panel}
-          className="flex min-h-11 items-center gap-1.5 justify-self-start rounded-control pr-2 font-semibold whitespace-nowrap underline-offset-4 max-md:text-[0.95rem] [grid-area:vistas] hover:underline focus-visible:outline-3 focus-visible:outline-grafito"
+          className="flex min-h-11 items-center gap-1.5 justify-self-start rounded-control pr-2 font-semibold whitespace-nowrap underline-offset-4 [grid-area:vistas] hover:underline focus-visible:outline-3 focus-visible:outline-grafito max-md:text-[0.95rem]"
         >
           <IconoAnterior />
           Volver al calendario
@@ -56,8 +58,13 @@ function ControlesCalendario() {
     const valor = parametros.get(nombre);
     return valor ? [[nombre, valor]] : [];
   });
+  const apuntando = parametros.get("apuntar") === "1" && !parametros.get("cita");
+  const conFormulario = ["apuntar", "hora"].flatMap((nombre) => {
+    const valor = parametros.get(nombre);
+    return apuntando && valor ? [[nombre, valor]] : [];
+  });
   const ir = (valor: string) =>
-    `${RUTAS.panel}?${new URLSearchParams([["vista", valor], ...conservar])}` as Route;
+    `${RUTAS.panel}?${new URLSearchParams([["vista", valor], ...conservar, ...conFormulario])}` as Route;
   return (
     <>
       <nav aria-label="Vista" className="selector-vista">
@@ -93,6 +100,21 @@ function ControlesCalendario() {
         <IconoBuscar width={22} height={22} />
         <span className="sr-only">Buscar una cita</span>
       </button>
+      <Link
+        href={
+          `${RUTAS.panel}?${new URLSearchParams([["vista", vista === "mes" ? "semana" : vista], ...conservar, ["apuntar", "1"]])}` as Route
+        }
+        scroll={false}
+        data-apuntar
+        data-solo="grande"
+        aria-current={apuntando || undefined}
+        className={unir(estilosBoton("oscuro", "compacto"), "[grid-area:apuntar]")}
+      >
+        <IconoMas className="max-lg:hidden" />
+        <span>
+          Apuntar<span className="max-lg:sr-only"> cita</span>
+        </span>
+      </Link>
       <Form
         id={id}
         action={RUTAS.panel}
@@ -112,7 +134,7 @@ function ControlesCalendario() {
           name="q"
           defaultValue={busqueda}
           aria-label="Buscar por nombre o teléfono"
-          placeholder="Nombre o teléfono"
+          placeholder="Buscar"
           maxLength={60}
           enterKeyHint="search"
           autoComplete="off"

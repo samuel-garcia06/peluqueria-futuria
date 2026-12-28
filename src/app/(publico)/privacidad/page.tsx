@@ -23,6 +23,10 @@ export default function Privacidad() {
         <li>Al crear tu cuenta: nombre, teléfono, correo electrónico y contraseña (cifrada).</li>
         <li>Al reservar: el servicio, el día, la hora y el estado de tus citas.</li>
         <li>
+          Si reservas por teléfono: el nombre y el teléfono que nos das, y los datos de esa cita. No
+          te creamos ninguna cuenta.
+        </li>
+        <li>
           Datos técnicos mínimos para que la web funcione y sea segura (por ejemplo, la sesión).
         </li>
       </ul>
@@ -30,7 +34,7 @@ export default function Privacidad() {
       <ul>
         <li>
           Gestionar tu cuenta y tus citas, y avisarte si hay que cambiar una. Base legal: la
-          relación que tú inicias al reservar (artículo 6.1.b del RGPD).
+          relación que tú inicias al reservar, por la web o por teléfono (artículo 6.1.b del RGPD).
         </li>
         <li>
           Proteger la web frente a abusos. Base legal: nuestro interés legítimo (artículo 6.1.f).
@@ -40,7 +44,8 @@ export default function Privacidad() {
       <h2>Cuánto tiempo los guardamos</h2>
       <p>
         Mientras mantengas tu cuenta. Si la borras, eliminamos tus datos salvo los que la ley nos
-        obligue a conservar durante el plazo que marque. [Revisar plazos concretos].
+        obligue a conservar durante el plazo que marque. Los de quien reserva por teléfono los
+        guardamos con la cita y los borramos si nos lo pide. [Revisar plazos concretos].
       </p>
       <h2>Quién más los trata</h2>
       <p>

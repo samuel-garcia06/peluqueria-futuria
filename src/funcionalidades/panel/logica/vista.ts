@@ -2,6 +2,7 @@ import type { Route } from "next";
 import { primerValor, RUTAS } from "@/compartido/rutas";
 import { fecha as esquemaFecha, idUuid } from "@/compartido/validacion";
 import { ESTADOS_CITA, type EstadoCita } from "@/funcionalidades/citas/logica/esquemas";
+import { deReloj } from "./apuntar";
 import {
   diaLargo,
   diaYMes,
@@ -31,6 +32,9 @@ export type Consulta = {
   /** Cuántos trimestres hacia atrás alcanza la búsqueda. */
   atras: number;
   cita?: string;
+  /** Está abierto el formulario de apuntar una cita, en ese día y, si se sabe, a esa hora. */
+  apuntar: boolean;
+  hora?: string;
 };
 
 type Parametros = Record<string, string | string[] | undefined>;
@@ -49,6 +53,9 @@ export function leerConsulta(p: Parametros, hoy: Fecha): Consulta {
     busqueda: primerValor(p.q)?.trim().slice(0, 60) || undefined,
     atras: atras >= 1 && atras <= MAX_ATRAS ? atras : 1,
     cita: cita.success ? cita.data : undefined,
+    // En el mes no hay horas donde enseñar lo que se apunta.
+    apuntar: !cita.success && primerValor(p.apuntar) === "1" && primerValor(p.vista) !== "mes",
+    hora: deReloj(primerValor(p.hora)) === null ? undefined : primerValor(p.hora),
   };
 }
 
@@ -62,6 +69,10 @@ export function rutaPanel(c: Partial<Consulta>): Route {
   if (c.busqueda) p.set("q", c.busqueda);
   if (c.atras && c.atras > 1) p.set("atras", String(c.atras));
   if (c.cita) p.set("cita", c.cita);
+  else if (c.apuntar) {
+    p.set("apuntar", "1");
+    if (c.hora) p.set("hora", c.hora);
+  }
   const consulta = p.toString();
   return `${RUTAS.panel}${consulta ? `?${consulta}` : ""}` as Route;
 }

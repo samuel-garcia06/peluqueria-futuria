@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { fecha, fechaHora, idNumerico, idUuid, texto } from "@/compartido/validacion";
+import { fecha, fechaHora, idNumerico, idUuid, telefono, texto } from "@/compartido/validacion";
 
 export const ESTADOS_CITA = [
   "pendiente",
@@ -25,6 +25,14 @@ export const esquemaConsultaDias = z
   });
 
 export const esquemaReserva = z.object({ servicioId: idNumerico, inicio: fechaHora });
+
+/** Cita que apunta la administradora para quien llama sin tener cuenta. */
+export const esquemaApuntar = z.object({
+  servicioId: idNumerico,
+  inicio: fechaHora,
+  nombre: texto(1, 80, "el nombre"),
+  telefono,
+});
 
 export const esquemaCitaPropia = z.object({ citaId: idUuid });
 
@@ -52,6 +60,7 @@ export const esquemaFiltroCitasAdmin = z
     { path: ["hasta"], message: "Elige un periodo de como mucho tres meses." },
   );
 
+export type EntradaApuntar = z.input<typeof esquemaApuntar>;
 export type EntradaReserva = z.input<typeof esquemaReserva>;
 export type EntradaCambioEstado = z.input<typeof esquemaCambioEstado>;
 export type FiltroCitasAdmin = z.input<typeof esquemaFiltroCitasAdmin>;

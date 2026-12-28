@@ -13,6 +13,7 @@ export const MENSAJES = {
   hueco_ocupado: "Ese hueco se acaba de ocupar, elige otro.",
   fuera_de_rejilla: "Esa hora no es válida. Elige una de las horas disponibles.",
   demasiado_pronto: "Esa hora ya no se puede reservar: hace falta más antelación.",
+  en_el_pasado: "Esa hora ya ha pasado.",
   demasiado_lejos: "Todavía no se puede reservar tan adelante. Prueba una fecha más cercana.",
   fuera_de_horario: "Esa hora está fuera del horario del salón.",
   cerrado: "El salón está cerrado en esa fecha u hora.",

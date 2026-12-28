@@ -35,7 +35,9 @@ export type Database = {
         Row: {
           actualizado_en: string;
           cancelada_por_cliente: boolean;
-          cliente_id: string;
+          cliente_id: string | null;
+          contacto_nombre: string | null;
+          contacto_telefono: string | null;
           creado_en: string;
           duracion_minutos: number;
           estado: string;
@@ -50,7 +52,9 @@ export type Database = {
         Insert: {
           actualizado_en?: string;
           cancelada_por_cliente?: boolean;
-          cliente_id: string;
+          cliente_id?: string | null;
+          contacto_nombre?: string | null;
+          contacto_telefono?: string | null;
           creado_en?: string;
           duracion_minutos: number;
           estado?: string;
@@ -64,7 +68,9 @@ export type Database = {
         Update: {
           actualizado_en?: string;
           cancelada_por_cliente?: boolean;
-          cliente_id?: string;
+          cliente_id?: string | null;
+          contacto_nombre?: string | null;
+          contacto_telefono?: string | null;
           creado_en?: string;
           duracion_minutos?: number;
           estado?: string;
@@ -190,12 +196,39 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      apuntar_cita: {
+        Args: { p_inicio: string; p_nombre: string; p_servicio_id: number; p_telefono: string };
+        Returns: {
+          actualizado_en: string;
+          cancelada_por_cliente: boolean;
+          cliente_id: string | null;
+          contacto_nombre: string | null;
+          contacto_telefono: string | null;
+          creado_en: string;
+          duracion_minutos: number;
+          estado: string;
+          fin: string;
+          id: string;
+          inicio: string;
+          precio_centimos: number;
+          servicio_id: number;
+          servicio_nombre: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "citas";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       cambiar_estado_cita: {
         Args: { p_cita_id: string; p_estado: string };
         Returns: {
           actualizado_en: string;
           cancelada_por_cliente: boolean;
-          cliente_id: string;
+          cliente_id: string | null;
+          contacto_nombre: string | null;
+          contacto_telefono: string | null;
           creado_en: string;
           duracion_minutos: number;
           estado: string;
@@ -218,7 +251,9 @@ export type Database = {
         Returns: {
           actualizado_en: string;
           cancelada_por_cliente: boolean;
-          cliente_id: string;
+          cliente_id: string | null;
+          contacto_nombre: string | null;
+          contacto_telefono: string | null;
           creado_en: string;
           duracion_minutos: number;
           estado: string;
@@ -274,7 +309,9 @@ export type Database = {
         Returns: {
           actualizado_en: string;
           cancelada_por_cliente: boolean;
-          cliente_id: string;
+          cliente_id: string | null;
+          contacto_nombre: string | null;
+          contacto_telefono: string | null;
           creado_en: string;
           duracion_minutos: number;
           estado: string;

@@ -23,7 +23,9 @@
 @media (width >= 48rem) {
   .barra-panel {
     gap: 0.75rem 1rem;
-    grid-template: "logo vistas buscar ajustes" 1fr / auto auto minmax(10rem, 20rem) auto;
+    grid-template:
+      "logo vistas buscar apuntar ajustes" 1fr / auto auto minmax(8.5rem, 18rem)
+      auto auto;
     justify-content: space-between;
     height: var(--barra-panel);
     padding-block: 0;
@@ -32,7 +34,7 @@
 @media (width >= 80rem) {
   /* La búsqueda cae sobre la columna donde salen sus resultados. */
   .barra-panel {
-    grid-template-columns: 1fr auto 1fr auto;
+    grid-template-columns: 1fr auto 1fr auto auto;
   }
   .barra-panel .buscador {
     justify-self: end;
@@ -160,7 +162,8 @@
     grid-area: auto !important;
   }
   /* Con una cita abierta, su ficha ocupa el sitio de la próxima cita. */
-  .panel-lateral + .arriba-panel {
+  .panel-lateral + .arriba-panel,
+  .panel-lateral:has(form) ~ .por-confirmar {
     display: none;
   }
 }
@@ -201,6 +204,9 @@
 .barra-movil {
   display: none;
 }
+.barra-movil > button {
+  white-space: nowrap;
+}
 @media (width < 48rem) {
   .panel-lateral,
   .por-confirmar {
@@ -217,6 +223,10 @@
     background: var(--color-papel);
     box-shadow: 0 -12px 40px rgb(22 23 27 / 0.22);
     animation: entra-abajo 220ms var(--ease-salida);
+  }
+  /* Al apuntar, por encima de la hoja tiene que verse el hueco que se está llenando. */
+  .panel-lateral:has(form[aria-label="Apuntar cita"]) {
+    max-height: 68svh;
   }
   /* Para que también las últimas horas puedan quedar por encima de la hoja. */
   .panel-calendario:has(.panel-lateral) {
@@ -240,6 +250,9 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .borrador {
+    transition: none;
+  }
   .panel-lateral,
   .por-confirmar {
     animation: none !important;
@@ -650,6 +663,7 @@
   color: var(--color-tinta);
 }
 .sin-citas {
+  pointer-events: none;
   position: absolute;
   z-index: 2;
   padding: 0.9rem 1rem;
@@ -657,15 +671,70 @@
   color: var(--color-gris);
 }
 
+/* Pulsar un rato libre abre «Apuntar cita» a esa hora. */
+.huecos {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+.huecos[data-libre] {
+  cursor: pointer;
+}
+.hueco-encima,
+.borrador {
+  position: absolute;
+  inset-inline: 5px;
+  overflow: hidden;
+  padding: 0.25rem 0.55rem;
+  border-radius: var(--radius-control);
+  pointer-events: none;
+}
+.hueco-encima {
+  border: 1.5px dashed var(--color-apagado);
+  background: var(--color-papel);
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--color-gris);
+}
+.borrador {
+  z-index: 1;
+  min-height: 1.75rem;
+  border: 2px solid var(--color-tinta);
+  background: var(--color-papel);
+  font-size: 0.9375rem;
+  line-height: 1.25;
+  color: var(--color-tinta);
+  scroll-margin-top: 5rem;
+  transition: height var(--media) var(--ease-salida);
+}
+.borrador > span {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.pie-apuntar {
+  position: sticky;
+  bottom: -1.5rem;
+  display: grid;
+  gap: 0.75rem;
+  margin-inline: -0.25rem;
+  padding: 0.75rem 0.25rem 1.5rem;
+  background: var(--color-papel);
+}
+
 .cuerpo-dia > ol > li {
   container: cita / inline-size;
 }
 .cuerpo-dia > ol {
+  pointer-events: none;
   position: absolute;
   inset: 0 4px;
   z-index: 2;
 }
 .cita {
+  pointer-events: auto;
   position: absolute;
   inset: 1px;
   display: block;

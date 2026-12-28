@@ -3,6 +3,7 @@ import { exigirAdministradora, exigirUsuario } from "@/compartido/sesion";
 import { exito, falloBaseDatos, falloValidacion, type Resultado } from "@/compartido/resultado";
 import type { ClienteBD } from "@/compartido/supabase/cliente";
 import {
+  esquemaApuntar,
   esquemaCambioEstado,
   esquemaCancelacion,
   esquemaCitaPropia,
@@ -26,10 +27,17 @@ export type CitaCliente = {
   duracionMinutos: number;
 };
 
-export type CitaAdmin = CitaCliente & { cliente: { nombre: string; telefono: string | null } };
+export type CitaAdmin = CitaCliente & {
+  cliente: { nombre: string; telefono: string | null };
+  /** La apuntó la administradora: esa persona no tiene cuenta. */
+  porTelefono: boolean;
+};
 
 const COLUMNAS_CITA = "id, inicio, fin, estado, servicio_nombre, precio_centimos, duracion_minutos";
-export const COLUMNAS_CITA_ADMIN = `${COLUMNAS_CITA}, perfiles!inner(nombre, telefono)`;
+const COLUMNAS_CONTACTO = `${COLUMNAS_CITA}, contacto_nombre, contacto_telefono`;
+// Sin !inner: las citas apuntadas por teléfono no tienen perfil y desaparecerían.
+export const COLUMNAS_CITA_ADMIN = `${COLUMNAS_CONTACTO}, perfiles(nombre, telefono)`;
+const COLUMNAS_CON_CUENTA = `${COLUMNAS_CONTACTO}, perfiles!inner(nombre, telefono)`;
 
 type FilaCita = {
   id: string;
@@ -53,10 +61,17 @@ const aCitaCliente = (fila: FilaCita): CitaCliente => ({
 });
 
 export const aCitaAdmin = (
-  fila: FilaCita & { perfiles: { nombre: string; telefono: string | null } },
+  fila: FilaCita & {
+    contacto_nombre: string | null;
+    contacto_telefono: string | null;
+    perfiles?: { nombre: string; telefono: string | null } | null;
+  },
 ): CitaAdmin => ({
   ...aCitaCliente(fila),
-  cliente: { nombre: fila.perfiles.nombre, telefono: fila.perfiles.telefono },
+  cliente: fila.perfiles
+    ? { nombre: fila.perfiles.nombre, telefono: fila.perfiles.telefono }
+    : { nombre: fila.contacto_nombre ?? "", telefono: fila.contacto_telefono },
+  porTelefono: fila.contacto_nombre !== null,
 });
 
 // Horas libres para un servicio y un día. Pública: no requiere sesión.
@@ -179,6 +194,25 @@ export async function cambiarEstadoCitaCon(
   return exito(aCitaCliente(data));
 }
 
+/** Apunta una cita para quien llama por teléfono. Queda confirmada. */
+export async function apuntarCitaCon(
+  db: ClienteBD,
+  entrada: unknown,
+): Promise<Resultado<CitaCliente>> {
+  const datos = esquemaApuntar.safeParse(entrada);
+  if (!datos.success) return falloValidacion(datos.error);
+  const permiso = await exigirAdministradora(db);
+  if (!permiso.ok) return permiso;
+  const { data, error } = await db.rpc("apuntar_cita", {
+    p_servicio_id: datos.data.servicioId,
+    p_inicio: datos.data.inicio,
+    p_nombre: datos.data.nombre,
+    p_telefono: datos.data.telefono,
+  });
+  if (error) return falloBaseDatos("apuntar_cita", error);
+  return exito(aCitaCliente(data));
+}
+
 // Escapa los comodines de LIKE para que la búsqueda sea literal.
 const literalLike = (texto: string) => texto.replace(/[\\%_]/g, (c) => `\\${c}`);
 
@@ -192,23 +226,36 @@ export async function listarCitasAdminCon(
   if (!permiso.ok) return permiso;
 
   const { desde, hasta, estado, busqueda } = datos.data;
-  let consulta = db
-    .from("citas")
-    .select(COLUMNAS_CITA_ADMIN)
-    .lt("inicio", hasta)
-    .gt("fin", desde)
-    .order("inicio")
-    .limit(500);
-  if (estado) consulta = consulta.eq("estado", estado);
-  // Si solo hay cifras (y espacios o +), se busca por teléfono; si no, por nombre.
-  const cifras = busqueda?.replace(/[\s().-]/g, "") ?? "";
-  if (busqueda && /^\+?\d{3,}$/.test(cifras)) {
-    consulta = consulta.ilike("perfiles.telefono", `%${literalLike(cifras)}%`);
-  } else if (busqueda) {
-    consulta = consulta.ilike("perfiles.nombre", `%${literalLike(busqueda)}%`);
+  const enPeriodo = <C extends string>(columnas: C) => {
+    const consulta = db
+      .from("citas")
+      .select(columnas)
+      .lt("inicio", hasta)
+      .gt("fin", desde)
+      .order("inicio")
+      .limit(500);
+    return estado ? consulta.eq("estado", estado) : consulta;
+  };
+  if (!busqueda) {
+    const { data, error } = await enPeriodo(COLUMNAS_CITA_ADMIN);
+    return error ? falloBaseDatos("listar_citas_admin", error) : exito(data.map(aCitaAdmin));
   }
 
-  const { data, error } = await consulta;
-  if (error) return falloBaseDatos("listar_citas_admin", error);
-  return exito(data.map(aCitaAdmin));
+  // Si solo hay cifras (y espacios o +), se busca por teléfono; si no, por nombre. Los datos
+  // están en el perfil o, si se apuntó por teléfono, en la propia cita: una consulta para cada.
+  const cifras = busqueda.replace(/[\s().-]/g, "");
+  const porCifras = /^\+?\d{3,}$/.test(cifras);
+  const campo = porCifras ? "telefono" : "nombre";
+  const patron = `%${literalLike(porCifras ? cifras : busqueda)}%`;
+  const [conCuenta, sinCuenta] = await Promise.all([
+    enPeriodo(COLUMNAS_CON_CUENTA).ilike(`perfiles.${campo}`, patron),
+    enPeriodo(COLUMNAS_CONTACTO).ilike(`contacto_${campo}`, patron),
+  ]);
+  const error = conCuenta.error ?? sinCuenta.error;
+  if (error) return falloBaseDatos("buscar_citas_admin", error);
+  return exito(
+    [...conCuenta.data!.map(aCitaAdmin), ...sinCuenta.data!.map(aCitaAdmin)].sort(
+      (a, b) => Date.parse(a.inicio) - Date.parse(b.inicio),
+    ),
+  );
 }

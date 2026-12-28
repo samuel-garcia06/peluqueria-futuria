@@ -231,6 +231,65 @@ test("si el servidor no contesta, la cita vuelve a su estado y se explica", asyn
   await expect(abierta(page).getByRole("button", { name: "Confirmar cita" })).toBeVisible();
 });
 
+test("apuntar una cita por teléfono pulsando un hueco: se ve, se busca y se cancela", async ({
+  page,
+}, info) => {
+  const corte = await servicioPorNombre("Corte hombre");
+  const dia = (await diasConHuecosApi(corte.id))[13];
+  const hora = movil(info) ? "11:00" : "12:30";
+  const nombre = `Llamada ${info.project.name}`;
+
+  await entrarAlPanel(page);
+  await page.goto(`/admin?vista=dia&fecha=${dia}`);
+  // Con el botón se abre sin hora; al pulsar el calendario se pone la del hueco.
+  await page.locator("[data-apuntar]:visible").click();
+  const formulario = page.getByRole("form", { name: "Apuntar cita" });
+  await expect(formulario.getByLabel("Día")).toHaveValue(dia);
+  await formulario.getByRole("button", { name: "Guardar cita" }).click();
+  await expect(formulario).toContainText("Elige un servicio.");
+  await page.keyboard.press("Escape");
+  await expect(formulario).toHaveCount(0);
+
+  await page.goto(`/admin?vista=dia&fecha=${dia}&apuntar=1&hora=${hora}`);
+  await formulario.getByLabel("Nombre").fill(nombre);
+  await formulario.getByLabel("Teléfono").fill(movil(info) ? "633 00 00 01" : "633 00 00 02");
+  await formulario.locator("label", { hasText: "Corte hombre" }).click();
+  await expect(page.locator(".borrador")).toContainText(nombre);
+  await expect(formulario).toContainText(`De ${hora} a `);
+  await formulario.getByRole("button", { name: "Guardar cita" }).click();
+
+  await expect(abierta(page)).toContainText(nombre);
+  await expect(abierta(page)).toContainText("Confirmada");
+  await expect(enCalendario(page, nombre, hora, "confirmada")).toHaveCount(1);
+  await expect(page.locator(".borrador")).toHaveCount(0);
+  // Ese hueco ya no se ofrece para apuntar otra.
+  await page.goto(`/admin?vista=dia&fecha=${dia}&apuntar=1&hora=${hora}`);
+  await expect(formulario).toContainText("A esa hora no se puede. Elige otra.");
+
+  await page.goto(`/admin?q=${encodeURIComponent(nombre)}`);
+  await expect(page.getByRole("link", { name: new RegExp(nombre) }).first()).toBeVisible();
+});
+
+test("pulsar un rato libre del calendario abre el formulario a esa hora", async ({
+  page,
+}, info) => {
+  const corte = await servicioPorNombre("Corte hombre");
+  const dia = (await diasConHuecosApi(corte.id))[18];
+  await entrarAlPanel(page);
+  await page.goto(`/admin?vista=dia&fecha=${dia}`);
+  const huecos = page.locator(".huecos");
+  await expect(huecos).toBeVisible();
+  const caja = (await huecos.boundingBox())!;
+  await huecos.click({ position: { x: caja.width / 2, y: caja.height * 0.3 } });
+  await expect(page).toHaveURL(/apuntar=1&hora=\d+%3A(00|15|30|45)/);
+  const formulario = page.getByRole("form", { name: "Apuntar cita" });
+  await expect(formulario).toBeVisible();
+  await expect(page.locator(".borrador")).toBeAttached();
+  await expect(formulario.getByRole("alert")).toHaveCount(0);
+  expect(await formulario.getByLabel("Hora").inputValue()).not.toBe("");
+  expect(info.errors).toHaveLength(0);
+});
+
 test("la vista y el día van en la dirección: Atrás, recargar y enlaces antiguos", async ({
   page,
 }, info) => {

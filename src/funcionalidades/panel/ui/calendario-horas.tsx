@@ -26,6 +26,7 @@ import {
 import { telefonoLegible } from "../logica/textos";
 import { rutaPanel, type Consulta } from "../logica/vista";
 import { BloqueCita, type DatosBloque } from "./bloque-cita";
+import { HuecosDelDia } from "./borrador";
 
 type Props = {
   dias: JornadaDia[];
@@ -35,6 +36,8 @@ type Props = {
   zona: string;
   hoy: Fecha;
   ahora: number;
+  /** Ratos en los que se puede apuntar una cita. */
+  libresElDia: (fecha: Fecha) => Tramo[];
 };
 
 const hora = (minuto: number) =>
@@ -42,7 +45,16 @@ const hora = (minuto: number) =>
 
 // Semana y día: una columna por día y las citas a su hora. Las posiciones se calculan en el
 // servidor (logica/rejilla.ts); el aspecto está en estilos/panel.css.
-export function CalendarioHoras({ dias, citas, franjas, consulta, zona, hoy, ahora }: Props) {
+export function CalendarioHoras({
+  dias,
+  citas,
+  franjas,
+  consulta,
+  zona,
+  hoy,
+  ahora,
+  libresElDia,
+}: Props) {
   const situadas = conTramo(citas, zona).map((c) => ({
     ...c,
     cancelada: c.cita.estado === "cancelada",
@@ -111,6 +123,9 @@ export function CalendarioHoras({ dias, citas, franjas, consulta, zona, hoy, aho
           citas={repartir(delDia(dia.fecha))}
           escala={escala}
           limites={limites}
+          visibles={visibles}
+          tramos={situadas.map(({ desde, hasta }) => ({ desde, hasta }))}
+          libres={libresElDia(dia.fecha)}
           estrecha={estrecho(dia)}
           rotularDescanso={dia.fecha === conRotulo}
           minutoAhora={marcaAhora && dia.fecha === hoy ? minutoAhora : null}
@@ -160,6 +175,9 @@ function Columna({
   citas,
   escala,
   limites,
+  visibles,
+  tramos,
+  libres,
   estrecha,
   rotularDescanso,
   minutoAhora,
@@ -171,6 +189,9 @@ function Columna({
   citas: Situada[];
   escala: Escala;
   limites: Tramo;
+  visibles: { desde: number; hasta: number };
+  tramos: Tramo[];
+  libres: Tramo[];
   estrecha: boolean;
   rotularDescanso: boolean;
   minutoAhora: number | null;
@@ -258,6 +279,15 @@ function Columna({
           >
             Ninguna cita este día.
           </p>
+        ) : null}
+        {libres.length ? (
+          <HuecosDelDia
+            fecha={dia.fecha}
+            libres={libres}
+            visibles={visibles}
+            citas={tramos}
+            consulta={consulta}
+          />
         ) : null}
         <ol>
           {citas.map((c) => (

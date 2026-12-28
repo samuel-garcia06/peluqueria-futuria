@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { ComponentProps } from "react";
 import { estilosBoton } from "@/compartido/ui/boton";
 import { IconoCerrar, IconoTelefono } from "@/compartido/ui/iconos";
 import { unir } from "@/compartido/ui/unir";
@@ -17,6 +18,7 @@ import { dentroDe, MAX_ATRAS, rutaPanel, type Consulta } from "../logica/vista";
 import { AccionesCita, EstadoCitaAbierta } from "./acciones-cita";
 import { EnfocarAlAbrir } from "./enfocar-al-abrir";
 import { EtiquetaEstado } from "./estado-cita";
+import { FormularioApuntar } from "./formulario-apuntar";
 import { PanelLateral } from "./panel-lateral";
 import type { Pendiente } from "./por-confirmar";
 
@@ -115,6 +117,19 @@ export function aPendientes(
   return [...lista.filter((c) => !c.pasada), ...lista.filter((c) => c.pasada)];
 }
 
+export function ApuntarCita({ consulta, hoy, ...resto }: ComponentProps<typeof FormularioApuntar>) {
+  return (
+    <PanelLateral
+      idTitulo="titulo-apuntar"
+      titulo={<span className="titular text-[1.9rem] leading-tight">Apuntar cita</span>}
+      cerrar={rutaPanel({ ...consulta, apuntar: false, hora: undefined })}
+      volverA="[data-apuntar]"
+    >
+      <FormularioApuntar consulta={consulta} hoy={hoy} {...resto} />
+    </PanelLateral>
+  );
+}
+
 export function CitaAbierta({ cita, consulta, zona, ahora }: Comunes & { cita: CitaAdmin }) {
   const { nombre, telefono } = cita.cliente;
   const whatsapp = telefono ? enlaceWhatsapp(telefono) : null;
@@ -152,6 +167,9 @@ export function CitaAbierta({ cita, consulta, zona, ahora }: Comunes & { cita: C
         </p>
         <div className="mt-2">
           <EstadoCitaAbierta key={cita.id} cita={paraAcciones} />
+          {cita.porTelefono ? (
+            <p className="mt-2 text-gris">La apuntaste tú, sin cuenta en la web.</p>
+          ) : null}
         </div>
       </div>
       {telefono ? (

@@ -82,6 +82,29 @@ Solo se guardan nombre, teléfono, email y citas. Si una clienta pide el borrado
    deshacer. Si hay obligación de conservar algún dato, anótalo antes.
 4. Contéstale en el plazo legal (un mes como norma general).
 
+### Quien reservó por teléfono
+
+No tiene cuenta: su nombre y teléfono están solo en sus citas. Para borrarlos sin perder la cita,
+en Supabase → **SQL Editor**, con su teléfono en lugar del de ejemplo:
+
+```sql
+update public.citas set contacto_nombre = 'Borrado', contacto_telefono = '000000000'
+where contacto_telefono = '600000000';
+```
+
+## Citas por teléfono — 2026-12-28
+
+Migración `20261228200000_citas_por_telefono.sql`. Revisado y probado en Supabase local
+(`tests/permisos/telefono.test.ts` y `tests/servidor/telefono.test.ts`):
+
+- `apuntar_cita` comprueba dentro que llama la administradora, tiene `search_path` vacío y solo
+  `EXECUTE` para usuarios con sesión. Un visitante recibe «denegado» y una clienta, `sin_permiso`.
+- Sigue sin haber `INSERT`, `UPDATE` ni `DELETE` directos en `citas`, tampoco para la administradora.
+- La política de lectura no cambia. Estas citas no tienen cliente, así que ninguna clienta las ve
+  ni las cancela, aunque sepa su identificador.
+- Web y teléfono a la vez en el mismo hueco: entra una (repetido 5 veces).
+- El nombre y el teléfono no van en la dirección de la página ni en los registros de errores.
+
 ## Pendiente a mano
 
 **En producción (Parte 9)**: contraseña mínima 10 y CAPTCHA activado. Por decisión del
