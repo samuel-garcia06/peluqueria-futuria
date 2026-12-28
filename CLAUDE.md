@@ -67,7 +67,8 @@ supabase/migrations/     migraciones SQL versionadas · supabase/seed.sql datos 
 tests/                   permisos/ y servidor/ (Vitest contra Supabase) · soporte/ · e2e/ (Playwright)
 scripts/                 preparar-local.sh (BD local desde cero + usuarios), pruebas-locales.sh,
                          e2e-local.sh, supabase.sh
-docs/                    ENCARGO, PROGRESO, PENDIENTE, PERMISOS, SEGURIDAD, CORREO (pasos manuales de cuentas)
+docs/                    ENCARGO, PROGRESO, PENDIENTE, PERMISOS, SEGURIDAD, CORREO (pasos manuales de cuentas),
+                         DESPLIEGUE (publicar, volver atrás, copias), GUIA-PELUQUERA
 ```
 
 ## Convenciones
@@ -119,4 +120,6 @@ mensaje, campos? }`. Textos en `src/compartido/mensajes.ts`; detalle técnico so
 - Rojo (`primario`) solo para reservar y confirmar la cita; el resto, `oscuro`, `secundario` o `claro`.
 - No usar `:root:has(...)` para saber en qué página se está: Next.js deja ocultas las anteriores.
 - Hora actual en servidor: `await ahoraMs()` (src/compartido/reloj.ts), nunca `Date.now()` suelto.
+- `NEXT_PUBLIC_DEMO=si` marca la web publicada como demostración (aviso visible, sin buscadores,
+  admite la clave de prueba de Turnstile). Nunca con clientes reales.
 - `.env.local` nunca en Git; `.env.example` sin valores reales.

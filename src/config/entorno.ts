@@ -56,9 +56,15 @@ export const esquemaEntorno = z
     NEXT_PUBLIC_TURNSTILE_SITE_KEY: texto(
       "falta (en tu ordenador usa la de prueba: 1x00000000000000000000AA)",
     ),
+    // «si» = web de demostración: admite la clave de prueba, avisa a quien entra y no sale en
+    // los buscadores. Para una peluquería de verdad, no ponerla.
+    NEXT_PUBLIC_DEMO: vacioComoAusente(
+      z.literal("si", { error: 'solo admite "si" (o no ponerla)' }).optional(),
+    ),
   })
   .superRefine((valores, ctx) => {
-    // Una clave de prueba deja pasar a cualquiera: nunca en la web publicada.
+    // Una clave de prueba deja pasar a cualquiera: nunca en una web con clientes reales.
+    if (valores.NEXT_PUBLIC_DEMO) return;
     if (!URL.canParse(valores.NEXT_PUBLIC_SITE_URL)) return;
     const local = esLocal(new URL(valores.NEXT_PUBLIC_SITE_URL));
     if (!local && esClavePruebaTurnstile(valores.NEXT_PUBLIC_TURNSTILE_SITE_KEY)) {
@@ -100,4 +106,5 @@ export const entorno = (): Entorno =>
     NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
     NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
     NEXT_PUBLIC_TURNSTILE_SITE_KEY: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY,
+    NEXT_PUBLIC_DEMO: process.env.NEXT_PUBLIC_DEMO,
   });

@@ -1,5 +1,6 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
+import { AvisoDemo } from "@/funcionalidades/web/ui/aviso-demo";
 import secadoCepillo from "@/compartido/fotos/secado-cepillo.jpg";
 
 // Marco común de las pantallas de cuenta (entrar, registro, recuperar…): formulario a la
@@ -22,6 +23,7 @@ export function MarcoCuenta({
             <div className="max-w-[28rem] text-lg text-pretty text-gris">{entradilla}</div>
           ) : null}
         </div>
+        <AvisoDemo enCaja />
         <div className="max-w-[28rem]">{children}</div>
       </div>
       {/* EJEMPLO: foto de banco (ver docs/PENDIENTE.md). En móvil no se descarga. */}

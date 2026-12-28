@@ -5,6 +5,7 @@ import { Logotipo } from "@/compartido/ui/logotipo";
 import { horarioPublico } from "@/funcionalidades/horario/publico";
 import { resumenHorario } from "@/funcionalidades/horario/logica/textos";
 import { Horas } from "@/funcionalidades/horario/ui/horas";
+import { AvisoDemo } from "./aviso-demo";
 import { direccionCompleta, enlaceEmail, enlaceTelefono } from "../enlaces";
 
 const enlace =
@@ -17,6 +18,7 @@ export async function Pie() {
   const horario = resumenHorario(await horarioPublico());
   return (
     <footer className="pie mt-auto border-t border-niebla bg-papel">
+      <AvisoDemo />
       <div className="mx-auto max-w-contenido px-margen pt-[clamp(3rem,5vw,5.5rem)] pb-6">
         <div className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-9 sm:grid-cols-2 sm:gap-x-8 lg:grid-cols-[1.4fr_1.2fr_1.8fr_auto]">
           <div className={`${columna} max-sm:col-span-2`}>

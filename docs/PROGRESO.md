@@ -2,23 +2,23 @@
 
 Se actualiza en cada parada. Estados: ⬜ sin empezar · 🔄 en curso · ⏸️ terminada, esperando «seguimos» · ✅ cerrada.
 
-| Parte | Tema                                   | Estado                       |
-| ----- | -------------------------------------- | ---------------------------- |
-| 0     | Contexto y CLAUDE.md                   | ✅ cerrada                   |
-| 1     | Base del proyecto                      | ✅ cerrada                   |
-| 2     | Base de datos y permisos               | ✅ cerrada                   |
-| 3     | Backend y API                          | ✅ cerrada                   |
-| 4     | Dirección de diseño (elige el usuario) | ✅ cerrada                   |
-| 5     | Sistema visual y web pública           | ✅ cerrada                   |
-| 6     | Cuentas y reserva de citas             | ✅ cerrada                   |
-| 7     | Panel de administración                | ✅ cerrada                   |
-| 8     | Revisión de seguridad completa         | ✅ cerrada                   |
-| R     | Rediseño (antes de la Parte 9)         | ✅ cerrada                   |
-| P1    | Panel nuevo: el calendario             | ✅ cerrada                   |
-| P2    | Panel nuevo: ficha, ajustes y móvil    | ✅ cerrada                   |
-| P3    | Panel nuevo: citas por teléfono        | ⏸️ falta aplicarla en remoto |
-| P4    | Panel nuevo: repaso final              | ⏸️ terminada, esperando OK   |
-| 9     | Despliegue en Vercel                   | ⬜                           |
+| Parte | Tema                                   | Estado      |
+| ----- | -------------------------------------- | ----------- |
+| 0     | Contexto y CLAUDE.md                   | ✅ cerrada  |
+| 1     | Base del proyecto                      | ✅ cerrada  |
+| 2     | Base de datos y permisos               | ✅ cerrada  |
+| 3     | Backend y API                          | ✅ cerrada  |
+| 4     | Dirección de diseño (elige el usuario) | ✅ cerrada  |
+| 5     | Sistema visual y web pública           | ✅ cerrada  |
+| 6     | Cuentas y reserva de citas             | ✅ cerrada  |
+| 7     | Panel de administración                | ✅ cerrada  |
+| 8     | Revisión de seguridad completa         | ✅ cerrada  |
+| R     | Rediseño (antes de la Parte 9)         | ✅ cerrada  |
+| P1    | Panel nuevo: el calendario             | ✅ cerrada  |
+| P2    | Panel nuevo: ficha, ajustes y móvil    | ✅ cerrada  |
+| P3    | Panel nuevo: citas por teléfono        | ✅ cerrada  |
+| P4    | Panel nuevo: repaso final              | ✅ cerrada  |
+| 9     | Despliegue en Vercel                   | 🔄 en curso |
 
 ## Parte 0 — 2026-12-22
 
@@ -456,7 +456,7 @@ a la vez con la misma cuenta.
 ## Panel nuevo · Partes 2, 3 y 4 — 2026-12-28
 
 El usuario pidió hacerlas seguidas y parar antes de la Parte 9. Rama `panel-nuevo`, un commit por parte,
-sin subir a GitHub (`main` sí se subió antes de empezar, con el rediseño y la parte 1).
+unida a `main` y subida a GitHub el mismo día.
 
 **Parte 2.** Ficha en columna, cajón (tableta) u hoja desde abajo (móvil); el cambio de estado se ve al
 momento y se deshace si el servidor falla (`panel/ui/cambios.tsx`); móvil con el día por horas, tira de
@@ -464,9 +464,9 @@ días y barra inferior; Ajustes con el estilo nuevo. Los títulos del panel solo
 administradora. La portada rehace servicios y horario cada 5 minutos (`CADA_POCO`): acota la lista
 anterior que podía quedar con dos sesiones a la vez. **No se ha comprobado con una prueba propia.**
 
-**Parte 3.** `apuntar_cita` y migración `20261228200000_citas_por_telefono.sql`, **solo en Supabase
-local**. Mientras no se aplique en remoto, el panel nuevo falla contra ese proyecto (pide columnas que
-no existen). El día y la hora van en la dirección (`apuntar=1&hora=`); el nombre y el teléfono, nunca.
+**Parte 3.** `apuntar_cita` y migración `20261228200000_citas_por_telefono.sql`, aplicada en
+local y, con permiso del usuario, en el proyecto de desarrollo (2026-12-28, desde el editor SQL y
+anotada en el historial). Panel comprobado contra ese proyecto, sin errores. El día y la hora van en la dirección (`apuntar=1&hora=`); el nombre y el teléfono, nunca.
 La consulta de días libres pasa de unos 170 a 192 ms en el peor caso (62 días, en local).
 
 **Parte 4.** Recorrido de una mañana en 1440 y 375 px: confirmar tres, apuntar, buscar, cancelar y
@@ -478,3 +478,12 @@ Comprobado al final: lint, formato, tipos y build OK; unitarias 155/155; integra
 navegador 93 pasan, 3 omitidas (las de un solo tamaño), 0 fallos. Capturas a 375, 768, 1440 y 1920 px en
 `docs/capturas/panel/`, sin desbordes. Sin comprobar: Safari, Firefox, un móvil físico y un lector de
 pantalla real.
+
+## Parte 9 — en curso (2026-12-28)
+
+Hecho: `docs/DESPLIEGUE.md`, `README.md`, `docs/GUIA-PELUQUERA.md`, funciones de Vercel en Dublín
+(`vercel.json`) y modo demostración (`NEXT_PUBLIC_DEMO=si`), con pruebas. Se propone publicar como
+demostración: no hay datos reales, dominio ni correo, y el plan Hobby no admite uso comercial.
+
+Pendiente: que el usuario confirme la forma de publicar; crear el Supabase de producción; importar en
+Vercel; comprobar en la dirección real (también `Secure` y HSTS) y limpiar los datos de prueba.

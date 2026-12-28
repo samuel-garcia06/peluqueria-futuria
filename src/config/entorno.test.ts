@@ -38,6 +38,13 @@ describe("validarEntorno", () => {
     ).toBe("0x4AAAAAAAreal");
   });
 
+  it("la clave de prueba solo se publica en una web marcada como demostración", () => {
+    const publicada = { ...valido, NEXT_PUBLIC_SITE_URL: "https://remolino.example" };
+    expect(validarEntorno({ ...publicada, NEXT_PUBLIC_DEMO: "si" }).NEXT_PUBLIC_DEMO).toBe("si");
+    expect(mensajeDe({ ...publicada, NEXT_PUBLIC_DEMO: "" })).toContain("clave de PRUEBA");
+    expect(mensajeDe({ ...publicada, NEXT_PUBLIC_DEMO: "no" })).toContain("NEXT_PUBLIC_DEMO");
+  });
+
   it("nombra cada variable que falta", () => {
     const mensaje = mensajeDe({});
     expect(mensaje).toContain("NEXT_PUBLIC_SUPABASE_URL: falta");

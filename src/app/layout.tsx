@@ -20,6 +20,8 @@ export const metadata: Metadata = {
     siteName: negocio.nombre,
     description: descripcion,
   },
+  // La demostración no debe aparecer en Google como si fuera un negocio real.
+  ...(entorno().NEXT_PUBLIC_DEMO ? { robots: { index: false, follow: false } } : {}),
   formatDetection: { telephone: false },
 };
 

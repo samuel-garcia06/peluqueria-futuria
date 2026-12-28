@@ -1,4 +1,5 @@
 import { ListaServicios } from "@/funcionalidades/servicios/ui/lista-servicios";
+import { AvisoDemo } from "@/funcionalidades/web/ui/aviso-demo";
 import { DatosEstructurados } from "@/funcionalidades/web/ui/datos-estructurados";
 import { Hero } from "@/funcionalidades/web/ui/hero";
 import { LlamadaFinal } from "@/funcionalidades/web/ui/llamada-final";
@@ -11,6 +12,7 @@ export default function Portada() {
     <>
       <DatosEstructurados />
       <Hero />
+      <AvisoDemo />
       <SeccionGaleria />
       <ListaServicios />
       <Opiniones />
