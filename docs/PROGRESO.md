@@ -449,3 +449,9 @@ estuviera abierta. Ahora cada cita tiene la suya (`key` en `tarjeta-cita.tsx`), 
 Comprobado: lint, formato, typecheck y build OK; unitarias 144/144; integración local 91/91; e2e
 85 pasan, 3 omitidas (las de un solo tamaño), 0 fallos. Capturas a 768, 1024, 1440 y 1920 px en `docs/capturas/panel/parte-1`, sin desbordes.
 Sin comprobar: Safari, Firefox, un móvil físico y un lector de pantalla real.
+
+Conocido, sin corregir: si dos sesiones cambian servicios casi a la vez, la portada puede servir la
+lista anterior (10 de 385 cambios en una prueba forzada; con una sola administradora, 0 de 238). Viene
+de la caché de Next.js y ya estaba antes. No está comprobado cuánto dura si nadie cambia nada más.
+Puede hacer fallar alguna vez la prueba «crear un servicio y desactivarlo», que corre en dos tamaños
+a la vez con la misma cuenta.
