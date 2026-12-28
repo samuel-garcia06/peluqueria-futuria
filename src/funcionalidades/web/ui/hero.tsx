@@ -24,7 +24,9 @@ function Foto({ alt = "", principal = false }: { alt?: string; principal?: boole
       preload={principal}
       fetchPriority={principal ? "high" : undefined}
       loading={principal ? undefined : "eager"}
-      sizes="max(100vw, 80vh)"
+      // Es lo primero que se ve: algo más comprimida que el resto para que llegue antes.
+      quality={65}
+      sizes="max(100vw, 72vh)"
       className="object-cover object-[52%_80%]"
     />
   );

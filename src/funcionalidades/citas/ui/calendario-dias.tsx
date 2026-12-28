@@ -163,7 +163,7 @@ export function CalendarioDias({ hoy, ultimoDia, disponibles, elegido, onElegir 
       >
         {dias.map((dia) => {
           if (!disponibles) {
-            return <span key={dia} className="dia animate-pulse bg-humo" />;
+            return <span key={dia} className="dia dia-carga" />;
           }
           const libre = disponibles.has(dia);
           return (

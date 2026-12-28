@@ -27,7 +27,7 @@ export function Opiniones() {
           <h2 id="titulo-opiniones" className="titular text-destacado text-tinta">
             Lo que nos cuentan
           </h2>
-          <p className="flex max-w-[26rem] items-baseline gap-2.5 text-gris">
+          <p className="flex max-w-[34rem] items-baseline gap-2.5 text-gris">
             <span
               aria-hidden="true"
               className="size-2.5 shrink-0 rounded-full border-2 border-gris"

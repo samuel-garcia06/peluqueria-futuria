@@ -53,7 +53,8 @@ src/funcionalidades/     citas/ servicios/ horario/ cuentas/ panel/ web/ (piezas
 src/compartido/          clientes Supabase (supabase/), resultado, mensajes, sesión, validación,
                          rutas.ts (rutas internas), ui/ (botón, campo, aviso, iconos), fotos/
 src/app/globals.css      tokens del sistema visual (@theme de Tailwind): usar siempre sus nombres
-src/app/estilos/         CSS con geometría propia: heroe.css (hero y cabecera) y servicios.css
+src/app/estilos/         CSS con geometría propia: heroe.css (hero y cabecera), servicios.css,
+                         galeria.css, secciones.css (resto de portada, pie, 404) y reserva.css
 src/app/fuentes.ts       Anybody (titulares, clase `titular`) y Schibsted Grotesk (textos)
 src/proxy.ts             refresca la sesión y redirige /cuenta y /admin a /entrar (no protege)
 src/config/negocio.ts    único sitio con nombre, dirección, contacto y redes
@@ -110,5 +111,7 @@ mensaje, campos? }`. Textos en `src/compartido/mensajes.ts`; detalle técnico so
   Mensajes de auth que no revelen si un email existe.
 - Registro, entrada y recuperación van del navegador a Supabase Auth con token de Turnstile.
   Claves de prueba de Turnstile solo en local; las pruebas usan Supabase local y Mailpit.
+- Rojo (`primario`) solo para reservar y confirmar la cita; el resto, `oscuro`, `secundario` o `claro`.
+- No usar `:root:has(...)` para saber en qué página se está: Next.js deja ocultas las anteriores.
 - Hora actual en servidor: `await ahoraMs()` (src/compartido/reloj.ts), nunca `Date.now()` suelto.
 - `.env.local` nunca en Git; `.env.example` sin valores reales.

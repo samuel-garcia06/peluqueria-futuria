@@ -21,7 +21,7 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   typedRoutes: true,
   poweredByHeader: false,
-  images: { formats: ["image/avif", "image/webp"] },
+  images: { formats: ["image/avif", "image/webp"], qualities: [65, 75] },
   async headers() {
     const { NEXT_PUBLIC_SITE_URL, NEXT_PUBLIC_SUPABASE_URL } = entorno();
     return [

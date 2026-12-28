@@ -1,6 +1,7 @@
 /* Reserva, cita solicitada y «Mi cuenta». */
 
 .reserva {
+  min-height: 100svh; /* que el pie no asome mientras carga y luego salte */
   background: var(--color-papel);
 }
 .reserva-principal {
@@ -79,6 +80,13 @@
     color var(--rapida),
     translate var(--media) var(--ease-salida);
 }
+/* Alto de un día normal: al cargar las horas o cambiar de día, lo de abajo no salta. */
+.zona-horas {
+  display: grid;
+  align-content: start;
+  gap: 1.25rem;
+  min-height: 34rem;
+}
 .rejilla-horas {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(max(5.5rem, min(8.9vw, 10.5rem)), 1fr));
@@ -101,6 +109,11 @@
   border-color: var(--color-tinta);
   background: var(--color-tinta);
   color: var(--color-papel);
+}
+.dia-carga {
+  border-color: transparent;
+  background: var(--color-humo);
+  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
 .dia-elegido .dia-numero {
   color: var(--color-papel);
@@ -163,6 +176,21 @@
 .resumen-acciones {
   display: grid;
   gap: 0.6rem;
+}
+/* En móvil, «Entrar» y «Crear cuenta» en la misma fila si caben: la barra no debe comerse las horas. */
+@media (max-width: 39.99rem) {
+  .resumen-acciones {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .resumen-acciones > * {
+    flex: 1 1 auto;
+    padding-inline: 0.8rem;
+    font-size: 1.0625rem;
+  }
+  .resumen-acciones > [role] {
+    flex-basis: 100%;
+  }
 }
 @media (min-width: 40rem) and (max-width: 79.99rem) {
   .resumen-contenido {

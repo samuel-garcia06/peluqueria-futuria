@@ -340,14 +340,16 @@ function Asistente(props: PropsAsistente) {
                   elegir({ ...eleccionActual, dia: nuevo, hora: null }, { historial: false });
                 }}
               />
-              <div className="grid content-start gap-5" aria-live="polite">
+              <div className="zona-horas" aria-live="polite">
                 <h3 className="text-destacado font-bold text-tinta first-letter:uppercase">
                   {dia ? diaLargo(dia) : "Elige un día"}
                 </h3>
                 {dias && dias.size === 0 ? (
-                  <p className="text-lg text-gris">
-                    No quedan horas libres en las próximas semanas. Llámanos y lo miramos juntos.
-                  </p>
+                  avisoVisible?.tipo === "error" ? null : (
+                    <p className="text-lg text-gris">
+                      No quedan horas libres en las próximas semanas. Llámanos y lo miramos juntos.
+                    </p>
+                  )
                 ) : dia ? (
                   huecos && huecos.length === 0 ? (
                     <p className="text-lg text-gris">
@@ -367,7 +369,7 @@ function Asistente(props: PropsAsistente) {
                   )
                 ) : null}
               </div>
-              <p className="max-w-[34rem] text-gris">
+              <p className="text-pretty text-gris">
                 Se paga en el salón. Puedes cancelar desde tu cuenta hasta {horasCancelacion} horas
                 antes.
               </p>

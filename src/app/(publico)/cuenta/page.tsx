@@ -237,7 +237,7 @@ function EsqueletoCuenta() {
       <span className="sr-only">Cargando tu cuenta…</span>
       <div
         aria-hidden
-        className="mx-auto grid min-h-[36rem] max-w-contenido animate-pulse content-start gap-8 px-margen py-[clamp(2rem,4vw,4rem)]"
+        className="mx-auto grid min-h-svh max-w-contenido animate-pulse content-start gap-8 px-margen py-[clamp(2rem,4vw,4rem)]"
       >
         <div className="h-8 w-44 rounded-control bg-grafito" />
         <div className="mt-8 h-40 max-w-2xl rounded-control bg-grafito" />

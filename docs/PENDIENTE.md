@@ -95,8 +95,8 @@ Duraciones en múltiplos de 15 minutos, porque las citas empiezan en una rejilla
   banner). Si se añade cualquier otra cosa (estadísticas, mapas incrustados), hay que revisar la
   política y probablemente poner un banner.
 - **Teléfono**: el botón «Reservar» y los enlaces de llamar usan el número de ejemplo.
-- **Logo**: no hay; el nombre en texto hace de logo y el icono de pestaña es una «R» provisional
-  (`src/app/icon.svg`).
+- **Logo**: el símbolo de mechones y el nombre son un dibujo propio del rediseño
+  (`src/compartido/ui/logotipo.tsx` y `src/app/icon.svg`). Si el salón tiene el suyo, sustituirlo ahí.
 - **Imagen para compartir** (`src/app/opengraph-image.jpg`): generada con el nombre y una foto de
   ejemplo. Rehacerla con el nombre y una foto reales.
 
@@ -108,14 +108,14 @@ citar al autor (se cita igualmente). No se puede vender la foto tal cual. Descar
 (`src/compartido/fotos/`), nunca enlazadas desde otro servidor. **Sustituir por fotos reales
 del salón**: son mucho más creíbles y las personas de estas fotos pueden aparecer en otras webs.
 
-| Archivo              | Dónde se usa                  | Foto en Unsplash                                       | Autor                  |
-| -------------------- | ----------------------------- | ------------------------------------------------------ | ---------------------- |
-| `corte-tijera.jpg`   | Portada e imagen de compartir | [V2HDOQTJh3o](https://unsplash.com/photos/V2HDOQTJh3o) | Farhad Ibrahimzade     |
-| `lavado.jpg`         | Galería                       | [Md_DhaFsnCQ](https://unsplash.com/photos/Md_DhaFsnCQ) | Lindsay Cash           |
-| `tijera-y-peine.jpg` | Galería                       | [sdh4g0H-uXg](https://unsplash.com/photos/sdh4g0H-uXg) | Josh Marty             |
-| `melena-ondas.jpg`   | Galería                       | [W6cwaL7PMSw](https://unsplash.com/photos/W6cwaL7PMSw) | "Jessie Dee" Dabrowski |
-| `salon-sillones.jpg` | Galería                       | [jsuWg7IXx1k](https://unsplash.com/photos/jsuWg7IXx1k) | Greg Trowman           |
-| `secado-cepillo.jpg` | Galería                       | [FkAZqQJTbXM](https://unsplash.com/photos/FkAZqQJTbXM) | Adam Winger            |
+| Archivo              | Dónde se usa                                    | Foto en Unsplash                                       | Autor                  |
+| -------------------- | ----------------------------------------------- | ------------------------------------------------------ | ---------------------- |
+| `corte-tijera.jpg`   | Original de `heroe.jpg`; no se usa directamente | [V2HDOQTJh3o](https://unsplash.com/photos/V2HDOQTJh3o) | Farhad Ibrahimzade     |
+| `lavado.jpg`         | Galería                                         | [Md_DhaFsnCQ](https://unsplash.com/photos/Md_DhaFsnCQ) | Lindsay Cash           |
+| `tijera-y-peine.jpg` | Servicios (Corte)                               | [sdh4g0H-uXg](https://unsplash.com/photos/sdh4g0H-uXg) | Josh Marty             |
+| `melena-ondas.jpg`   | Galería, Servicios (Color) y cita solicitada    | [W6cwaL7PMSw](https://unsplash.com/photos/W6cwaL7PMSw) | "Jessie Dee" Dabrowski |
+| `salon-sillones.jpg` | «Ven a vernos» (no es nuestro salón)            | [jsuWg7IXx1k](https://unsplash.com/photos/jsuWg7IXx1k) | Greg Trowman           |
+| `secado-cepillo.jpg` | Entrar, registro y recuperar                    | [FkAZqQJTbXM](https://unsplash.com/photos/FkAZqQJTbXM) | Adam Winger            |
 
 `heroe.jpg` es `corte-tijera.jpg` pasada a blanco y negro (pesa la mitad que aplicarle el filtro).
 
@@ -127,12 +127,12 @@ las de **rawpixel** son CC0 (dominio público) y solo se han podido bajar a 1024
 | ---------------------- | ----------------------- | ------------------------------------------------------------------------------------------------ | ----------------------- |
 | `ondas-marcadas.jpg`   | Servicios (Peinado)     | [Burst](https://burst.shopify.com/photos/person-with-brown-hair-in-a-white-silk-robe), recortada | Farah                   |
 | `cepillado-mojado.jpg` | Servicios (Tratamiento) | [Burst](https://burst.shopify.com/photos/combing-hair-at-salon)                                  | Shopify Partners        |
-| `perfil-corto.jpg`     | Reservada para Fase 2   | [Burst](https://burst.shopify.com/photos/profile-of-women-with-short-black-hair)                 | Laura BC                |
-| `perfil-barba.jpg`     | Reservada para Fase 2   | [Burst](https://burst.shopify.com/photos/profile-of-a-man-with-beard-and-styled-hair)            | Avelino Calvar Martinez |
-| `puntas-tijera.jpg`    | Reservada para Fase 2   | [Burst](https://burst.shopify.com/photos/hands-cutting-long-brown-hair)                          | Shopify Partners        |
-| `secado-redondo.jpg`   | Reservada para Fase 2   | [Burst](https://burst.shopify.com/photos/salon-blow-drying-hair)                                 | Shopify Partners        |
-| `recogido.jpg`         | Reservada para Fase 2   | [rawpixel](https://www.rawpixel.com/image/5924738/photo-image-public-domain-wedding-beauty)      | Sin autor indicado, CC0 |
-| `trenza.jpg`           | Reservada para Fase 2   | [rawpixel](https://www.rawpixel.com/image/5921745/braided-hair-free-public-domain-cc0-image)     | Sin autor indicado, CC0 |
+| `perfil-corto.jpg`     | Cierre de la portada    | [Burst](https://burst.shopify.com/photos/profile-of-women-with-short-black-hair)                 | Laura BC                |
+| `perfil-barba.jpg`     | Galería                 | [Burst](https://burst.shopify.com/photos/profile-of-a-man-with-beard-and-styled-hair)            | Avelino Calvar Martinez |
+| `puntas-tijera.jpg`    | Galería                 | [Burst](https://burst.shopify.com/photos/hands-cutting-long-brown-hair)                          | Shopify Partners        |
+| `secado-redondo.jpg`   | Galería                 | [Burst](https://burst.shopify.com/photos/salon-blow-drying-hair)                                 | Shopify Partners        |
+| `recogido.jpg`         | Sin usar (de reserva)   | [rawpixel](https://www.rawpixel.com/image/5924738/photo-image-public-domain-wedding-beauty)      | Sin autor indicado, CC0 |
+| `trenza.jpg`           | Sin usar (de reserva)   | [rawpixel](https://www.rawpixel.com/image/5921745/braided-hair-free-public-domain-cc0-image)     | Sin autor indicado, CC0 |
 
 `salon-sillones.jpg` está recortada para quitar una estantería con productos de marca.
 `tijera-y-peine.jpg` tiene al fondo letras de un rótulo desenfocado sin marca legible.

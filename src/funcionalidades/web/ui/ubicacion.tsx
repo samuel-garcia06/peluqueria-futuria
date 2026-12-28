@@ -9,12 +9,12 @@ import { enlaceComoLlegar, enlaceEmail, enlaceTelefono, enlaceWhatsapp } from ".
 
 // inline-block + py-1: área táctil de al menos 24 px de alto (WCAG 2.2, criterio 2.5.8).
 const enlace =
-  "inline-block py-1 font-semibold underline decoration-1 underline-offset-4 hover:decoration-2 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-grafito";
+  "inline-block py-1 font-semibold wrap-anywhere underline decoration-1 underline-offset-4 hover:decoration-2 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-grafito";
 
 const Fila = ({ nombre, children }: { nombre: string; children: ReactNode }) => (
-  <div className="grid grid-cols-[5.25rem_1fr] gap-4 sm:grid-cols-[6.5rem_1fr]">
+  <div className="grid grid-cols-[5.25rem_minmax(0,1fr)] gap-4 sm:grid-cols-[6.5rem_1fr]">
     <dt className="py-1 text-gris">{nombre}</dt>
-    <dd>{children}</dd>
+    <dd className="min-w-0">{children}</dd>
   </div>
 );
 
@@ -26,7 +26,7 @@ export async function Ubicacion() {
     <section
       id="visitanos"
       aria-labelledby="titulo-visitanos"
-      className="grid bg-papel lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]"
+      className="grid grid-cols-1 bg-papel lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]"
     >
       <div className="visita-foto">
         {/* EJEMPLO: no es nuestro salón (ver docs/PENDIENTE.md). */}
@@ -41,9 +41,9 @@ export async function Ubicacion() {
           Ven a vernos
         </h2>
       </div>
-      <div className="grid content-center gap-[clamp(2.5rem,4vw,4rem)] py-[clamp(3.5rem,7vw,8rem)] pr-(--margen-pagina) max-lg:pl-margen lg:pl-[clamp(2.5rem,5vw,7rem)]">
+      <div className="grid min-w-0 grid-cols-1 content-center gap-[clamp(2.5rem,4vw,4rem)] py-[clamp(3.5rem,7vw,8rem)] pr-(--margen-pagina) max-lg:pl-margen lg:pl-[clamp(2.5rem,5vw,7rem)]">
         <PanelHorario franjas={franjas} cierres={cierres} zona={negocio.zonaHoraria} />
-        <div className="grid gap-8 text-lg xl:grid-cols-[1fr_auto] xl:items-end">
+        <div className="grid grid-cols-1 gap-8 text-lg xl:grid-cols-[1fr_auto] xl:items-end">
           <address className="not-italic">
             <dl className="grid gap-1.5">
               <Fila nombre="Dirección">

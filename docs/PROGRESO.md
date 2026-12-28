@@ -2,19 +2,19 @@
 
 Se actualiza en cada parada. Estados: ⬜ sin empezar · 🔄 en curso · ⏸️ terminada, esperando «seguimos» · ✅ cerrada.
 
-| Parte | Tema                                   | Estado                  |
-| ----- | -------------------------------------- | ----------------------- |
-| 0     | Contexto y CLAUDE.md                   | ✅ cerrada              |
-| 1     | Base del proyecto                      | ✅ cerrada              |
-| 2     | Base de datos y permisos               | ✅ cerrada              |
-| 3     | Backend y API                          | ✅ cerrada              |
-| 4     | Dirección de diseño (elige el usuario) | ✅ cerrada              |
-| 5     | Sistema visual y web pública           | ✅ cerrada              |
-| 6     | Cuentas y reserva de citas             | ✅ cerrada              |
-| 7     | Panel de administración                | ✅ cerrada              |
-| 8     | Revisión de seguridad completa         | ✅ cerrada              |
-| R     | Rediseño (antes de la Parte 9)         | ⏸️ Fase 1, esperando OK |
-| 9     | Despliegue en Vercel                   | ⬜                      |
+| Parte | Tema                                   | Estado                     |
+| ----- | -------------------------------------- | -------------------------- |
+| 0     | Contexto y CLAUDE.md                   | ✅ cerrada                 |
+| 1     | Base del proyecto                      | ✅ cerrada                 |
+| 2     | Base de datos y permisos               | ✅ cerrada                 |
+| 3     | Backend y API                          | ✅ cerrada                 |
+| 4     | Dirección de diseño (elige el usuario) | ✅ cerrada                 |
+| 5     | Sistema visual y web pública           | ✅ cerrada                 |
+| 6     | Cuentas y reserva de citas             | ✅ cerrada                 |
+| 7     | Panel de administración                | ✅ cerrada                 |
+| 8     | Revisión de seguridad completa         | ✅ cerrada                 |
+| R     | Rediseño (antes de la Parte 9)         | ⏸️ terminada, esperando OK |
+| 9     | Despliegue en Vercel                   | ⬜                         |
 
 ## Parte 0 — 2026-12-22
 
@@ -381,3 +381,36 @@ Lighthouse móvil: rendimiento 90–91, resto 100, CLS 0. **LCP 3,5–3,7 s esti
 con la red limitada de verdad, 2,5 s y rendimiento 97. Volver a medir en la Fase 4.
 
 Capturas: `docs/capturas/rediseno/antes` y `docs/capturas/rediseno/fase-1`.
+
+## Rediseño · Fases 2, 3 y 4 — 2026-12-28
+
+El usuario pidió hacerlas seguidas. El panel queda fuera: el encargo cambió ese mismo día y tiene el
+suyo en `docs/referencia-panel/PROMPT.md`, sin empezar (esa carpeta y el cambio de
+`docs/referencia-diseno/PROMPT.md` son del usuario y están sin guardar en Git).
+
+Hecho en la web pública: galería oscura tras el hero (`estilos/galeria.css`; el color entra con el
+corte al pasar el ratón o al centrarse en móvil; la miniatura crece hasta el visor con View
+Transitions), opiniones con una cita que se entinta al bajar, «Abierto ahora» como titular con el
+horario agrupado, cierre con foto partida (`FotoPartida`), pie con el logotipo de lado a lado, legales,
+404 y error (`estilos/secciones.css`).
+
+Hecho en reserva y cuenta (`estilos/reserva.css`): días en una tira continua (semana y mes con
+botones), horas grandes y un solo resumen que es columna inclinada desde 1280 px y barra inferior en el
+resto. Al elegir la hora no se cambia de pantalla: el resumen ofrece confirmar. Telón de transición que
+no espera ni retrasa la navegación. Cita solicitada con el día real, «Mi cuenta» con la próxima cita en
+grande. Rojo solo en reservar y confirmar; lo demás usa `oscuro` o `claro`.
+
+Fallo encontrado y corregido: al ir de la portada a otra página la cabecera se quedaba transparente
+(Next.js conserva oculta la página anterior y el CSS miraba si había hero). Tiene prueba nueva.
+
+Comprobado: lint, typecheck y build OK; unitarias 117/117; e2e 79 pasan, 3 omitidas (las de un solo
+tamaño), 0 fallos, sin modificar ninguna existente. Las de integración no se han pasado: no cambia nada
+de servidor ni de base de datos. Portada sin desbordes de 320 a 1920 px. Lighthouse móvil de la portada:
+rendimiento 90–91, resto 100, CLS 0, **LCP simulado 3,5–3,7 s (objetivo 2,5 s, no se alcanza)**; con
+la red limitada de verdad, LCP 2,0 s y rendimiento 98. Reserva: rendimiento 84 (LCP 2,8 s, 460 ms de
+bloqueo), resto 100, CLS 0.
+
+`casillasDelMes` y `horarioPorDia` ya solo las usan sus pruebas: se conservan para el calendario del
+panel nuevo; si allí no hacen falta, borrarlas.
+
+Capturas: `docs/capturas/rediseno/despues` y las comparativas `docs/capturas/rediseno/comparativa-*.jpg`.

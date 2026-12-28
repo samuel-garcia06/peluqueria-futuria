@@ -17,7 +17,7 @@ export function SelectorHora({ huecos, zona, elegida, onElegir }: Props) {
     return (
       <div aria-hidden className="rejilla-horas pt-9">
         {Array.from({ length: 10 }, (_, i) => (
-          <span key={i} className="hora animate-pulse border-transparent bg-humo" />
+          <span key={i} className="hora dia-carga" />
         ))}
       </div>
     );

@@ -18,7 +18,7 @@ export async function Pie() {
   return (
     <footer className="pie mt-auto border-t border-niebla bg-papel">
       <div className="mx-auto max-w-contenido px-margen pt-[clamp(3rem,5vw,5.5rem)] pb-6">
-        <div className="grid grid-cols-2 gap-x-8 gap-y-9 lg:grid-cols-[1.4fr_1.2fr_1.8fr_auto]">
+        <div className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-9 sm:grid-cols-2 sm:gap-x-8 lg:grid-cols-[1.4fr_1.2fr_1.8fr_auto]">
           <div className={`${columna} max-sm:col-span-2`}>
             <h2 className={titulo}>Dónde</h2>
             <address className="py-1 text-gris not-italic">
