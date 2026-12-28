@@ -65,7 +65,10 @@ export function TarjetaCita({
           )}
         </div>
         <div className="col-span-2 @xl:col-span-1 @xl:col-start-3 @xl:row-start-1 @xl:justify-self-end">
+          {/* Con `key`, al abrir otra cita se cierra la confirmación que hubiera a medias: si no,
+              el mismo diálogo pasaría a cancelar la cita nueva. */}
           <AccionesCita
+            key={cita.id}
             cita={{
               id: cita.id,
               estado: cita.estado,

@@ -1,111 +1,171 @@
 "use client";
 
-import type { KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { IconoAnterior, IconoSiguiente } from "@/compartido/ui/iconos";
 import { unir } from "@/compartido/ui/unir";
 import {
-  casillasDelMes,
   diaLargo,
+  diaSemanaCorto,
+  mesDe,
   nombreMes,
   sumarDias,
   sumarMeses,
   type Fecha,
-  type Mes,
 } from "../logica/fechas";
 
-const DIAS_SEMANA = ["L", "M", "X", "J", "V", "S", "D"];
-
 type Props = {
-  mes: Mes;
-  mesMinimo: Mes;
-  mesMaximo: Mes;
   hoy: Fecha;
+  ultimoDia: Fecha;
   /** null mientras carga. */
   disponibles: Set<Fecha> | null;
   elegido: Fecha | null;
   onElegir: (dia: Fecha) => void;
-  onCambiarMes: (mes: Mes) => void;
 };
 
-// Calendario de un mes. Los días sin horas libres salen desactivados. Con teclado: Tab entra
-// en el día elegido (o el primero libre) y las flechas se mueven entre días libres.
-export function CalendarioDias(props: Props) {
-  const { mes, mesMinimo, mesMaximo, hoy, disponibles, elegido, onElegir, onCambiarMes } = props;
-  const casillas = casillasDelMes(mes);
-  const libres = casillas.filter((d): d is Fecha => !!d && !!disponibles?.has(d));
+function diasEntre(desde: Fecha, hasta: Fecha) {
+  const dias: Fecha[] = [];
+  for (let dia = desde; dia <= hasta; dia = sumarDias(dia, 1)) dias.push(dia);
+  return dias;
+}
+
+const sinMovimiento = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// Todos los días reservables en una tira que se desliza: con el dedo, con los botones de
+// semana y mes, o con las flechas del teclado, que saltan entre días libres. Los días sin
+// horas salen estrechos y desactivados. En móvil los días se pasan con el dedo.
+export function CalendarioDias({ hoy, ultimoDia, disponibles, elegido, onElegir }: Props) {
+  const tira = useRef<HTMLDivElement>(null);
+  const colocada = useRef(false);
+  const [mesVisible, setMesVisible] = useState(mesDe(elegido ?? hoy));
+  const [extremo, setExtremo] = useState({ inicio: true, fin: false });
+
+  const dias = diasEntre(hoy, ultimoDia);
+  const libres = dias.filter((d) => disponibles?.has(d));
   const conFoco = elegido && libres.includes(elegido) ? elegido : libres[0];
+
+  const pieza = (dia: Fecha) =>
+    tira.current?.querySelector<HTMLButtonElement>(`[data-fecha="${dia}"]`);
+
+  function deslizarA(izquierda: number, suave = true) {
+    tira.current?.scrollTo({
+      left: izquierda,
+      behavior: suave && !sinMovimiento() ? "smooth" : "instant",
+    });
+  }
+
+  // El día elegido siempre a la vista. La primera vez, sin animar.
+  useEffect(() => {
+    const boton = elegido && disponibles ? pieza(elegido) : null;
+    const caja = tira.current;
+    if (!boton || !caja) return;
+    const fuera =
+      boton.offsetLeft < caja.scrollLeft ||
+      boton.offsetLeft + boton.offsetWidth > caja.scrollLeft + caja.clientWidth;
+    if (fuera) deslizarA(boton.offsetLeft - caja.clientWidth * 0.1, colocada.current);
+    colocada.current = true;
+  }, [elegido, disponibles]);
+
+  function alDeslizar() {
+    const caja = tira.current;
+    if (!caja) return;
+    const primera = [...caja.querySelectorAll<HTMLElement>("[data-fecha]")].find(
+      (b) => b.offsetLeft + b.offsetWidth / 2 >= caja.scrollLeft,
+    );
+    if (primera) setMesVisible(mesDe(primera.dataset.fecha!));
+    const inicio = caja.scrollLeft < 4;
+    const fin = caja.scrollLeft + caja.clientWidth > caja.scrollWidth - 4;
+    setExtremo((e) => (e.inicio === inicio && e.fin === fin ? e : { inicio, fin }));
+  }
+
+  const pasarSemana = (sentido: 1 | -1) => {
+    const caja = tira.current;
+    if (caja) deslizarA(caja.scrollLeft + sentido * caja.clientWidth * 0.85);
+  };
+  const irAlMes = (meses: number) => {
+    const primero = `${sumarMeses(mesVisible, meses)}-01`;
+    const boton = pieza(primero < hoy ? hoy : primero);
+    if (boton) deslizarA(boton.offsetLeft);
+  };
 
   function mover(evento: KeyboardEvent<HTMLDivElement>) {
     const actual = (evento.target as HTMLElement).dataset.fecha;
     const indice = actual ? libres.indexOf(actual) : -1;
     if (indice < 0) return;
-    const saltos: Record<string, number> = { ArrowRight: 1, ArrowLeft: -1 };
-    let destino: Fecha | undefined;
-    if (evento.key in saltos) destino = libres[indice + saltos[evento.key]!];
-    else if (evento.key === "ArrowDown") destino = libres.find((d) => d >= sumarDias(actual!, 7));
-    else if (evento.key === "ArrowUp")
-      destino = libres.findLast((d) => d <= sumarDias(actual!, -7));
-    else if (evento.key === "Home") destino = libres[0];
-    else if (evento.key === "End") destino = libres.at(-1);
-    else return;
+    const destinos: Record<string, Fecha | undefined> = {
+      ArrowRight: libres[indice + 1],
+      ArrowLeft: libres[indice - 1],
+      ArrowDown: libres.find((d) => d >= sumarDias(actual!, 7)),
+      ArrowUp: libres.findLast((d) => d <= sumarDias(actual!, -7)),
+      Home: libres[0],
+      End: libres.at(-1),
+    };
+    if (!(evento.key in destinos)) return;
     evento.preventDefault();
-    if (destino) {
-      evento.currentTarget.querySelector<HTMLButtonElement>(`[data-fecha="${destino}"]`)?.focus();
-    }
+    const destino = destinos[evento.key];
+    if (destino) pieza(destino)?.focus();
   }
 
+  const botonSemana =
+    "grid size-11 place-items-center rounded-control border border-niebla text-grafito transition-colors duration-(--rapida) hover:border-grafito active:bg-humo focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-grafito disabled:cursor-not-allowed disabled:border-humo disabled:text-niebla";
   const botonMes =
-    "grid size-11 place-items-center rounded-control text-grafito hover:bg-humo focus-visible:outline-3 focus-visible:outline-grafito disabled:cursor-not-allowed disabled:text-niebla disabled:hover:bg-transparent";
+    "min-h-11 px-2 font-semibold underline decoration-1 underline-offset-4 hover:decoration-2 focus-visible:outline-3 focus-visible:outline-grafito";
 
   return (
-    <div className="grid gap-3">
-      <div className="flex items-center justify-between">
-        <h3 className="text-lg font-bold first-letter:uppercase" aria-live="polite">
-          {nombreMes(mes)}
+    <div className="grid gap-4">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <h3
+          className="mr-auto text-lg font-bold text-tinta first-letter:uppercase sm:mr-0 sm:min-w-[11.5rem]"
+          aria-live="polite"
+        >
+          {nombreMes(mesVisible)}
         </h3>
-        <div className="flex gap-1">
+        <div className="flex gap-2 max-sm:hidden">
           <button
             type="button"
-            className={botonMes}
-            disabled={mes <= mesMinimo}
-            onClick={() => onCambiarMes(sumarMeses(mes, -1))}
+            className={botonSemana}
+            disabled={extremo.inicio}
+            onClick={() => pasarSemana(-1)}
           >
             <IconoAnterior />
-            <span className="sr-only">Mes anterior</span>
+            <span className="sr-only">Días anteriores</span>
           </button>
           <button
             type="button"
-            className={botonMes}
-            disabled={mes >= mesMaximo}
-            onClick={() => onCambiarMes(sumarMeses(mes, 1))}
+            className={botonSemana}
+            disabled={extremo.fin}
+            onClick={() => pasarSemana(1)}
           >
             <IconoSiguiente />
-            <span className="sr-only">Mes siguiente</span>
+            <span className="sr-only">Días siguientes</span>
           </button>
+        </div>
+        <div className="flex gap-2">
+          {mesVisible > mesDe(hoy) ? (
+            <button type="button" className={botonMes} onClick={() => irAlMes(-1)}>
+              Mes anterior
+            </button>
+          ) : null}
+          {mesVisible < mesDe(ultimoDia) ? (
+            <button type="button" className={botonMes} onClick={() => irAlMes(1)}>
+              Mes siguiente
+            </button>
+          ) : null}
         </div>
       </div>
 
-      <div aria-hidden className="grid grid-cols-7 text-center text-sm font-semibold text-gris">
-        {DIAS_SEMANA.map((d) => (
-          <span key={d}>{d}</span>
-        ))}
-      </div>
-
       <div
+        ref={tira}
         role="group"
-        aria-label={`Días de ${nombreMes(mes)}`}
+        aria-label={`Días de ${nombreMes(mesDe(hoy))} a ${nombreMes(mesDe(ultimoDia))}`}
         onKeyDown={mover}
-        className="grid grid-cols-7 gap-1"
+        onScroll={alDeslizar}
+        className="tira-dias"
       >
-        {casillas.map((dia, i) => {
-          if (!dia) return <span key={`vacia-${i}`} />;
+        {dias.map((dia) => {
           if (!disponibles) {
-            return (
-              <span key={dia} className="aspect-square animate-pulse rounded-control bg-humo" />
-            );
+            return <span key={dia} className="dia dia-carga" />;
           }
           const libre = disponibles.has(dia);
-          const esElegido = dia === elegido;
           return (
             <button
               key={dia}
@@ -113,30 +173,15 @@ export function CalendarioDias(props: Props) {
               data-fecha={dia}
               disabled={!libre}
               tabIndex={dia === conFoco ? 0 : -1}
-              aria-pressed={esElegido}
+              aria-pressed={dia === elegido}
               aria-label={`${diaLargo(dia)}${dia === hoy ? ", hoy" : ""}${libre ? "" : ", sin horas libres"}`}
               onClick={() => onElegir(dia)}
-              className={unir(
-                "relative grid aspect-square min-h-11 place-items-center rounded-control text-base font-semibold tabular-nums",
-                "transition-colors duration-(--rapida)",
-                "focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-grafito",
-                esElegido
-                  ? "bg-grafito text-papel"
-                  : libre
-                    ? "border border-niebla bg-papel text-tinta hover:border-grafito"
-                    : "cursor-not-allowed text-niebla",
-              )}
+              className={unir("dia", dia === elegido && "dia-elegido")}
             >
-              {Number(dia.slice(8))}
-              {dia === hoy ? (
-                <span
-                  aria-hidden
-                  className={unir(
-                    "absolute bottom-1.5 size-1 rounded-full",
-                    esElegido ? "bg-papel" : "bg-gris",
-                  )}
-                />
-              ) : null}
+              <span className="first-letter:uppercase">
+                {dia === hoy ? "Hoy" : diaSemanaCorto(dia)}
+              </span>
+              <span className="dia-numero titular">{Number(dia.slice(8))}</span>
             </button>
           );
         })}

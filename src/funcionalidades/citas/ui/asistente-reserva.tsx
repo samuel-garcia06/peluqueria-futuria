@@ -8,11 +8,11 @@ import { useReiniciarAlOcultar } from "@/compartido/navegacion";
 import { RUTAS, citaConfirmada, conVuelta } from "@/compartido/rutas";
 import { Aviso } from "@/compartido/ui/aviso";
 import { Boton, EnlaceBoton } from "@/compartido/ui/boton";
-import { unir } from "@/compartido/ui/unir";
+import { correrTelon } from "@/compartido/ui/telon";
 import type { ServicioPublico } from "@/funcionalidades/servicios/datos";
 import { formatearDuracion, formatearPrecio } from "@/funcionalidades/servicios/logica/formato";
 import { reservarCita } from "../acciones";
-import { diaLargo, horaEn, mesDe, sumarDias, type Fecha, type Mes } from "../logica/fechas";
+import { diaLargo, sumarDias, type Fecha } from "../logica/fechas";
 import { CalendarioDias } from "./calendario-dias";
 import {
   borrarEleccion,
@@ -41,7 +41,11 @@ type AvisoReserva = { tipo: "error" | "info"; texto: string; enlace?: "cuenta" }
 
 const pasoDe = (e: Eleccion): Paso => (!e.servicio ? 1 : !e.hora ? 2 : 3);
 
-const PASOS = ["Servicio", "Día y hora", "Confirmar"] as const;
+const TITULOS: Record<Paso, { pregunta: string; paso: string }> = {
+  1: { pregunta: "¿Qué te hacemos?", paso: "Elige el servicio" },
+  2: { pregunta: "¿Cuándo te viene bien?", paso: "Elige día y hora" },
+  3: { pregunta: "¿Lo dejamos así?", paso: "Revisa y confirma" },
+};
 
 function urlDe(e: Eleccion) {
   const p = new URLSearchParams();
@@ -71,9 +75,10 @@ async function pedir<T>(url: string): Promise<T> {
 
 const sinSuscripcion = () => () => {};
 
-// Asistente de reserva en tres pasos. La elección vive en la URL (se puede volver atrás con
+// Asistente de reserva en tres pasos; el último no cambia de pantalla: al elegir la hora, el
+// resumen ofrece confirmar y todavía se puede tocar otro día u otra hora. La elección vive en la URL (se puede volver atrás con
 // el navegador y compartir el enlace) y se guarda en el navegador si hay que entrar.
-// Lo que se puede deducir (día por defecto, hora aún libre, mes visible) se calcula en cada
+// Lo que se puede deducir (día por defecto, hora aún libre) se calcula en cada
 // render en vez de copiarse a otro estado.
 // La dirección (servicio, día y hora) manda: cada visita nueva a /reservar empieza desde
 // ella, aunque Next.js guarde la página anterior oculta. Atrás/Adelante sí conservan el paso.
@@ -98,7 +103,6 @@ function Asistente(props: PropsAsistente) {
 
   const [propia, setPropia] = useState<Eleccion | null>(null);
   const eleccion = propia ?? inicial;
-  const [mesElegido, setMesElegido] = useState<Mes | null>(null);
   const [recarga, setRecarga] = useState(0);
   const [datosDias, setDatosDias] = useState<{ clave: string; lista: Set<Fecha> } | null>(null);
   const [datosHuecos, setDatosHuecos] = useState<{ clave: string; lista: string[] } | null>(null);
@@ -125,7 +129,6 @@ function Asistente(props: PropsAsistente) {
   const horaPerdida = !!(eleccion.hora && huecos && !huecos.includes(eleccion.hora));
   const hora = horaPerdida ? null : eleccion.hora;
   const paso = pasoDe({ servicio: servicio?.id ?? null, dia, hora });
-  const mes = mesElegido ?? mesDe(dia ?? hoy);
 
   // Cambia la elección y la refleja en la URL (con historial, para el botón «atrás»).
   const elegir = useCallback((nueva: Eleccion, { historial = true } = {}) => {
@@ -137,10 +140,7 @@ function Asistente(props: PropsAsistente) {
 
   // Botón «atrás» del navegador: la URL manda.
   useEffect(() => {
-    const alVolver = () => {
-      setPropia(eleccionDeUrl());
-      setMesElegido(null);
-    };
+    const alVolver = () => setPropia(eleccionDeUrl());
     window.addEventListener("popstate", alVolver);
     return () => window.removeEventListener("popstate", alVolver);
   }, []);
@@ -151,7 +151,8 @@ function Asistente(props: PropsAsistente) {
       primerRender.current = false;
       return;
     }
-    tituloPaso.current?.focus();
+    // Al llegar al último paso no se mueve la página: el botón ya está a la vista.
+    tituloPaso.current?.focus({ preventScroll: paso === 3 });
   }, [paso]);
 
   // Carga de días y horas. Cada respuesta se guarda con su clave: si mientras tanto se ha
@@ -208,7 +209,6 @@ function Asistente(props: PropsAsistente) {
       }
       const lista = await pedir<string[]>(`/api/huecos?servicio=${servicio.id}&fecha=${primero}`);
       setDatosHuecos({ clave: `${servicio.id}|${primero}|${recarga}`, lista });
-      setMesElegido(null);
       elegir({ servicio: servicio.id, dia: primero, hora: lista[0] ?? null });
     } catch {
       setAviso({
@@ -240,6 +240,7 @@ function Asistente(props: PropsAsistente) {
         setEnviando(false);
         setRecarga((n) => n + 1);
       });
+      correrTelon();
       router.push(citaConfirmada(resultado.datos.id));
       return; // el botón sigue «cargando» hasta que cambia la página
     }
@@ -275,232 +276,163 @@ function Asistente(props: PropsAsistente) {
       : null);
   const eleccionActual: Eleccion = { servicio: servicio?.id ?? null, dia, hora };
 
-  const titulos: Record<Paso, string> = {
-    1: "Elige el servicio",
-    2: "Elige día y hora",
-    3: "Revisa y confirma",
-  };
+  const { pregunta, paso: tituloDelPaso } = TITULOS[paso];
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-14">
-      <div className="grid content-start gap-8">
-        <ol
-          className="flex flex-wrap gap-x-3.5 gap-y-2 sm:gap-x-6"
-          aria-label="Pasos de la reserva"
-        >
-          {PASOS.map((nombre, i) => {
-            const numero = (i + 1) as Paso;
-            const actual = numero === paso;
-            const hecho = numero < paso;
-            return (
-              <li
-                key={nombre}
-                aria-current={actual ? "step" : undefined}
-                className={unir(
-                  "flex items-center gap-1.5 text-sm font-semibold sm:gap-2 sm:text-base",
-                  actual ? "text-tinta" : hecho ? "text-grafito" : "text-gris",
-                )}
-              >
-                <span
-                  aria-hidden
-                  className={unir(
-                    "grid size-6 place-items-center rounded-full text-xs sm:size-7 sm:text-sm",
-                    actual ? "bg-grafito text-papel" : hecho ? "bg-humo" : "border border-niebla",
-                  )}
-                >
-                  {numero}
-                </span>
-                {nombre}
-                {hecho ? <span className="sr-only"> (hecho)</span> : null}
-              </li>
-            );
-          })}
-        </ol>
+    <div className="reserva">
+      <div className="reserva-principal">
+        <h1 className="reserva-titulo titular">{pregunta}</h1>
 
-        {/* En móvil el resumen va arriba, compacto; en escritorio, en la columna derecha. */}
-        {paso > 1 ? (
-          <ResumenReserva
-            servicio={servicio}
-            dia={dia}
-            hora={hora}
-            zona={zona}
-            className="lg:hidden"
-          />
-        ) : null}
-
-        <section aria-labelledby="titulo-paso" className="grid gap-6">
-          <div className="flex flex-wrap items-end justify-between gap-4">
+        <section aria-labelledby="titulo-paso" className="grid gap-7">
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
             <h2
               id="titulo-paso"
               ref={tituloPaso}
               tabIndex={-1}
-              className="text-destacado font-bold text-tinta focus:outline-none"
+              className="text-destacado font-semibold text-gris focus:outline-none"
             >
-              {titulos[paso]}
+              {tituloDelPaso}
             </h2>
             {paso > 1 ? (
               <button
                 type="button"
-                onClick={() =>
-                  paso === 3
-                    ? elegir({ ...eleccionActual, hora: null })
-                    : (setMesElegido(null), elegir({ servicio: null, dia: null, hora: null }))
-                }
-                className="min-h-11 font-semibold underline decoration-1 underline-offset-4 hover:decoration-2"
+                onClick={() => elegir({ servicio: null, dia: null, hora: null })}
+                className="min-h-11 font-semibold underline decoration-1 underline-offset-4 hover:decoration-2 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-grafito"
               >
-                {paso === 3 ? "Cambiar día u hora" : "Cambiar servicio"}
+                Cambiar servicio
               </button>
+            ) : null}
+            {paso > 1 ? (
+              <Boton
+                variante="secundario"
+                onClick={primerHuecoLibre}
+                cargando={buscandoPrimero}
+                textoCargando="Buscando…"
+                className="sm:ml-auto"
+              >
+                Primer hueco libre
+              </Boton>
             ) : null}
           </div>
 
-          {avisoVisible ? (
-            <Aviso tipo={avisoVisible.tipo}>
-              {avisoVisible.texto}
-              {avisoVisible.enlace === "cuenta" ? (
-                <>
-                  {" "}
-                  <Link href={RUTAS.cuenta} prefetch={false} className="font-semibold underline">
-                    Ir a mi cuenta
-                  </Link>
-                </>
-              ) : null}
-            </Aviso>
-          ) : null}
+          {/* En el último paso el aviso sale junto al botón de confirmar. */}
+          {paso < 3 ? <AvisoReserva aviso={avisoVisible} /> : null}
 
           {paso === 1 ? (
             <ListaServicios
               servicios={servicios}
               onElegir={(id) => {
                 setAviso(null);
-                setMesElegido(null);
                 elegir({ servicio: id, dia: null, hora: null });
               }}
             />
           ) : null}
 
-          {paso === 2 && servicio ? (
-            <div className="grid gap-8">
-              <div className="flex flex-wrap items-center gap-3">
-                <Boton
-                  variante="secundario"
-                  tamano="compacto"
-                  onClick={primerHuecoLibre}
-                  cargando={buscandoPrimero}
-                  textoCargando="Buscando…"
-                >
-                  Primer hueco libre
-                </Boton>
-                <p className="text-gris">o elige el día que te venga mejor.</p>
-              </div>
-              <div className="grid gap-8 md:grid-cols-2 md:gap-10">
-                <CalendarioDias
-                  mes={mes}
-                  mesMinimo={mesDe(hoy)}
-                  mesMaximo={mesDe(ultimoDia)}
-                  hoy={hoy}
-                  disponibles={dias}
-                  elegido={dia}
-                  onElegir={(nuevo) => {
-                    setAviso(null);
-                    elegir({ ...eleccionActual, dia: nuevo, hora: null }, { historial: false });
-                  }}
-                  onCambiarMes={setMesElegido}
-                />
-                <div className="grid content-start gap-4" aria-live="polite">
-                  <h3 className="text-lg font-bold first-letter:uppercase">
-                    {dia ? diaLargo(dia) : "Elige un día"}
-                  </h3>
-                  {dias && dias.size === 0 ? (
-                    <p className="text-gris">
+          {paso > 1 && servicio ? (
+            <div className="grid gap-[clamp(2rem,3.5vw,3.25rem)]">
+              <CalendarioDias
+                hoy={hoy}
+                ultimoDia={ultimoDia}
+                disponibles={dias}
+                elegido={dia}
+                onElegir={(nuevo) => {
+                  setAviso(null);
+                  elegir({ ...eleccionActual, dia: nuevo, hora: null }, { historial: false });
+                }}
+              />
+              <div className="zona-horas" aria-live="polite">
+                <h3 className="text-destacado font-bold text-tinta first-letter:uppercase">
+                  {dia ? diaLargo(dia) : "Elige un día"}
+                </h3>
+                {dias && dias.size === 0 ? (
+                  avisoVisible?.tipo === "error" ? null : (
+                    <p className="text-lg text-gris">
                       No quedan horas libres en las próximas semanas. Llámanos y lo miramos juntos.
                     </p>
-                  ) : dia ? (
-                    huecos && huecos.length === 0 ? (
-                      <p className="text-gris">
-                        Este día ya no quedan horas libres. Prueba otro día o pulsa «Primer hueco
-                        libre».
-                      </p>
-                    ) : (
-                      <SelectorHora
-                        huecos={huecos}
-                        zona={zona}
-                        elegida={hora}
-                        onElegir={(hora) => {
-                          setAviso(null);
-                          elegir({ ...eleccionActual, hora });
-                        }}
-                      />
-                    )
-                  ) : null}
-                </div>
+                  )
+                ) : dia ? (
+                  huecos && huecos.length === 0 ? (
+                    <p className="text-lg text-gris">
+                      Este día ya no quedan horas libres. Prueba otro día o pulsa «Primer hueco
+                      libre».
+                    </p>
+                  ) : (
+                    <SelectorHora
+                      huecos={huecos}
+                      zona={zona}
+                      elegida={hora}
+                      onElegir={(nueva) => {
+                        setAviso(null);
+                        elegir({ ...eleccionActual, hora: nueva }, { historial: hora === null });
+                      }}
+                    />
+                  )
+                ) : null}
               </div>
-            </div>
-          ) : null}
-
-          {paso === 3 && servicio && dia && hora ? (
-            <div className="grid max-w-xl gap-6">
-              <div className="grid gap-1 rounded-panel bg-papel p-6">
-                <p className="text-2xl font-bold text-tinta first-letter:uppercase">
-                  {diaLargo(dia)}, a las {horaEn(hora, zona)}
-                </p>
-                <p className="text-lg">
-                  {servicio.nombre}: {formatearDuracion(servicio.duracionMinutos)},{" "}
-                  {formatearPrecio(servicio.precioCentimos)}
-                </p>
-                <p className="mt-2 text-gris">
-                  Se paga en el salón. Puedes cancelar desde tu cuenta hasta {horasCancelacion}{" "}
-                  horas antes.
-                </p>
-              </div>
-              {conSesion ? (
-                <Boton
-                  tamano="grande"
-                  onClick={confirmar}
-                  cargando={enviando}
-                  textoCargando="Reservando…"
-                  className="justify-self-start"
-                >
-                  Confirmar cita
-                </Boton>
-              ) : (
-                <div className="grid gap-4">
-                  <p className="text-lg">
-                    Para confirmar, entra en tu cuenta. Guardamos tu elección mientras tanto.
-                  </p>
-                  <div className="flex flex-wrap gap-3">
-                    <EnlaceBoton
-                      href={conVuelta(RUTAS.entrar, urlDe(eleccionActual))}
-                      onClick={guardarParaVolver}
-                      tamano="grande"
-                    >
-                      Entrar y confirmar
-                    </EnlaceBoton>
-                    <EnlaceBoton
-                      href={conVuelta(RUTAS.registro, urlDe(eleccionActual))}
-                      onClick={guardarParaVolver}
-                      variante="secundario"
-                      tamano="grande"
-                    >
-                      Crear cuenta
-                    </EnlaceBoton>
-                  </div>
-                </div>
-              )}
+              <p className="text-pretty text-gris">
+                Se paga en el salón. Puedes cancelar desde tu cuenta hasta {horasCancelacion} horas
+                antes.
+              </p>
             </div>
           ) : null}
         </section>
       </div>
 
-      <aside className="hidden lg:block">
-        <ResumenReserva
-          servicio={servicio}
-          dia={dia}
-          hora={hora}
-          zona={zona}
-          className="sticky top-24"
-        />
-      </aside>
+      <ResumenReserva servicio={servicio} dia={dia} hora={hora} zona={zona}>
+        {paso === 3 ? (
+          <div className="resumen-acciones">
+            <AvisoReserva aviso={avisoVisible} />
+            {conSesion ? (
+              <Boton
+                tamano="grande"
+                onClick={confirmar}
+                cargando={enviando}
+                textoCargando="Reservando…"
+                className="focus-visible:outline-papel"
+              >
+                Confirmar cita
+              </Boton>
+            ) : (
+              <>
+                <EnlaceBoton
+                  href={conVuelta(RUTAS.entrar, urlDe(eleccionActual))}
+                  onClick={guardarParaVolver}
+                  tamano="grande"
+                  className="focus-visible:outline-papel"
+                >
+                  Entrar y confirmar
+                </EnlaceBoton>
+                <EnlaceBoton
+                  href={conVuelta(RUTAS.registro, urlDe(eleccionActual))}
+                  onClick={guardarParaVolver}
+                  variante="claro"
+                  tamano="grande"
+                >
+                  Crear cuenta
+                </EnlaceBoton>
+              </>
+            )}
+          </div>
+        ) : null}
+      </ResumenReserva>
     </div>
+  );
+}
+
+function AvisoReserva({ aviso }: { aviso: AvisoReserva }) {
+  if (!aviso) return null;
+  return (
+    <Aviso tipo={aviso.tipo}>
+      {aviso.texto}
+      {aviso.enlace === "cuenta" ? (
+        <>
+          {" "}
+          <Link href={RUTAS.cuenta} prefetch={false} className="font-semibold underline">
+            Ir a mi cuenta
+          </Link>
+        </>
+      ) : null}
+    </Aviso>
   );
 }
 
@@ -518,7 +450,7 @@ function ListaServicios({
     );
   }
   return (
-    <div className="grid gap-8">
+    <div className="grid gap-12">
       {categorias.map((categoria) => (
         <div
           key={categoria}
@@ -526,27 +458,28 @@ function ListaServicios({
           aria-labelledby={`cat-${categoria}`}
           className="grid gap-2"
         >
-          <h3 id={`cat-${categoria}`} className="border-b-2 border-grafito pb-2 text-lg font-bold">
+          <h3
+            id={`cat-${categoria}`}
+            className="titular text-[2rem] leading-tight text-tinta sm:text-[2.5rem]"
+          >
             {categoria}
           </h3>
           <ul className="grid">
             {servicios
               .filter((s) => s.categoria === categoria)
               .map((s) => (
-                <li key={s.id} className="border-b border-humo">
+                <li key={s.id}>
                   <button
                     type="button"
                     onClick={() => onElegir(s.id)}
-                    className="grid w-full grid-cols-[1fr_auto] gap-x-6 gap-y-1 py-4 text-left transition-colors duration-(--rapida) hover:bg-espejo focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-grafito sm:px-2"
+                    className="carta-fila w-full text-left"
                   >
-                    <span className="font-bold text-tinta">{s.nombre}</span>
-                    <span className="text-right font-bold text-tinta tabular-nums">
+                    <span className="carta-nombre">{s.nombre}</span>
+                    <span className="carta-precio titular">
                       {formatearPrecio(s.precioCentimos)}
                     </span>
-                    <span className="text-[0.95rem] text-gris">{s.descripcion}</span>
-                    <span className="text-right text-[0.95rem] text-gris tabular-nums">
-                      {formatearDuracion(s.duracionMinutos)}
-                    </span>
+                    <span className="carta-detalle">{s.descripcion}</span>
+                    <span className="carta-duracion">{formatearDuracion(s.duracionMinutos)}</span>
                   </button>
                 </li>
               ))}

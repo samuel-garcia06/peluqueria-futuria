@@ -5,6 +5,7 @@ import { useRef } from "react";
 import { negocio } from "@/config/negocio";
 import { RUTAS, SIN_PRECARGA } from "@/compartido/rutas";
 import { IconoCerrar, IconoMenu, IconoTelefono } from "@/compartido/ui/iconos";
+import { Logotipo } from "@/compartido/ui/logotipo";
 import { SECCIONES, enlaceTelefono } from "../enlaces";
 
 // Menú de móvil con <dialog> nativo: atrapa el foco, se cierra con Escape y devuelve el
@@ -19,10 +20,10 @@ export function MenuMovil() {
         type="button"
         aria-haspopup="dialog"
         onClick={() => dialogo.current?.showModal()}
-        className="-mr-2 inline-flex min-h-11 items-center gap-2 rounded-control px-2 font-semibold focus-visible:outline-3 focus-visible:outline-grafito lg:hidden"
+        className="ml-2 inline-flex min-h-11 min-w-11 shrink-0 items-center justify-end gap-2 rounded-control pl-2 font-semibold focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-grafito sm:ml-4 lg:hidden"
       >
-        <IconoMenu width={24} height={24} />
-        <span className="sr-only sm:not-sr-only">Menú</span>
+        <IconoMenu width={26} height={26} />
+        <span className="max-sm:sr-only">Menú</span>
       </button>
 
       <dialog
@@ -33,7 +34,7 @@ export function MenuMovil() {
       >
         <div className="flex h-full flex-col px-6 pt-4 pb-8">
           <div className="flex items-center justify-between">
-            <span className="font-extrabold">{negocio.nombre}</span>
+            <Logotipo className="text-2xl text-tinta" />
             <button
               type="button"
               onClick={cerrar}
@@ -51,7 +52,7 @@ export function MenuMovil() {
                   <a
                     href={s.href}
                     onClick={cerrar}
-                    className="block py-3 text-2xl font-bold tracking-tight underline-offset-8 hover:underline focus-visible:underline focus-visible:outline-none"
+                    className="block py-2.5 titular text-[2.6rem] leading-none text-tinta underline-offset-8 hover:underline focus-visible:underline focus-visible:outline-none"
                   >
                     {s.texto}
                   </a>
@@ -62,7 +63,7 @@ export function MenuMovil() {
                   href={RUTAS.cuenta}
                   {...SIN_PRECARGA}
                   onClick={cerrar}
-                  className="block py-3 text-2xl font-bold tracking-tight underline-offset-8 hover:underline focus-visible:underline focus-visible:outline-none"
+                  className="block py-2.5 titular text-[2.6rem] leading-none text-tinta underline-offset-8 hover:underline focus-visible:underline focus-visible:outline-none"
                 >
                   Mi cuenta
                 </Link>

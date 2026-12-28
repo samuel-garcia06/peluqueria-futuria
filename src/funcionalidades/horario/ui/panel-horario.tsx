@@ -7,7 +7,7 @@ import {
   intervalosAbiertos,
   type FranjaSemanal,
 } from "../logica/apertura";
-import { describirEstado, fechaCierre, horarioPorDia } from "../logica/textos";
+import { describirEstado, fechaCierre, horarioAgrupado, nombreDia } from "../logica/textos";
 import { Horas } from "./horas";
 
 type CierrePublico = { inicio: string; fin: string };
@@ -49,39 +49,47 @@ export function PanelHorario({
     : [];
 
   return (
-    <div className="grid content-start gap-8">
-      <div aria-live="polite" className="min-h-[4.25rem]">
+    <div className="grid content-start gap-[clamp(1.75rem,3vw,3rem)]">
+      {/* Reserva su sitio: el estado llega con el reloj del navegador y no debe empujar nada. */}
+      <div aria-live="polite" className="min-h-[calc(var(--text-titular)*0.94+2.75rem)]">
         {estado ? (
-          <>
-            <p className="flex items-center gap-2.5 text-destacado font-bold text-tinta">
+          <div className="horario-estado">
+            <p className="titular text-titular text-tinta">{estado.titulo}</p>
+            <p className="mt-3 flex items-center gap-2.5 text-destacado text-gris">
               <span
                 aria-hidden="true"
-                className={`size-3 rounded-full ${estado.titulo === "Abierto ahora" ? "bg-exito" : "bg-gris"}`}
+                className={`size-3 rounded-full ${estado.titulo === "Abierto ahora" ? "bg-exito" : "bg-apagado"}`}
               />
-              {estado.titulo}
+              {estado.detalle}
             </p>
-            <p className="mt-1 text-lg text-gris">{estado.detalle}</p>
-          </>
+          </div>
         ) : null}
       </div>
 
-      <table className="w-full border-collapse text-left">
+      <table className="w-full border-collapse text-left sm:text-lg xl:text-xl">
         <caption className="sr-only">Horario semanal</caption>
         <tbody>
-          {horarioPorDia(franjas).map((d) => {
-            const esHoy = d.diaSemana === hoy;
+          {horarioAgrupado(franjas).map((l) => {
+            const esHoy = hoy !== null && l.desde <= hoy && hoy <= l.hasta;
             return (
               <tr
-                key={d.diaSemana}
+                key={l.desde}
                 aria-current={esHoy ? "date" : undefined}
-                className={`border-b border-niebla ${esHoy ? "font-bold text-tinta" : "text-grafito"}`}
+                className={`border-t ${esHoy ? "border-tinta font-bold text-tinta" : "border-niebla text-gris"}`}
               >
-                <th scope="row" className="py-3 pr-4 font-[inherit]">
-                  {d.nombre}
-                  {esHoy ? <span className="sr-only"> (hoy)</span> : null}
+                <th
+                  scope="row"
+                  className={`py-4 pr-4 align-top ${esHoy ? "font-bold" : "font-normal"}`}
+                >
+                  {l.dias}
+                  {esHoy ? (
+                    <span className="block text-base font-normal text-grafito">
+                      Hoy{l.desde === l.hasta ? "" : `, ${nombreDia(hoy)}`}
+                    </span>
+                  ) : null}
                 </th>
-                <td className={`py-3 text-right ${d.horas === "Cerrado" ? "text-gris" : ""}`}>
-                  <Horas texto={d.horas} />
+                <td className="py-4 text-right align-top">
+                  <Horas texto={l.horas} />
                 </td>
               </tr>
             );
@@ -90,16 +98,10 @@ export function PanelHorario({
       </table>
 
       {proximosCierres.length > 0 ? (
-        <div className="grid gap-2">
-          <h4 className="font-bold">Próximos días cerrados</h4>
-          <ul className="grid gap-1 text-gris">
-            {proximosCierres.map((c) => (
-              <li key={c.inicio} className="first-letter:uppercase">
-                {fechaCierre(new Date(c.inicio), zona)}
-              </li>
-            ))}
-          </ul>
-        </div>
+        <p className="text-gris">
+          <span className="font-semibold text-grafito">Próximos días cerrados: </span>
+          {proximosCierres.map((c) => fechaCierre(new Date(c.inicio), zona)).join("; ")}.
+        </p>
       ) : null}
     </div>
   );

@@ -15,16 +15,16 @@ type Props = {
 export function SelectorHora({ huecos, zona, elegida, onElegir }: Props) {
   if (!huecos) {
     return (
-      <div aria-hidden className="grid grid-cols-3 gap-2 sm:grid-cols-5">
+      <div aria-hidden className="rejilla-horas pt-9">
         {Array.from({ length: 10 }, (_, i) => (
-          <span key={i} className="h-12 animate-pulse rounded-control bg-humo" />
+          <span key={i} className="hora dia-carga" />
         ))}
       </div>
     );
   }
   const grupos = agruparHuecos(huecos, zona);
   return (
-    <div className="grid gap-6">
+    <div className="grid gap-7">
       {(
         [
           ["Mañana", grupos.manana],
@@ -32,30 +32,20 @@ export function SelectorHora({ huecos, zona, elegida, onElegir }: Props) {
         ] as const
       ).map(([titulo, lista]) =>
         lista.length ? (
-          <div key={titulo} role="group" aria-label={titulo} className="grid gap-2.5">
+          <div key={titulo} role="group" aria-label={titulo} className="grid gap-3">
             <h4 className="font-semibold text-gris">{titulo}</h4>
-            <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
-              {lista.map((hueco) => {
-                const esElegida = hueco.inicio === elegida;
-                return (
-                  <button
-                    key={hueco.inicio}
-                    type="button"
-                    aria-pressed={esElegida}
-                    onClick={() => onElegir(hueco.inicio)}
-                    className={unir(
-                      "min-h-12 rounded-control text-base font-semibold tabular-nums",
-                      "transition-colors duration-(--rapida)",
-                      "focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-grafito",
-                      esElegida
-                        ? "bg-grafito text-papel"
-                        : "border border-niebla bg-papel text-tinta hover:border-grafito",
-                    )}
-                  >
-                    {hueco.hora}
-                  </button>
-                );
-              })}
+            <div className="rejilla-horas">
+              {lista.map((hueco) => (
+                <button
+                  key={hueco.inicio}
+                  type="button"
+                  aria-pressed={hueco.inicio === elegida}
+                  onClick={() => onElegir(hueco.inicio)}
+                  className={unir("hora", hueco.inicio === elegida && "hora-elegida")}
+                >
+                  {hueco.hora}
+                </button>
+              ))}
             </div>
           </div>
         ) : null,

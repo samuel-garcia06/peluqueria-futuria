@@ -2,18 +2,23 @@
 
 Se actualiza en cada parada. Estados: ⬜ sin empezar · 🔄 en curso · ⏸️ terminada, esperando «seguimos» · ✅ cerrada.
 
-| Parte | Tema                                   | Estado                  |
-| ----- | -------------------------------------- | ----------------------- |
-| 0     | Contexto y CLAUDE.md                   | ✅ cerrada              |
-| 1     | Base del proyecto                      | ✅ cerrada              |
-| 2     | Base de datos y permisos               | ✅ cerrada              |
-| 3     | Backend y API                          | ✅ cerrada              |
-| 4     | Dirección de diseño (elige el usuario) | ✅ cerrada              |
-| 5     | Sistema visual y web pública           | ✅ cerrada              |
-| 6     | Cuentas y reserva de citas             | ✅ cerrada              |
-| 7     | Panel de administración                | ✅ cerrada              |
-| 8     | Revisión de seguridad completa         | ⏸️ esperando «seguimos» |
-| 9     | Despliegue en Vercel                   | ⬜                      |
+| Parte | Tema                                   | Estado                     |
+| ----- | -------------------------------------- | -------------------------- |
+| 0     | Contexto y CLAUDE.md                   | ✅ cerrada                 |
+| 1     | Base del proyecto                      | ✅ cerrada                 |
+| 2     | Base de datos y permisos               | ✅ cerrada                 |
+| 3     | Backend y API                          | ✅ cerrada                 |
+| 4     | Dirección de diseño (elige el usuario) | ✅ cerrada                 |
+| 5     | Sistema visual y web pública           | ✅ cerrada                 |
+| 6     | Cuentas y reserva de citas             | ✅ cerrada                 |
+| 7     | Panel de administración                | ✅ cerrada                 |
+| 8     | Revisión de seguridad completa         | ✅ cerrada                 |
+| R     | Rediseño (antes de la Parte 9)         | ✅ cerrada                 |
+| P1    | Panel nuevo: el calendario             | ⏸️ terminada, esperando OK |
+| P2    | Panel nuevo: ficha, ajustes y móvil    | ⬜                         |
+| P3    | Panel nuevo: citas por teléfono        | ⬜                         |
+| P4    | Panel nuevo: repaso final              | ⬜                         |
+| 9     | Despliegue en Vercel                   | ⬜                         |
 
 ## Parte 0 — 2026-12-22
 
@@ -355,3 +360,98 @@ bajos), con prueba cada uno. Informe, excepciones y riesgos aceptados en docs/SE
 - Diseño condicionado por datos de ejemplo hasta tener nombre, barrio, estilo y fotos reales.
 - Correos a clientes reales: necesitan dominio y SMTP propio (docs/CORREO.md) antes de publicar.
 - Pruebas de permisos contra el proyecto remoto dejan datos; propuesta: además, Supabase local con Docker.
+
+## Rediseño · Fase 1 — 2026-12-28
+
+Encargo: `docs/referencia-diseno/PROMPT.md` (4 fases, dos paradas). Rama `rediseno`, un commit por
+fase, sin push. La maqueta aprobada está en esa carpeta, fuera de ESLint y Prettier.
+
+Hecho: tokens nuevos (Anybody para titulares con la utilidad `titular`, corte de 34 px por cada
+100, márgenes para pantallas anchas), logotipo SVG (cabecera, menú, pie, panel, icono de pestaña e
+imagen para compartir), cabecera integrada en el hero y compacta al bajar, hero y servicios. El hero
+es solo CSS (`src/app/estilos/heroe.css`) y se calcula a partir del tamaño del titular. Los
+servicios (`src/app/estilos/servicios.css`) son un acordeón accesible con dos composiciones; la foto
+se elige por palabras de la categoría (`foto-categoria.ts`) y, si no hay, sale el símbolo.
+
+Decisiones: las categorías se cambian con clic, no al pasar el ratón (camino de la lista se cruzan
+otras); categorías inactivas más oscuras que en la maqueta (3,4:1); sombra bajo el menú y bajo el
+final del titular para cumplir AA sobre la foto; los precios son los de la base de datos.
+
+Comprobado: lint, typecheck, format y build OK; unitarias 116/116; e2e completas 73 pasan, 3
+omitidas, 0 fallos, sin modificar ninguna; después se añadieron 2 pruebas de portada y se pasó ese
+archivo (16 pasan, 2 omitidas). Sin desbordes de 320 a 2560 px. Contraste sobre foto ≥ 5:1. Probado
+sin JavaScript, con «menos movimiento», 7 categorías, 8 servicios y categoría sin foto.
+Lighthouse móvil: rendimiento 90–91, resto 100, CLS 0. **LCP 3,5–3,7 s estimado (objetivo 2,5 s)**;
+con la red limitada de verdad, 2,5 s y rendimiento 97. Volver a medir en la Fase 4.
+
+Capturas: `docs/capturas/rediseno/antes` y `docs/capturas/rediseno/fase-1`.
+
+## Rediseño · Fases 2, 3 y 4 — 2026-12-28
+
+El usuario pidió hacerlas seguidas. El panel queda fuera: el encargo cambió ese mismo día y tiene el
+suyo en `docs/referencia-panel/PROMPT.md`, sin empezar (esa carpeta y el cambio de
+`docs/referencia-diseno/PROMPT.md` son del usuario y están sin guardar en Git).
+
+Hecho en la web pública: galería oscura tras el hero (`estilos/galeria.css`; el color entra con el
+corte al pasar el ratón o al centrarse en móvil; la miniatura crece hasta el visor con View
+Transitions), opiniones con una cita que se entinta al bajar, «Abierto ahora» como titular con el
+horario agrupado, cierre con foto partida (`FotoPartida`), pie con el logotipo de lado a lado, legales,
+404 y error (`estilos/secciones.css`).
+
+Hecho en reserva y cuenta (`estilos/reserva.css`): días en una tira continua (semana y mes con
+botones), horas grandes y un solo resumen que es columna inclinada desde 1280 px y barra inferior en el
+resto. Al elegir la hora no se cambia de pantalla: el resumen ofrece confirmar. Telón de transición que
+no espera ni retrasa la navegación. Cita solicitada con el día real, «Mi cuenta» con la próxima cita en
+grande. Rojo solo en reservar y confirmar; lo demás usa `oscuro` o `claro`.
+
+Fallo encontrado y corregido: al ir de la portada a otra página la cabecera se quedaba transparente
+(Next.js conserva oculta la página anterior y el CSS miraba si había hero). Tiene prueba nueva.
+
+Comprobado: lint, typecheck y build OK; unitarias 117/117; e2e 79 pasan, 3 omitidas (las de un solo
+tamaño), 0 fallos, sin modificar ninguna existente. Las de integración no se han pasado: no cambia nada
+de servidor ni de base de datos. Portada sin desbordes de 320 a 1920 px. Lighthouse móvil de la portada:
+rendimiento 90–91, resto 100, CLS 0, **LCP simulado 3,5–3,7 s (objetivo 2,5 s, no se alcanza)**; con
+la red limitada de verdad, LCP 2,0 s y rendimiento 98. Reserva: rendimiento 84 (LCP 2,8 s, 460 ms de
+bloqueo), resto 100, CLS 0.
+
+`casillasDelMes` y `horarioPorDia` ya solo las usan sus pruebas: se conservan para el calendario del
+panel nuevo; si allí no hacen falta, borrarlas.
+
+Capturas: `docs/capturas/rediseno/despues` y las comparativas `docs/capturas/rediseno/comparativa-*.jpg`.
+
+## Panel nuevo · Parte 1: el calendario — 2026-12-28
+
+Encargo literal: `docs/referencia-panel/PROMPT.md` (4 partes, con parada en cada una; sustituye al
+panel de la Parte 7). La carpeta de referencia está en el repositorio y fuera de ESLint y Prettier.
+
+Hecho: `/admin` es el calendario (día, semana y mes; la vista y la fecha van en la dirección).
+Desaparecen «Hoy», «Citas» y el menú de cuatro pestañas; `/admin/citas` redirige. «Servicios» y
+«Horario» siguen igual, dentro del botón «Ajustes». Columna con la próxima cita, las citas por
+confirmar de cualquier fecha y el buscador. Sin librería de calendario ni cambios en la base de datos.
+
+Decisiones:
+
+- Las posiciones salen de `panel/logica/rejilla.ts` en minutos de reloj local; las horas con citas de
+  menos de 30 minutos se estiran para que se lean y se puedan pulsar.
+- Las canceladas se ocultan; con «Ver canceladas» van a la derecha y no tapan a las activas.
+- Pulsar una cita abre en la columna la tarjeta de antes con todas sus acciones. **Provisional** hasta
+  la ficha de la Parte 2. También es provisional que en móvil la semana se desplace de lado.
+- «Por confirmar» incluye las de los últimos 30 días que pasaron sin contestar.
+- La búsqueda mira lo que viene y 3 meses atrás, ampliable con «Buscar más atrás».
+- A petición del usuario: la administradora entra directa al calendario y `/cuenta` la lleva allí. Su
+  nombre, teléfono y contraseña se cambian en Ajustes → «Mi nombre y teléfono» (`/admin/datos`).
+- «Apuntar cita» no se muestra hasta la Parte 3.
+- El calendario se refresca solo cada minuto y al volver a la pestaña, si hay conexión.
+
+Fallo corregido: al pasar de una cita a otra, la ficha reutilizaba la confirmación de «Cancelar» que
+estuviera abierta. Ahora cada cita tiene la suya (`key` en `tarjeta-cita.tsx`), con prueba.
+
+Comprobado: lint, formato, typecheck y build OK; unitarias 144/144; integración local 91/91; e2e
+85 pasan, 3 omitidas (las de un solo tamaño), 0 fallos. Capturas a 768, 1024, 1440 y 1920 px en `docs/capturas/panel/parte-1`, sin desbordes.
+Sin comprobar: Safari, Firefox, un móvil físico y un lector de pantalla real.
+
+Conocido, sin corregir: si dos sesiones cambian servicios casi a la vez, la portada puede servir la
+lista anterior (10 de 385 cambios en una prueba forzada; con una sola administradora, 0 de 238). Viene
+de la caché de Next.js y ya estaba antes. No está comprobado cuánto dura si nadie cambia nada más.
+Puede hacer fallar alguna vez la prueba «crear un servicio y desactivarlo», que corre en dos tamaños
+a la vez con la misma cuenta.

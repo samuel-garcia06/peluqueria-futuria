@@ -1,5 +1,6 @@
 "use server";
 
+import { refresh } from "next/cache";
 import { crearClienteServidor } from "@/compartido/supabase/servidor";
 import { cambiarEstadoCitaCon, cancelarMiCitaCon, reservarCitaCon } from "./datos";
 import type { EntradaCambioEstado, EntradaReserva } from "./logica/esquemas";
@@ -16,5 +17,8 @@ export async function cancelarMiCita(entrada: { citaId: string }) {
 }
 
 export async function cambiarEstadoCita(entrada: EntradaCambioEstado) {
-  return cambiarEstadoCitaCon(await crearClienteServidor(), entrada);
+  const resultado = await cambiarEstadoCitaCon(await crearClienteServidor(), entrada);
+  // La respuesta trae ya el calendario al día, sin una segunda petición desde el navegador.
+  if (resultado.ok) refresh();
+  return resultado;
 }

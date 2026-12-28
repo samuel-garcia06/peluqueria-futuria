@@ -1,0 +1,310 @@
+/*
+ * Portada y cabecera integrada. Todo se calcula a partir del tamaño de letra del titular, para
+ * que el corte cruce siempre la última línea sea cual sea la pantalla:
+ *   posición del corte = margen + (ancho del titular) + lo que se inclina hasta llegar a él.
+ */
+:root {
+  --cabecera-alta: clamp(4rem, 5.4vw, 6.5rem);
+  --heroe-letra: max(2.75rem, min(8.96vw, 15.9svh));
+  --heroe-arriba: calc(var(--cabecera-alta) + clamp(1rem, 6svh, 4.5rem));
+  --heroe-alto: max(100svh, calc(var(--heroe-arriba) + var(--heroe-letra) * 3.86 + 11rem));
+  --heroe-x: calc(
+    var(--margen-pagina) + var(--heroe-letra) * 5.8 + var(--heroe-arriba) * var(--corte)
+  );
+  --heroe-x2: calc(var(--heroe-x) + (100vw - var(--heroe-x)) * 0.7);
+  --heroe-raya: clamp(6px, 0.84vw, 16px);
+  --inclina: calc(var(--heroe-alto) * var(--corte));
+}
+
+/* Vertical: el corte muerde más el titular y la foto gana la mitad de abajo, como un cartel. */
+@media (max-aspect-ratio: 1/1) {
+  :root {
+    --heroe-letra: max(2.5rem, min(15.2vw, 11svh));
+    --heroe-x: calc(
+      var(--margen-pagina) + var(--heroe-letra) * 4.75 + var(--heroe-arriba) * var(--corte)
+    );
+    --heroe-x2: calc(var(--heroe-x) + 34vw);
+  }
+}
+
+.heroe {
+  position: relative;
+  height: var(--heroe-alto);
+  overflow: hidden;
+  background: var(--color-papel);
+}
+
+.heroe-titular {
+  position: absolute;
+  top: var(--heroe-arriba);
+  left: calc(var(--margen-pagina) - 0.02em);
+  font-size: var(--heroe-letra);
+  line-height: 0.965;
+  white-space: nowrap;
+}
+.heroe-titular > span {
+  display: block;
+  /* Máscara de entrada. Deja sitio por abajo a la «p» y la «j», que si no salen cortadas. */
+  clip-path: inset(-0.05em -1em -0.2em -1em);
+}
+.heroe-titular > span > span {
+  display: inline-block;
+}
+
+.heroe-pie {
+  position: absolute;
+  top: calc(var(--heroe-arriba) + var(--heroe-letra) * 3.86 + clamp(1.25rem, 4svh, 2.75rem));
+  left: var(--margen-pagina);
+  z-index: 1;
+}
+
+/* Trozos de la misma foto, recortados con el ángulo del corte. */
+.heroe-foto,
+.heroe-foto2,
+.heroe-raya,
+.heroe-claro,
+.heroe-trozo,
+.heroe-linea {
+  position: absolute;
+  inset: 0;
+}
+.heroe-foto {
+  clip-path: polygon(
+    var(--heroe-x) 0,
+    100% 0,
+    100% 100%,
+    calc(var(--heroe-x) - var(--inclina)) 100%
+  );
+}
+/* Oscurece lo justo la franja del menú para que el texto blanco cumpla AA sobre piel clara. */
+.heroe-foto::after,
+.heroe-foto2::after,
+.heroe-trozo::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(var(--cabecera-alta) * 1.6);
+  background: linear-gradient(rgb(17 18 20 / 0.62), rgb(17 18 20 / 0.5) 45%, transparent);
+}
+/* Sombra bajo el final del titular: según el ancho, ahí cae pelo negro o un dedo iluminado. */
+.heroe-foto::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: calc(var(--heroe-arriba) + var(--heroe-letra) * 2.5);
+  left: calc(var(--margen-pagina) + var(--heroe-letra) * 3.4);
+  width: calc(var(--heroe-letra) * 2.7);
+  height: calc(var(--heroe-letra) * 1.9);
+  background: radial-gradient(closest-side, rgb(17 18 20 / 0.72) 55%, transparent);
+}
+.heroe-raya {
+  background: var(--color-papel);
+  clip-path: polygon(
+    var(--heroe-x2) 0,
+    calc(var(--heroe-x2) + var(--heroe-raya)) 0,
+    calc(var(--heroe-x2) + var(--heroe-raya) - var(--inclina)) 100%,
+    calc(var(--heroe-x2) - var(--inclina)) 100%
+  );
+}
+.heroe-foto2 {
+  clip-path: polygon(
+    calc(var(--heroe-x2) + var(--heroe-raya)) 0,
+    100% 0,
+    100% 100%,
+    calc(var(--heroe-x2) + var(--heroe-raya) - var(--inclina)) 100%
+  );
+}
+/* El segundo trozo se ha deslizado a lo largo del corte: la foto queda desencajada. */
+.heroe-foto2 > img {
+  translate: 2.6svh -7.6svh;
+  scale: 1.16;
+}
+/* En vertical el segundo trozo es más ancho: con menos salto las tijeras no se ven dobles. */
+@media (max-aspect-ratio: 1/1) {
+  .heroe-foto2 > img {
+    translate: 0.9svh -2.6svh;
+    scale: 1.06;
+  }
+}
+.heroe-claro {
+  color: var(--color-papel);
+  pointer-events: none;
+  user-select: none;
+  clip-path: polygon(
+    var(--heroe-x) 0,
+    100% 0,
+    100% 100%,
+    calc(var(--heroe-x) - var(--inclina)) 100%
+  );
+}
+.heroe-trozo,
+.heroe-linea {
+  display: none;
+}
+
+/* ---------- Cabecera ---------- */
+.cabecera {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  height: var(--cabecera-compacta);
+  border-bottom: 1px solid var(--color-humo);
+  background: var(--color-papel);
+  color: var(--color-tinta);
+}
+.cabecera-copia {
+  display: none;
+}
+/* No se puede mirar si hay hero en la página: Next.js guarda oculta la portada al salir de ella.
+   En la portada flota sobre el hero. Sin JavaScript se queda arriba y se va con él. */
+.cabecera[data-portada] {
+  position: absolute;
+  inset-inline: 0;
+  height: var(--cabecera-alta);
+  border-color: transparent;
+  background: transparent;
+  transition:
+    height var(--media) var(--ease-salida),
+    background-color var(--media),
+    border-color var(--media);
+}
+.cabecera[data-portada][data-lista] {
+  position: fixed;
+}
+.cabecera[data-portada][data-bajada] {
+  height: var(--cabecera-compacta);
+  border-color: var(--color-humo);
+  background: var(--color-papel);
+}
+/* Copia blanca del menú, recortada por la misma línea que la foto que hay debajo. */
+.cabecera[data-portada] .cabecera-copia {
+  position: absolute;
+  inset: 0;
+  color: var(--color-papel);
+  pointer-events: none;
+  user-select: none;
+  transition: opacity var(--rapida);
+}
+.cabecera[data-portada] .cabecera-derecha {
+  display: block;
+  clip-path: polygon(
+    var(--heroe-x) 0,
+    100% 0,
+    100% 100%,
+    calc(var(--heroe-x) - var(--cabecera-alta) * var(--corte)) 100%
+  );
+}
+.cabecera[data-portada][data-bajada] .cabecera-copia {
+  opacity: 0;
+}
+
+/* ---------- Entrada: línea, corte y titular en 1,7 s ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .heroe-trozo {
+    display: block;
+    z-index: 2;
+    /* 1 px de más: sin él se ve una costura entre los dos trozos antes del corte. */
+    clip-path: polygon(
+      0 0,
+      calc(var(--heroe-x) + 1px) 0,
+      calc(var(--heroe-x) + 1px - var(--inclina)) 100%,
+      0 100%
+    );
+    animation: heroe-aparta 0.85s cubic-bezier(0.7, 0, 0.2, 1) 0.55s both;
+  }
+  .heroe-linea {
+    display: block;
+    z-index: 3;
+    background: var(--color-papel);
+    clip-path: polygon(
+      calc(var(--heroe-x) - 2px) 0,
+      calc(var(--heroe-x) + 3px) 0,
+      calc(var(--heroe-x) + 3px - var(--inclina)) 100%,
+      calc(var(--heroe-x) - 2px - var(--inclina)) 100%
+    );
+    animation:
+      heroe-corta 0.42s cubic-bezier(0.6, 0, 0.3, 1) 0.15s backwards,
+      heroe-borra 0.25s linear 0.6s forwards;
+  }
+  .heroe-titular > span > span {
+    animation: heroe-sube 0.8s var(--ease-salida) both;
+    animation-delay: calc(0.72s + var(--i) * 0.06s);
+  }
+  /* En móvil el botón pisa el corte: aparece cuando la foto ya se ha apartado. Hasta entonces
+     se puede reservar desde la cabecera, que está siempre. */
+  .heroe-pie {
+    animation: heroe-asoma 0.3s linear 0.85s backwards;
+  }
+  .heroe-raya {
+    animation: heroe-abre 0.9s var(--ease-salida) 0.65s backwards;
+  }
+  .heroe-foto2 > img {
+    animation: heroe-encaja 1s var(--ease-salida) 0.65s backwards;
+  }
+  /* Copia blanca de la parte que se aparta: viaja con su trozo de foto. */
+  .cabecera[data-portada] .cabecera-izquierda {
+    display: block;
+    animation: cabecera-aparta 0.85s cubic-bezier(0.7, 0, 0.2, 1) 0.55s both;
+  }
+}
+@keyframes heroe-aparta {
+  to {
+    translate: calc(var(--heroe-x) * -1 - 4px) 0;
+    visibility: hidden;
+  }
+}
+@keyframes cabecera-aparta {
+  from {
+    clip-path: polygon(
+      0 0,
+      var(--heroe-x) 0,
+      calc(var(--heroe-x) - var(--cabecera-alta) * var(--corte)) 100%,
+      0 100%
+    );
+  }
+  to {
+    clip-path: polygon(0 0, 0 0, calc(var(--cabecera-alta) * var(--corte) * -1) 100%, 0 100%);
+    visibility: hidden;
+  }
+}
+@keyframes heroe-corta {
+  from {
+    clip-path: polygon(
+      calc(var(--heroe-x) - 2px) 0,
+      calc(var(--heroe-x) + 3px) 0,
+      calc(var(--heroe-x) + 3px) 0,
+      calc(var(--heroe-x) - 2px) 0
+    );
+  }
+}
+@keyframes heroe-borra {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes heroe-asoma {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes heroe-sube {
+  from {
+    translate: 0 135%;
+  }
+}
+@keyframes heroe-abre {
+  from {
+    clip-path: polygon(
+      var(--heroe-x2) 0,
+      var(--heroe-x2) 0,
+      calc(var(--heroe-x2) - var(--inclina)) 100%,
+      calc(var(--heroe-x2) - var(--inclina)) 100%
+    );
+  }
+}
+@keyframes heroe-encaja {
+  from {
+    translate: 0 0;
+    scale: 1;
+  }
+}

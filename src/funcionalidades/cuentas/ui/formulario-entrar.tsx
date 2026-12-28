@@ -8,6 +8,7 @@ import { crearClienteNavegador } from "@/compartido/supabase/navegador";
 import { Aviso } from "@/compartido/ui/aviso";
 import { Boton } from "@/compartido/ui/boton";
 import { Campo } from "@/compartido/ui/campo";
+import { destinoAlEntrar } from "../acciones";
 import { esquemaEntrar } from "../logica/esquemas";
 import { MENSAJES_AUTH, mensajeErrorAuth } from "../logica/errores-auth";
 import { Captcha, type ControlCaptcha } from "./captcha";
@@ -48,7 +49,9 @@ export function FormularioEntrar({ siguiente }: { siguiente: string }) {
         captcha.current?.reiniciar();
         return;
       }
-      irRecargando(siguiente);
+      irRecargando(
+        siguiente === RUTAS.cuenta ? await destinoAlEntrar().catch(() => RUTAS.cuenta) : siguiente,
+      );
     } catch {
       setMensaje(MENSAJES_AUTH.captcha);
       setEnviando(false);
@@ -82,7 +85,13 @@ export function FormularioEntrar({ siguiente }: { siguiente: string }) {
         </Link>
       </div>
       <Captcha ref={captcha} />
-      <Boton type="submit" tamano="grande" cargando={enviando} textoCargando="Entrando…">
+      <Boton
+        type="submit"
+        variante="oscuro"
+        tamano="grande"
+        cargando={enviando}
+        textoCargando="Entrando…"
+      >
         Entrar
       </Boton>
       <p className="text-gris">

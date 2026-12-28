@@ -1,11 +1,12 @@
 import { negocio } from "@/config/negocio";
 
-// Secciones de la portada, en el orden en que aparecen.
+// Secciones de la portada. Servicios va primero aunque la galería aparezca antes: es lo que
+// más se busca.
 export const SECCIONES = [
   { href: "/#servicios", texto: "Servicios" },
   { href: "/#galeria", texto: "Galería" },
   { href: "/#opiniones", texto: "Opiniones" },
-  { href: "/#visitanos", texto: "Horario y dirección" },
+  { href: "/#visitanos", texto: "Horario" },
 ] as const;
 
 const { calle, codigoPostal, ciudad } = negocio.direccion;

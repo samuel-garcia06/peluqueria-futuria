@@ -25,6 +25,39 @@ test("cada servicio lleva a la reserva con el servicio ya elegido", async ({ pag
   await expect(servicios.first()).toContainText("€");
 });
 
+test("el titular se lee una sola vez aunque se pinte en dos colores", async ({ page }) => {
+  await page.goto("/");
+  await expect(
+    page.getByRole("heading", {
+      level: 1,
+      name: "Cercanos en el trato, precisos en la tijera.",
+      exact: true,
+    }),
+  ).toHaveCount(1);
+});
+
+test("la carta cambia de categoría y todos los servicios están en el HTML", async ({
+  page,
+  request,
+}) => {
+  await page.goto("/");
+  const carta = page.locator("#servicios");
+  const color = carta.getByRole("button", { name: "Color", exact: true });
+  const servicio = carta.getByRole("link", { name: /Color raíz/ });
+  await expect(color).toHaveAttribute("aria-expanded", "false");
+  await expect(servicio).toBeHidden();
+
+  await color.press("Enter");
+  await expect(color).toHaveAttribute("aria-expanded", "true");
+  await expect(servicio).toBeVisible();
+  await expect(carta.getByRole("link", { name: /Corte hombre/ })).toBeHidden();
+
+  // Para buscadores y para quien no use JavaScript.
+  const html = await (await request.get("/")).text();
+  for (const nombre of ["Corte hombre", "Lavado y peinado", "Color raíz", "Hidratación profunda"])
+    expect(html).toContain(nombre);
+});
+
 test("el horario sale de la base de datos y el teléfono se puede pulsar", async ({ page }) => {
   await page.goto("/");
   const visitanos = page.locator("#visitanos");
@@ -89,4 +122,13 @@ test("un enlace del menú de móvil lleva a su sección y cierra el menú", asyn
   await page.getByRole("dialog", { name: "Menú" }).getByRole("link", { name: "Galería" }).click();
   await expect(page.getByRole("dialog", { name: "Menú" })).toBeHidden();
   await expect(page).toHaveURL(/#galeria$/);
+});
+
+test("al pasar de la portada a la reserva, la cabecera deja de flotar transparente", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.locator(".heroe").getByRole("link", { name: "Reservar cita" }).click();
+  await expect(page.getByRole("heading", { name: "Elige el servicio" })).toBeVisible();
+  await expect(page.getByRole("banner")).toHaveCSS("background-color", "rgb(255, 255, 255)");
 });

@@ -4,7 +4,7 @@ import type { AnchorHTMLAttributes, ComponentPropsWithRef, ReactNode } from "rea
 import { IconoCargando } from "./iconos";
 import { unir } from "./unir";
 
-export type Variante = "primario" | "secundario" | "fantasma" | "oscuro" | "peligro";
+export type Variante = "primario" | "secundario" | "fantasma" | "oscuro" | "claro" | "peligro";
 export type Tamano = "normal" | "compacto" | "grande";
 
 // Estados: normal, ratón encima, foco (anillo visible solo con teclado), pulsado,
@@ -16,8 +16,11 @@ const VARIANTES: Record<Variante, string> = {
     "border border-grafito text-grafito hover:bg-grafito hover:text-papel active:bg-tinta active:text-papel disabled:border-niebla disabled:text-gris disabled:hover:bg-transparent",
   fantasma:
     "text-grafito underline decoration-1 underline-offset-[6px] hover:decoration-2 active:text-tinta disabled:text-gris",
-  // Panel de la peluquería: acción principal sin rojo (el rojo se leería como peligro).
+  // Acción principal que no es reservar (entrar, guardar, panel): el rojo no le toca.
   oscuro: "bg-grafito text-papel hover:bg-tinta active:bg-tinta disabled:bg-gris",
+  // Secundario sobre fondo negro.
+  claro:
+    "border border-papel/50 text-papel hover:border-papel hover:bg-papel hover:text-tinta active:bg-niebla active:text-tinta focus-visible:outline-papel disabled:text-niebla",
   // Confirmar algo que no se puede deshacer (cancelar una cita, quitar un cierre).
   peligro: "bg-error text-papel hover:bg-[#7f170e] active:bg-[#7f170e] disabled:bg-gris",
 };
@@ -33,7 +36,8 @@ export function estilosBoton(variante: Variante = "primario", tamano: Tamano = "
     "inline-flex select-none items-center justify-center gap-2 rounded-control font-bold whitespace-nowrap",
     "transition-[background-color,color,border-color,translate] duration-(--media) ease-salida",
     "hover:-translate-y-px active:translate-y-px active:duration-(--rapida)",
-    "focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-grafito",
+    "focus-visible:outline-3 focus-visible:outline-offset-3",
+    variante !== "claro" && "focus-visible:outline-grafito",
     "disabled:cursor-not-allowed disabled:hover:translate-y-0 aria-busy:cursor-progress",
     VARIANTES[variante],
     variante !== "fantasma" && TAMANOS[tamano],

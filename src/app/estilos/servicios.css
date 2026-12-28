@@ -1,0 +1,268 @@
+/* Carta de servicios. Base: móvil (acordeón). Desde 1024 px en horizontal, tres columnas. */
+.carta {
+  padding-block: clamp(3.5rem, 10vw, 6rem);
+}
+.carta-categoria button {
+  display: block;
+  width: 100%;
+  padding: 0.16em var(--margen-pagina);
+  color: var(--color-apagado);
+  font-size: clamp(3rem, 14vw, 6rem);
+  line-height: 1;
+  text-align: left;
+  letter-spacing: inherit;
+  overflow-wrap: anywhere;
+  transition:
+    color var(--media),
+    translate var(--media) var(--ease-salida);
+}
+.carta-grupo[data-abierta] .carta-categoria button {
+  color: var(--color-tinta);
+}
+.carta-categoria button:focus-visible {
+  outline: 3px solid var(--color-grafito);
+  outline-offset: -3px;
+}
+.carta-grupo:not([data-abierta]) > .carta-panel {
+  display: none;
+}
+.carta-panel {
+  padding-bottom: 2.75rem;
+}
+
+/* Contenedor de tamaño: dentro, 100cqh es la altura de la imagen y 34cqh lo que se inclina. */
+.carta-imagen {
+  --x1: calc(var(--margen-pagina) + 34cqh);
+  --x2: calc(100% + 34cqh);
+  position: relative;
+  height: clamp(15rem, 62vw, 28rem);
+  margin-top: 0.75rem;
+  container-type: size;
+}
+.carta-corte {
+  position: absolute;
+  inset: 0;
+  background: var(--color-humo);
+  clip-path: polygon(
+    var(--x1) 0,
+    var(--x2) 0,
+    calc(var(--x2) - 34cqh) 100%,
+    calc(var(--x1) - 34cqh) 100%
+  );
+}
+.carta-foto {
+  position: absolute;
+  inset: 0;
+}
+.carta-foto > img {
+  /* Algo más oscura: con fondos claros el corte se perdería sobre el blanco de la página. */
+  filter: grayscale(1) contrast(1.08) brightness(0.86);
+}
+.carta-imagen[data-color] img {
+  filter: none;
+}
+/* Categoría creada en el panel sin foto propia: el símbolo de la marca ocupa su sitio. */
+.carta-sin-foto .carta-corte {
+  background: var(--color-tinta);
+  color: var(--color-papel);
+}
+.carta-sin-foto .carta-foto {
+  display: grid;
+  place-items: center;
+}
+.carta-sin-foto svg {
+  width: auto;
+  height: min(62cqh, 20rem);
+}
+
+.carta-lista {
+  margin-top: 1.5rem;
+  padding-inline: var(--margen-pagina);
+}
+.carta-fila {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.3rem 1.25rem;
+  align-items: baseline;
+  border-top: 1px solid var(--color-niebla);
+  padding-block: 1.1rem 1.35rem;
+  transition:
+    translate var(--media) var(--ease-salida),
+    border-color var(--media);
+}
+.carta-nombre {
+  color: var(--color-tinta);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.carta-precio {
+  color: var(--color-tinta);
+  font-size: 1.65rem;
+  line-height: 1;
+  text-align: right;
+  white-space: nowrap;
+  word-spacing: 0.06em;
+}
+.carta-detalle,
+.carta-duracion,
+.carta-ayuda {
+  color: var(--color-gris);
+  text-wrap: pretty;
+}
+.carta-duracion {
+  text-align: right;
+  white-space: nowrap;
+}
+.carta-ayuda {
+  border-top: 1px solid var(--color-niebla);
+  padding-top: 1.1rem;
+}
+.carta-fila:active {
+  translate: 4px 0;
+  border-color: var(--color-tinta);
+}
+.carta-fila:focus-visible {
+  outline: 3px solid var(--color-grafito);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .carta-categoria button:hover {
+    color: var(--color-grafito);
+  }
+  .carta-fila:hover {
+    translate: 12px 0;
+    border-color: var(--color-tinta);
+  }
+}
+
+@media (min-width: 64rem) and (min-aspect-ratio: 1/1) and (scripting: enabled) {
+  .carta {
+    /* Con muchas categorías la letra encoge para que no choquen con la foto. */
+    --letra: calc(max(2.75rem, min(4.5vw, 8.3svh, 5.6rem)) * min(1, 4.4 / var(--n)));
+    --inicio: max(8rem, 22svh);
+    position: relative;
+    display: grid;
+    grid-template-rows: repeat(var(--n), auto) 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    min-height: calc(100svh - var(--cabecera-compacta));
+    padding-block: var(--inicio) 0;
+    overflow: hidden;
+  }
+  .carta-grupo {
+    display: contents;
+  }
+  .carta-categoria {
+    grid-column: 1;
+    z-index: 3;
+    justify-self: start;
+    max-width: calc(6.4em + var(--margen-pagina));
+    font-size: var(--letra);
+  }
+  .carta-categoria button {
+    width: auto;
+    padding: 0.22em 0.2em 0.33em var(--margen-pagina);
+    font-size: inherit;
+  }
+  .carta-grupo[data-abierta] .carta-categoria button {
+    translate: 0.24em 0;
+  }
+  /* Los paneles comparten celda: la altura es la del más largo y nada salta al cambiar. */
+  .carta-panel,
+  .carta-grupo:not([data-abierta]) > .carta-panel {
+    display: block;
+    grid-row: 1 / -1;
+    grid-column: 1;
+    padding: 0 var(--margen-pagina) 4rem
+      calc(var(--margen-pagina) + (100% - 2 * var(--margen-pagina)) * 0.6944);
+  }
+  .carta-grupo:not([data-abierta]) > .carta-panel {
+    visibility: hidden;
+  }
+  /* Franja inclinada de arriba abajo de la sección, como si el corte la atravesara. */
+  .carta-imagen {
+    --util: calc(100cqw - 2 * var(--margen-pagina));
+    --x1: calc(var(--margen-pagina) + var(--util) * 0.4826);
+    --x2: calc(var(--margen-pagina) + var(--util) * 0.7315);
+    position: absolute;
+    inset: 0;
+    height: auto;
+    margin: 0;
+  }
+  .carta-foto {
+    right: auto;
+    left: calc(var(--x1) - 34cqh);
+    width: calc(var(--x2) - var(--x1) + 34cqh);
+  }
+  .carta-grupo[data-abierta] .carta-imagen {
+    z-index: 1;
+  }
+  /* La foto que se va aguanta debajo hasta que la nueva termina de bajar. */
+  .carta-grupo[data-saliente] .carta-imagen {
+    visibility: visible;
+  }
+  .carta-lista {
+    position: relative;
+    z-index: 2;
+    margin: 0;
+    padding: 0;
+  }
+  .carta-fila {
+    padding-block: 1.3rem clamp(1.4rem, 3.4svh, 2.4rem);
+  }
+  .carta-nombre {
+    font-size: clamp(1.2rem, 1.5vw, 1.8rem);
+  }
+  .carta-precio {
+    font-size: clamp(1.6rem, 2vw, 2.375rem);
+  }
+  .carta-detalle,
+  .carta-duracion {
+    font-size: clamp(1rem, 1.05vw, 1.25rem);
+  }
+}
+
+/* Cambio de categoría: la foto baja siguiendo el corte y los servicios entran detrás. */
+@media (prefers-reduced-motion: no-preference) {
+  .carta-grupo[data-abierta][data-cambio] .carta-corte {
+    animation: carta-baja 0.7s cubic-bezier(0.7, 0, 0.2, 1) backwards;
+  }
+  .carta-grupo[data-abierta] .carta-imagen[data-color] img {
+    animation: carta-tine 0.8s ease-in-out 0.45s backwards;
+  }
+  .carta-grupo[data-abierta][data-cambio] .carta-lista li {
+    animation: carta-entra 0.55s var(--ease-salida) backwards;
+    animation-delay: calc(0.12s + min(var(--i), 6) * 0.06s);
+  }
+}
+@keyframes carta-baja {
+  from {
+    clip-path: polygon(var(--x1) 0, var(--x2) 0, var(--x2) 0, var(--x1) 0);
+  }
+}
+@keyframes carta-tine {
+  from {
+    filter: grayscale(1);
+  }
+}
+@keyframes carta-entra {
+  from {
+    opacity: 0;
+    translate: 0 24px;
+  }
+}
+
+/* Sin JavaScript no se puede cambiar de categoría: se enseñan todas, una detrás de otra. */
+@media (scripting: none) {
+  .carta,
+  .carta-grupo,
+  .carta-panel,
+  .carta-grupo:not([data-abierta]) > .carta-panel {
+    display: block;
+    visibility: visible;
+  }
+  .carta-categoria button {
+    color: var(--color-tinta);
+  }
+}

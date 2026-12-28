@@ -70,7 +70,13 @@ export function FormularioContrasena() {
         required
         error={errores.repetir}
       />
-      <Boton type="submit" tamano="grande" cargando={enviando} textoCargando="Guardando…">
+      <Boton
+        type="submit"
+        variante="oscuro"
+        tamano="grande"
+        cargando={enviando}
+        textoCargando="Guardando…"
+      >
         Guardar contraseña
       </Boton>
     </form>

@@ -1,0 +1,209 @@
+/*
+ * Galería: fotos sueltas sobre casi negro, a escalas muy distintas. Cada pieza se coloca con
+ * coordenadas (--x, --y, --w, --h) en una lámina de 375 de ancho (móvil) o de 1920 (desde
+ * 768 px) que crece con la pantalla.
+ */
+.galeria {
+  --u: calc(100cqw / 375);
+  position: relative;
+  container-type: inline-size;
+  overflow: clip;
+  background: var(--color-tinta);
+  color: var(--color-papel);
+}
+.galeria-titulo {
+  position: absolute;
+  z-index: 1;
+  top: 19cqw;
+  left: var(--margen-pagina);
+  font-size: 18cqw;
+  line-height: 0.94;
+  pointer-events: none;
+}
+.galeria-fotos {
+  position: relative;
+  height: calc(1430 * var(--u));
+}
+.galeria-pieza {
+  position: absolute;
+  top: calc(var(--y) * var(--u));
+  left: calc(var(--x) * var(--u));
+  width: calc(var(--w) * var(--u));
+  height: calc(var(--h) * var(--u));
+}
+.galeria-pieza:nth-child(1) {
+  --x: 75;
+  --y: 235;
+  --w: 300;
+  --h: 370;
+  --p: 18px;
+}
+.galeria-pieza:nth-child(2) {
+  --x: 0;
+  --y: 640;
+  --w: 332;
+  --h: 236;
+  --p: -14px;
+}
+.galeria-pieza:nth-child(3) {
+  --x: 155;
+  --y: 925;
+  --w: 220;
+  --h: 290;
+  --p: 34px;
+}
+.galeria-pieza:nth-child(4) {
+  --x: 20;
+  --y: 960;
+  --w: 116;
+  --h: 176;
+  --p: -10px;
+}
+.galeria-pieza:nth-child(5) {
+  --x: 20;
+  --y: 1250;
+  --w: 256;
+  --h: 170;
+  --p: 0px;
+}
+.galeria-nota {
+  max-width: 24rem;
+  padding: 1.5rem var(--margen-pagina) clamp(4rem, 14vw, 6rem);
+  color: var(--color-niebla);
+  font-size: 1.125rem;
+  text-wrap: pretty;
+}
+
+.galeria-boton {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  container-type: size;
+  overflow: hidden;
+  background: var(--color-grafito);
+  cursor: zoom-in;
+}
+.galeria-boton:focus-visible {
+  outline: 3px solid var(--color-papel);
+  outline-offset: 5px;
+}
+.galeria-boton img {
+  object-fit: cover;
+}
+.galeria-gris {
+  filter: grayscale(1) contrast(1.06);
+}
+.galeria-color {
+  clip-path: polygon(0 0, 0 0, -34cqh 100%, -34cqh 100%);
+  transition: clip-path 0.7s cubic-bezier(0.6, 0, 0.2, 1);
+}
+.galeria-boton:focus-visible .galeria-color,
+.galeria-boton:active .galeria-color {
+  clip-path: polygon(0 0, calc(100% + 34cqh) 0, 100% 100%, -34cqh 100%);
+}
+@media (hover: hover) {
+  .galeria-boton:hover .galeria-color {
+    clip-path: polygon(0 0, calc(100% + 34cqh) 0, 100% 100%, -34cqh 100%);
+  }
+}
+
+@media (min-width: 48rem) {
+  .galeria {
+    --u: calc(100cqw / 1920);
+  }
+  .galeria-titulo {
+    top: calc(150 * var(--u));
+    font-size: calc(196 * var(--u));
+  }
+  .galeria-fotos {
+    height: calc(1830 * var(--u));
+  }
+  .galeria-pieza:nth-child(1) {
+    --x: 1130;
+    --y: -48; /* a sangre por arriba: con el movimiento nunca se separa del borde */
+    --w: 790;
+    --h: 948;
+    --p: 40px;
+  }
+  .galeria-pieza:nth-child(2) {
+    --x: 0;
+    --y: 620;
+    --w: 1010;
+    --h: 700;
+    --p: -30px;
+  }
+  .galeria-pieza:nth-child(3) {
+    --x: 1130;
+    --y: 1010;
+    --w: 430;
+    --h: 560;
+    --p: 84px;
+  }
+  .galeria-pieza:nth-child(4) {
+    --x: 1642;
+    --y: 1180;
+    --w: 278;
+    --h: 420;
+    --p: 22px;
+  }
+  .galeria-pieza:nth-child(5) {
+    --x: 530;
+    --y: 1420;
+    --w: 480;
+    --h: 320;
+    --p: 0px;
+  }
+  .galeria-nota {
+    position: absolute;
+    top: calc(1420 * var(--u));
+    left: var(--margen-pagina);
+    max-width: calc(490 * var(--u) - var(--margen-pagina));
+    padding: 0;
+    font-size: clamp(0.95rem, calc(24 * var(--u)), 1.5rem);
+    line-height: 1.4;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .galeria-pieza {
+      animation: galeria-flota linear both;
+      animation-timeline: view();
+    }
+    /* Con el dedo no hay «pasar el ratón»: el color entra cuando la foto llega al centro. */
+    @media (hover: none) {
+      .galeria-color {
+        animation: galeria-tine linear both;
+        animation-timeline: view();
+        animation-range: cover 38% cover 56%;
+      }
+    }
+  }
+}
+@keyframes galeria-flota {
+  from {
+    translate: 0 var(--p);
+  }
+  to {
+    translate: 0 calc(var(--p) * -1);
+  }
+}
+@keyframes galeria-tine {
+  to {
+    clip-path: polygon(0 0, calc(100% + 34cqh) 0, 100% 100%, -34cqh 100%);
+  }
+}
+
+/* De la miniatura al visor: la foto crece desde su sitio mientras lo demás se funde. */
+::view-transition-group(foto-galeria) {
+  z-index: 1;
+  animation-duration: 0.42s;
+  animation-timing-function: var(--ease-salida);
+}
+::view-transition-old(foto-galeria),
+::view-transition-new(foto-galeria) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}

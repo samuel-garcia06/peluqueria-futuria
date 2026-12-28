@@ -24,9 +24,15 @@ const nombreDe = (u: Usuario) => `Cliente E2E ${/^e2e-(\d+)@/.exec(u.email)![1]}
 
 async function entrarAlPanel(page: Page) {
   await entrar(page, administradora());
-  await page.goto("/admin");
-  await expect(page.getByRole("heading", { name: "Hoy", level: 1 })).toBeVisible();
+  await expect(page).toHaveURL(/\/admin$/); // directa al calendario, sin pasar por la cuenta
+  await expect(page.getByRole("navigation", { name: "Vista" })).toBeVisible();
 }
+
+/** Una cita en el calendario: su nombre empieza por la hora y acaba por el estado. */
+const enCalendario = (page: Page, quien: string, hora = "", estado = "") =>
+  page
+    .locator(".rejilla")
+    .getByRole("link", { name: new RegExp(`^${hora}.*${quien},.*${estado}$`) });
 
 test.describe("acceso", () => {
   test("un visitante que entra en /admin va a entrar y no recibe nada del panel", async ({
@@ -35,7 +41,7 @@ test.describe("acceso", () => {
     const respuesta = await page.request.get("/admin/citas", { maxRedirects: 0 });
     expect(respuesta.status()).toBe(307);
     expect(respuesta.headers().location).toContain("/entrar?siguiente=%2Fadmin%2Fcitas");
-    expect(await respuesta.text()).not.toMatch(/Agenda|Por confirmar|Cliente E2E/);
+    expect(await respuesta.text()).not.toMatch(/Próxima cita|Por confirmar|Cliente E2E/);
     await page.goto("/admin");
     await expect(page).toHaveURL(/\/entrar\?siguiente=%2Fadmin/);
   });
@@ -55,18 +61,28 @@ test.describe("acceso", () => {
     await entrar(page, usuarioPara(info, 1));
     for (const ruta of [
       "/admin",
+      "/admin?vista=mes",
+      `/admin?vista=dia&fecha=${dias[12]}`,
+      "/admin?q=Cliente",
       "/admin/citas?vista=lista",
       "/admin/servicios",
       "/admin/horario",
+      "/admin/datos",
     ]) {
       const html = await (await page.request.get(ruta)).text();
-      expect(html, ruta).not.toMatch(/Agenda de hoy|Por confirmar|Horario semanal|Nuevo servicio/);
+      expect(html, ruta).not.toMatch(
+        /Próxima cita|Por confirmar|Ver canceladas|Horario semanal|Nuevo servicio|Cambiar contraseña/,
+      );
       expect(html, ruta).not.toContain(nombreDe(clienta(info, 1)));
       expect(html, ruta).not.toMatch(/6110000\d\d/);
     }
+    // La dirección antigua tampoco delata adónde ha ido el panel.
+    await page.goto("/admin/citas");
+    await expect(page.getByRole("heading", { name: "Aquí no hay nada que cortar." })).toBeVisible();
+    await expect(page).toHaveURL(/\/admin\/citas$/);
     await page.goto("/admin");
     await expect(page.getByRole("heading", { name: "Aquí no hay nada que cortar." })).toBeVisible();
-    await expect(page.getByRole("navigation", { name: "Panel" })).toHaveCount(0);
+    await expect(page.getByRole("navigation", { name: "Vista" })).toHaveCount(0);
   });
 });
 
@@ -82,25 +98,149 @@ test("confirmar y cancelar una cita", async ({ page }, info) => {
   // Las solicitudes nuevas aparecen nada más entrar.
   await expect(page.locator("#por-confirmar")).toContainText(nombreDe(u));
 
-  await page.goto(`/admin/citas?vista=dia&fecha=${dia}`);
-  const suyas = page.getByRole("article").filter({ hasText: nombreDe(u) });
-  await expect(suyas).toHaveCount(2);
+  await page.goto(`/admin?vista=dia&fecha=${dia}`);
+  const [hora1, hora2] = [h1, h2].map((h) => h!.replace(/^0/, ""));
+  await expect(enCalendario(page, nombreDe(u))).toHaveCount(2);
 
-  const primera = suyas.nth(0);
-  await expect(primera).toContainText(h1.replace(/^0/, ""));
-  await expect(primera).toContainText("Por confirmar");
-  await primera.getByRole("button", { name: "Confirmar" }).click();
-  await expect(primera).toContainText("Confirmada");
+  await enCalendario(page, nombreDe(u), hora1, "por confirmar").click();
+  const ficha = page.getByRole("article").filter({ hasText: nombreDe(u) });
+  await expect(ficha).toContainText(hora1!);
+  await expect(ficha).toContainText("Por confirmar");
+  await ficha.getByRole("button", { name: "Confirmar" }).click();
+  await expect(ficha).toContainText("Confirmada");
+  await expect(enCalendario(page, nombreDe(u), hora1, ", confirmada")).toBeVisible();
 
-  const segunda = suyas.nth(1);
-  await segunda.getByRole("button", { name: "Cancelar" }).click();
+  await enCalendario(page, nombreDe(u), hora2).click();
+  // La hora no basta para saber que ya es la segunda: la primera termina cuando empieza esta.
+  await expect(ficha).toContainText("Por confirmar");
+  await expect(ficha).toContainText(hora2!);
   const dialogo = page.getByRole("dialog", { name: "¿Cancelar esta cita?" });
+  // Una confirmación a medias no pasa a otra cita: al volver a la primera, se cierra.
+  await ficha.getByRole("button", { name: "Cancelar" }).click();
+  await expect(dialogo).toBeVisible();
+  await page.goBack();
+  await expect(ficha).toContainText("Confirmada");
+  await expect(dialogo).toBeHidden();
+  await page.goForward();
+  await expect(ficha).toContainText("Por confirmar");
+  await expect(dialogo).toBeHidden();
+
+  await ficha.getByRole("button", { name: "Cancelar" }).click();
   await expect(dialogo).toContainText(nombreDe(u));
   await expect(dialogo.getByRole("button", { name: "No, mantenerla" })).toBeFocused();
   await dialogo.getByRole("button", { name: "Sí, cancelar" }).click();
   await expect(dialogo).toBeHidden();
-  await expect(segunda).toContainText("Cancelada");
-  await expect(segunda.getByRole("button", { name: "Cancelar" })).toHaveCount(0);
+  await expect(ficha).toContainText("Cancelada");
+  await expect(ficha.getByRole("button", { name: "Cancelar" })).toHaveCount(0);
+
+  // Cancelada: deja de ocupar el calendario, salvo que se pidan las canceladas.
+  await expect(enCalendario(page, nombreDe(u), hora2)).toHaveCount(0);
+  await page.getByRole("link", { name: /^Ver canceladas/ }).click();
+  await expect(enCalendario(page, nombreDe(u), hora2, "cancelada")).toBeVisible();
+});
+
+test("citas de 15 minutos seguidas: se pulsan, se buscan y se confirman desde la lista", async ({
+  page,
+}, info) => {
+  const barba = await servicioPorNombre("Arreglo de barba");
+  const dia = (await diasConHuecosApi((await servicioPorNombre("Corte hombre")).id))[15];
+  const [h1, h2] = movil(info) ? ["10:00", "10:15"] : ["12:00", "12:15"];
+  const [a, b] = [clienta(info, 0), clienta(info, 1)];
+  await reservarPorApi(a, barba.id, instanteEn(dia, h1, ZONA));
+  await reservarPorApi(b, barba.id, instanteEn(dia, h2, ZONA));
+
+  await entrarAlPanel(page);
+  await page.goto(`/admin?vista=semana&fecha=${dia}`);
+  const cajas = [];
+  for (const [quien, hora] of [
+    [a, h1],
+    [b, h2],
+  ] as const) {
+    const caja = await enCalendario(page, nombreDe(quien), hora).boundingBox();
+    expect(caja!.height).toBeGreaterThanOrEqual(24); // WCAG 2.2: tamaño mínimo para pulsar
+    cajas.push(caja!);
+  }
+  expect(cajas[0]!.y + cajas[0]!.height).toBeLessThanOrEqual(cajas[1]!.y);
+
+  // Por teléfono, con espacios, como lo diría la clienta.
+  const buscador = page.getByRole("searchbox", { name: "Buscar por nombre o teléfono" });
+  const numero = /^e2e-(\d+)@/.exec(a.email)![1]!.padStart(2, "0");
+  await buscador.fill(`611 000 0${numero}`);
+  await buscador.press("Enter");
+  const resultados = page.getByRole("region", { name: /«611 000 0\d\d»/ });
+  await expect(
+    resultados.getByRole("link", { name: new RegExp(nombreDe(a)) }).first(),
+  ).toBeVisible();
+  await expect(resultados).not.toContainText(nombreDe(b));
+
+  await page.goto("/admin");
+  const boton = page
+    .locator("#por-confirmar")
+    .getByRole("button", { name: new RegExp(`${nombreDe(b)}, .*, a las ${h2}$`) });
+  await boton.click();
+  await expect(boton).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: /^Por confirmar/ })).toBeFocused();
+});
+
+test("la vista y el día van en la dirección: Atrás, recargar y enlaces antiguos", async ({
+  page,
+}) => {
+  await entrarAlPanel(page);
+  const titulo = page.getByRole("heading", { level: 1 });
+
+  await page.goto("/admin?vista=semana&fecha=2026-12-30");
+  await expect(titulo).toContainText("28 de diciembre a 3 de enero");
+  await page.getByRole("link", { name: "Semana siguiente" }).click();
+  await expect(titulo).toContainText("4 a 10 de enero");
+  await page.reload();
+  await expect(titulo).toContainText("4 a 10 de enero");
+  await page.goBack();
+  await expect(titulo).toContainText("28 de diciembre a 3 de enero");
+
+  // Un festivo entre semana no parece un día libre, y desde el mes se llega a él.
+  await page.goto("/admin?vista=mes&fecha=2027-10-01");
+  await page.getByRole("link", { name: /12 de octubre, cerrado, fiesta nacional/i }).click();
+  await expect(titulo).toContainText("Martes, 12 de octubre");
+  await expect(page.getByText("Fiesta Nacional de España")).toBeVisible();
+
+  await page.goto("/admin/citas?vista=semana&fecha=2027-01-05");
+  await expect(page).toHaveURL(/\/admin\?vista=semana&fecha=2027-01-05$/);
+  await expect(titulo).toContainText("4 a 10 de enero");
+});
+
+test("desde Ajustes se llega a servicios y horario, y se vuelve", async ({ page }) => {
+  await entrarAlPanel(page);
+  await page.getByRole("button", { name: "Ajustes" }).click();
+  await page.getByRole("link", { name: "Horario y cierres" }).click();
+  await expect(page.getByRole("heading", { name: "Horario", level: 1 })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Ver la web" })).toBeHidden(); // menú cerrado
+  await page.getByRole("link", { name: "Volver al calendario" }).click();
+  await expect(page.getByRole("navigation", { name: "Vista" })).toBeVisible();
+});
+
+test("la administradora no pasa por «Mi cuenta» y cambia sus datos en Ajustes", async ({
+  page,
+}, info) => {
+  await entrarAlPanel(page);
+  await page.goto("/cuenta");
+  await expect(page).toHaveURL(/\/admin$/);
+  await expect(page.getByRole("navigation", { name: "Vista" })).toBeVisible();
+
+  await page.getByRole("button", { name: "Ajustes" }).click();
+  await page.getByRole("link", { name: "Mi nombre y teléfono" }).click();
+  await expect(page.getByRole("heading", { name: "Mis datos", level: 1 })).toBeVisible();
+  // Las dos pantallas comparten cuenta: solo una guarda, para no pisarse.
+  if (movil(info)) return;
+  const nombre = page.getByLabel("Nombre", { exact: true });
+  const anterior = await nombre.inputValue();
+  await nombre.fill("Administradora Nueva");
+  await page.getByRole("button", { name: "Guardar cambios" }).click();
+  await expect(page.getByText("Datos guardados.")).toBeVisible();
+  await page.reload();
+  await expect(nombre).toHaveValue("Administradora Nueva");
+  await nombre.fill(anterior);
+  await page.getByRole("button", { name: "Guardar cambios" }).click();
+  await expect(page.getByText("Datos guardados.")).toBeVisible();
 });
 
 test("crear un servicio y desactivarlo: la web pública lo refleja", async ({ page }, info) => {
@@ -138,7 +278,7 @@ test("bloquear un día: avisa de sus citas sin cancelarlas y deja de ofrecerse",
 }, info) => {
   const corte = await servicioPorNombre("Corte hombre");
   // Días contados desde el principio y los bloqueados, los últimos: bloquear uno no mueve
-  // los de las demás pruebas (reserva.spec usa del 0 al 9; este archivo, 12, 14, 16 y 17).
+  // los de las demás pruebas (reserva.spec usa del 0 al 9; este archivo, 12, 14, 15, 16 y 17).
   const dia = (await diasConHuecosApi(corte.id))[movil(info) ? 17 : 16];
   const u = clienta(info, 1);
   await reservarPorApi(u, corte.id, instanteEn(dia, "10:00", ZONA));
@@ -158,10 +298,9 @@ test("bloquear un día: avisa de sus citas sin cancelarlas y deja de ofrecerse",
   );
 
   // La cita sigue en pie…
-  await page.goto(`/admin/citas?vista=dia&fecha=${dia}`);
-  await expect(page.getByRole("article").filter({ hasText: nombreDe(u) })).toContainText(
-    "Por confirmar",
-  );
+  await page.goto(`/admin?vista=dia&fecha=${dia}`);
+  await expect(enCalendario(page, nombreDe(u), "10:00", "por confirmar")).toBeVisible();
+  await expect(page.getByText("Formación")).toBeVisible();
 
   // …pero el día ya no se ofrece en la reserva.
   await page.goto(`/reservar?servicio=${corte.id}`);
