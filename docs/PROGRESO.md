@@ -487,3 +487,13 @@ demostración: no hay datos reales, dominio ni correo, y el plan Hobby no admite
 
 Pendiente: que el usuario confirme la forma de publicar; crear el Supabase de producción; importar en
 Vercel; comprobar en la dirección real (también `Secure` y HSTS) y limpiar los datos de prueba.
+
+### Publicación (2026-12-28)
+
+- Demostración aprobada por el usuario. Dirección prevista: `remolino-peluqueria.vercel.app`.
+- Supabase de producción creado: `peluqueria-produccion` (`atwlhbelgppftnocmtbu`, Irlanda). Migraciones y
+  seed aplicados por SQL Editor, historial anotado, permisos con la misma huella que la BD local. Sin
+  usuarios ni citas. Contraseña mínima 10.
+- La contraseña de la base de datos no se guardó: si hace falta, se cambia en Database → Settings.
+- Falta: conectar GitHub en Vercel (usuario), desactivar **Confirm email** (pide permiso), variables, desplegar,
+  URL de Auth, cuenta de la peluquera y comprobaciones. El CAPTCHA está sin activar en este proyecto.
