@@ -495,5 +495,9 @@ Vercel; comprobar en la dirección real (también `Secure` y HSTS) y limpiar los
   seed aplicados por SQL Editor, historial anotado, permisos con la misma huella que la BD local. Sin
   usuarios ni citas. Contraseña mínima 10.
 - La contraseña de la base de datos no se guardó: si hace falta, se cambia en Database → Settings.
-- Falta: conectar GitHub en Vercel (usuario), desactivar **Confirm email** (pide permiso), variables, desplegar,
-  URL de Auth, cuenta de la peluquera y comprobaciones. El CAPTCHA está sin activar en este proyecto.
+- **Confirm email** desactivado con permiso del usuario. CAPTCHA sin activar en este proyecto: la clave de
+  prueba no frenaría a nadie. Direcciones de Auth puestas.
+- Vercel: proyecto `peluqueria-futuria1` (cuenta del curso, Hobby), unido a este repositorio: cada push a
+  `main` publica. Cinco variables, solo en Production. Vercel creó una copia del repositorio,
+  `peluqueria-futuria1`, que no se usa; el usuario puede borrarla.
+- Falta: cuenta de la peluquera, comprobaciones en la dirección real y limpiar los datos de prueba.

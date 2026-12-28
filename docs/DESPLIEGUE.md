@@ -44,12 +44,14 @@ el horario; no crea usuarios ni citas. En la terminal, dentro del proyecto:
 
 1. **Sign In / Providers → Email**: **Confirm email** desactivado (no hay correo) y **Minimum password
    length** en `10`.
-2. **Attack Protection**: activa CAPTCHA, **Turnstile**, con la clave secreta de prueba de docs/CORREO.md.
+2. **Attack Protection**: en la demostración, sin activar (la clave de prueba no frena a nadie). Con clientes
+   reales, CAPTCHA **Turnstile** con las claves reales.
 3. **URL Configuration**: Site URL `https://NOMBRE.vercel.app` y en Redirect URLs `https://NOMBRE.vercel.app/**`.
 
 ### 4. Vercel
 
 1. [vercel.com/new](https://vercel.com/new) → conecta GitHub → **Import** en `peluqueria-futuria`.
+   No pegues la dirección del repositorio en la casilla: Vercel haría una copia y publicaría desde ella.
 2. Nombre del proyecto: decide la dirección (`NOMBRE.vercel.app`).
 3. **Environment Variables**:
 
