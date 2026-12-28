@@ -13,7 +13,11 @@ Se actualiza en cada parada. Estados: ⬜ sin empezar · 🔄 en curso · ⏸️
 | 6     | Cuentas y reserva de citas             | ✅ cerrada                 |
 | 7     | Panel de administración                | ✅ cerrada                 |
 | 8     | Revisión de seguridad completa         | ✅ cerrada                 |
-| R     | Rediseño (antes de la Parte 9)         | ⏸️ terminada, esperando OK |
+| R     | Rediseño (antes de la Parte 9)         | ✅ cerrada                 |
+| P1    | Panel nuevo: el calendario             | ⏸️ terminada, esperando OK |
+| P2    | Panel nuevo: ficha, ajustes y móvil    | ⬜                         |
+| P3    | Panel nuevo: citas por teléfono        | ⬜                         |
+| P4    | Panel nuevo: repaso final              | ⬜                         |
 | 9     | Despliegue en Vercel                   | ⬜                         |
 
 ## Parte 0 — 2026-12-22
@@ -414,3 +418,32 @@ bloqueo), resto 100, CLS 0.
 panel nuevo; si allí no hacen falta, borrarlas.
 
 Capturas: `docs/capturas/rediseno/despues` y las comparativas `docs/capturas/rediseno/comparativa-*.jpg`.
+
+## Panel nuevo · Parte 1: el calendario — 2026-12-28
+
+Encargo literal: `docs/referencia-panel/PROMPT.md` (4 partes, con parada en cada una; sustituye al
+panel de la Parte 7). La carpeta de referencia está en el repositorio y fuera de ESLint y Prettier.
+
+Hecho: `/admin` es el calendario (día, semana y mes; la vista y la fecha van en la dirección).
+Desaparecen «Hoy», «Citas» y el menú de cuatro pestañas; `/admin/citas` redirige. «Servicios» y
+«Horario» siguen igual, dentro del botón «Ajustes». Columna con la próxima cita, las citas por
+confirmar de cualquier fecha y el buscador. Sin librería de calendario ni cambios en la base de datos.
+
+Decisiones:
+
+- Las posiciones salen de `panel/logica/rejilla.ts` en minutos de reloj local; las horas con citas de
+  menos de 30 minutos se estiran para que se lean y se puedan pulsar.
+- Las canceladas se ocultan; con «Ver canceladas» van a la derecha y no tapan a las activas.
+- Pulsar una cita abre en la columna la tarjeta de antes con todas sus acciones. **Provisional** hasta
+  la ficha de la Parte 2. También es provisional que en móvil la semana se desplace de lado.
+- «Por confirmar» incluye las de los últimos 30 días que pasaron sin contestar.
+- La búsqueda mira lo que viene y 3 meses atrás, ampliable con «Buscar más atrás».
+- «Apuntar cita» no se muestra hasta la Parte 3.
+- El calendario se refresca solo cada minuto y al volver a la pestaña, si hay conexión.
+
+Fallo corregido: al pasar de una cita a otra, la ficha reutilizaba la confirmación de «Cancelar» que
+estuviera abierta. Ahora cada cita tiene la suya (`key` en `tarjeta-cita.tsx`), con prueba.
+
+Comprobado: lint, formato, typecheck y build OK; unitarias 144/144; integración local 91/91; e2e
+85 pasan, 3 omitidas (las de un solo tamaño), 0 fallos. Capturas a 768, 1024, 1440 y 1920 px en `docs/capturas/panel/parte-1`, sin desbordes.
+Sin comprobar: Safari, Firefox, un móvil físico y un lector de pantalla real.

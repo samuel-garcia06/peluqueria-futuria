@@ -1,0 +1,700 @@
+/* Calendario del panel. Las posiciones (top, height) llegan calculadas de logica/rejilla.ts. */
+
+.barra-panel {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: grid;
+  grid-template:
+    "logo ajustes" auto
+    "vistas vistas" auto
+    "buscar buscar" auto / 1fr auto;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+  padding: 0.75rem var(--margen-panel);
+  border-bottom: 1px solid var(--color-humo);
+  background: var(--color-papel);
+}
+
+:root {
+  --margen-panel: clamp(1rem, 2.1vw, 2.5rem);
+  --barra-panel: 4.25rem;
+}
+
+@media (width >= 48rem) {
+  .barra-panel {
+    gap: 0.75rem 1rem;
+    grid-template: "logo vistas buscar ajustes" 1fr / auto auto minmax(10rem, 20rem) auto;
+    justify-content: space-between;
+    height: var(--barra-panel);
+    padding-block: 0;
+  }
+}
+@media (width >= 80rem) {
+  /* La búsqueda cae sobre la columna donde salen sus resultados. */
+  .barra-panel {
+    grid-template-columns: 1fr auto 1fr auto;
+  }
+  .barra-panel .buscador {
+    justify-self: end;
+    width: min(100%, 20rem);
+  }
+}
+@media (width < 48rem) {
+  .barra-panel {
+    position: static; /* en el móvil ocuparía media pantalla */
+  }
+}
+
+.selector-vista {
+  grid-area: vistas;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(clamp(4.75rem, 7vw, 6rem), 1fr));
+  padding: 3px;
+  border: 1px solid var(--color-niebla);
+  border-radius: 6px;
+}
+.selector-vista a {
+  display: grid;
+  place-items: center;
+  min-height: 2.5rem;
+  border-radius: 3px;
+  font-weight: 700;
+  color: var(--color-tinta);
+  transition: background-color var(--media);
+}
+.selector-vista a:hover {
+  background: var(--color-espejo);
+}
+.selector-vista a[aria-current] {
+  background: var(--color-tinta);
+  color: var(--color-papel);
+}
+.selector-vista a:focus-visible {
+  outline: 3px solid var(--color-grafito);
+  outline-offset: 3px;
+}
+
+.buscador {
+  grid-area: buscar;
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.menu-ajustes {
+  position: fixed;
+  inset: 4rem var(--margen-panel) auto auto;
+  width: min(17rem, calc(100vw - 2 * var(--margen-panel)));
+  padding: 0.5rem;
+  border: 1px solid var(--color-niebla);
+  border-radius: var(--radius-panel);
+  background: var(--color-papel);
+  color: var(--color-tinta);
+  box-shadow: var(--shadow-flotante);
+}
+
+/* ---------- Disposición: calendario y columna ---------- */
+
+.panel-calendario {
+  display: grid;
+  grid-template: "arriba" auto "calendario" auto "confirmar" auto / minmax(0, 1fr);
+  gap: 1.25rem;
+  padding: 1.25rem var(--margen-panel) 3rem;
+}
+.columna-panel {
+  display: contents;
+}
+.columna-panel > :first-child {
+  grid-area: arriba;
+}
+.por-confirmar {
+  grid-area: confirmar;
+  scroll-margin-top: calc(var(--barra-panel) + 1rem);
+}
+
+@media (width >= 80rem) {
+  .panel-calendario {
+    grid-template: "calendario columna" auto / minmax(0, 1fr) clamp(20rem, 22vw, 26rem);
+    gap: 0 clamp(1.5rem, 2.1vw, 2.5rem);
+    padding-top: 0;
+  }
+  .panel-calendario > :last-child {
+    padding-top: 1.5rem;
+  }
+  .columna-panel {
+    grid-area: columna;
+    position: sticky;
+    top: var(--barra-panel);
+    display: grid;
+    align-content: start;
+    gap: 2rem;
+    max-height: calc(100svh - var(--barra-panel));
+    margin-inline: -0.5rem;
+    padding: 1.5rem 0.5rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .columna-panel > * {
+    grid-area: auto !important;
+  }
+}
+
+.proxima {
+  display: grid;
+  grid-template:
+    "cuando cuando" auto
+    "reloj quien" auto
+    "llamar llamar" auto
+    "atajo atajo" auto / auto 1fr;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+  padding: 1rem 1.25rem;
+  border-radius: var(--radius-panel);
+  background: var(--color-tinta);
+  color: var(--color-papel);
+}
+.proxima .cuando {
+  grid-area: cuando;
+  font-weight: 600;
+  color: var(--color-niebla);
+}
+.proxima .reloj {
+  grid-area: reloj;
+  font-size: 2.75rem;
+  line-height: 1;
+}
+.proxima .quien {
+  grid-area: quien;
+  display: grid;
+  min-width: 0;
+}
+.proxima .llamar {
+  grid-area: llamar;
+}
+.proxima .atajo {
+  grid-area: atajo;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.proxima .atajo:focus-visible {
+  outline: 3px solid var(--color-papel);
+  outline-offset: 2px;
+}
+@media (width >= 48rem) and (width < 80rem) {
+  .proxima {
+    grid-template:
+      "cuando cuando atajo llamar" auto
+      "reloj quien atajo llamar" auto / auto 1fr auto auto;
+  }
+}
+@media (width >= 80rem) {
+  .proxima {
+    grid-template: "cuando" auto "reloj" auto "quien" auto "llamar" auto / 1fr;
+    gap: 0;
+    padding: 1.5rem 1.75rem 1.75rem;
+  }
+  .proxima .reloj {
+    margin: 0.6rem 0 0.75rem;
+    font-size: clamp(4rem, 4.6vw, 5.5rem);
+  }
+  .proxima .llamar {
+    margin-top: 1.25rem;
+  }
+  .proxima .atajo {
+    display: none;
+  }
+}
+
+/* ---------- Estados: relleno, borde y trazo, nunca solo el color ---------- */
+
+.estado {
+  --borde: transparent;
+  border: 1.5px solid var(--borde);
+}
+.estado[data-estado="pendiente"] {
+  --borde: var(--color-ambar-borde);
+  border-style: dashed;
+  background: var(--color-ambar);
+  color: var(--color-ambar-tinta);
+}
+.estado[data-estado="confirmada"] {
+  background: var(--color-grafito);
+  color: var(--color-papel);
+}
+.estado[data-estado="completada"] {
+  background: #dfe2e7;
+  color: var(--color-grafito);
+}
+.estado[data-estado="no_presentada"] {
+  --borde: var(--color-error);
+  background: var(--color-papel);
+  color: var(--color-error);
+}
+.estado[data-estado="cancelada"] {
+  --borde: var(--color-apagado);
+  border-style: dotted;
+  background: var(--color-papel);
+  color: var(--color-gris);
+}
+
+/* ---------- Semana y día ---------- */
+
+.rejilla {
+  --eje: 3.5rem;
+  --minima: 0rem;
+  --estrecha: 3.75rem;
+  --cabeza: 3.25rem;
+  /* El día entero cabe en la pantalla si las horas no bajan de lo que se puede leer. */
+  --hora: clamp(3.625rem, calc((100svh - 15.5rem) / var(--horas)), 5.25rem);
+  position: relative;
+  display: grid;
+  padding-bottom: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+.rejilla[data-vista="dia"] {
+  --cabeza: 0.75rem;
+}
+@media (width < 48rem) {
+  .rejilla {
+    --eje: 3.5rem;
+    --estrecha: 2.25rem;
+    --hora: 4.25rem;
+  }
+  /* Provisional hasta la Parte 2: en el móvil la semana se desplaza de lado. */
+  .rejilla[data-vista="semana"] {
+    --minima: 7.5rem;
+    margin-right: calc(-1 * var(--margen-panel));
+    overflow-x: auto;
+  }
+  .rejilla[data-vista="semana"] .cabeza-dia {
+    top: 0;
+  }
+}
+
+.eje,
+.lineas,
+.cuerpo-dia {
+  position: relative;
+  height: var(--alto);
+  margin-top: var(--cabeza);
+}
+.eje > span {
+  position: absolute;
+  right: 0.75rem;
+  translate: 0 -50%;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--color-gris);
+}
+.eje > .etiqueta-ahora {
+  right: 0;
+  z-index: 3;
+  padding: 0.3rem 0.4rem;
+  border-radius: 3px;
+  background: var(--color-rotulador);
+  color: var(--color-papel);
+  font-weight: 700;
+}
+.lineas {
+  position: absolute;
+  inset: 0 0 auto var(--eje);
+  z-index: 1;
+  pointer-events: none;
+}
+.lineas > span {
+  position: absolute;
+  inset-inline: 0;
+  height: 1px;
+  background: var(--color-humo);
+}
+
+.dia-rejilla {
+  min-width: 0;
+}
+.cabeza-dia {
+  position: sticky;
+  top: var(--barra-panel);
+  z-index: 5;
+  display: flow-root;
+  height: var(--cabeza);
+  margin-bottom: calc(-1 * var(--cabeza));
+  background: var(--color-papel);
+}
+.cabeza-dia a {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  margin: 0.25rem 0 0 0.25rem;
+  padding: 0.3rem 0.55rem 0.35rem;
+  border-radius: var(--radius-control);
+  font-weight: 600;
+  color: var(--color-gris);
+}
+.cabeza-dia a > span::first-letter {
+  text-transform: uppercase;
+}
+.cabeza-dia a > span {
+  display: inline-block;
+}
+.cabeza-dia b {
+  font-family: var(--font-titular);
+  font-size: 1.65rem;
+  font-weight: 780;
+  line-height: 1.1;
+  color: var(--color-tinta);
+}
+.cabeza-dia a:hover {
+  background: var(--color-espejo);
+}
+.cabeza-dia a[aria-current] {
+  background: var(--color-tinta);
+}
+.cabeza-dia a[aria-current],
+.cabeza-dia a[aria-current] b {
+  color: var(--color-papel);
+}
+.cabeza-dia a:focus-visible {
+  outline: 3px solid var(--color-grafito);
+}
+.dia-estrecho .cabeza-dia a {
+  display: grid;
+  justify-items: center;
+  gap: 0;
+  margin-inline: 2px;
+  padding-inline: 0;
+  font-size: 0.8rem;
+  line-height: 1.1;
+}
+.dia-estrecho .cabeza-dia b {
+  font-size: 1.15rem;
+}
+
+.fuera,
+.rayado {
+  position: absolute;
+  inset-inline: 0;
+  background: var(--color-espejo);
+}
+.fuera > span {
+  position: absolute;
+  top: 50%;
+  left: 0.25rem;
+  z-index: 2;
+  padding-inline: 0.5rem;
+  background: var(--color-espejo);
+  translate: 0 -50%;
+  font-weight: 600;
+  color: var(--color-gris);
+}
+.rayado {
+  inset-inline: 3px;
+  z-index: 1;
+  border-radius: var(--radius-control);
+  /* La misma inclinación del corte de la web (34 px por cada 100). */
+  background: repeating-linear-gradient(108.8deg, var(--color-espejo) 0 9px, #dcdfe4 9px 10.5px);
+}
+.rayado.inset-0 {
+  inset: 0 3px;
+}
+.rotulo-cierre {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  width: fit-content;
+  max-width: calc(100% - 1rem);
+  margin: 0.5rem;
+  padding: 0.3rem 0.6rem;
+  border-radius: 3px;
+  background: var(--color-papel);
+  font-size: 0.9rem;
+  line-height: 1.3;
+  color: var(--color-gris);
+  overflow-wrap: anywhere;
+}
+.rotulo-cierre b {
+  font-size: 1rem;
+  color: var(--color-tinta);
+}
+.sin-citas {
+  position: absolute;
+  z-index: 2;
+  padding: 0.9rem 1rem;
+  font-size: 1.1rem;
+  color: var(--color-gris);
+}
+
+.cuerpo-dia > ol > li {
+  container: cita / inline-size;
+}
+.cuerpo-dia > ol {
+  position: absolute;
+  inset: 0 4px;
+  z-index: 2;
+}
+.cita {
+  position: absolute;
+  inset: 1px;
+  display: block;
+  padding: 0.3rem 0.55rem;
+  overflow: hidden;
+  border-radius: var(--radius-control);
+  font-size: 0.9375rem;
+  line-height: 1.25;
+  transition: filter var(--rapida);
+}
+.cita > span {
+  display: block;
+}
+.cita .que,
+.cita .falta {
+  font-size: 0.86rem;
+}
+/* Lo que no cabe entero «salta» a otra columna, que no se ve: nunca un renglón a medias. */
+.cita:not([data-alto="linea"]) {
+  display: flex;
+  flex-flow: column wrap;
+  column-gap: 2rem;
+}
+.cita:not([data-alto="linea"]) > * {
+  width: 100%;
+}
+.cita[data-alto="medio"] {
+  padding-block: 0.15rem;
+  line-height: 1.15;
+}
+.cita[data-alto="medio"] .que {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.cita[data-alto="linea"] {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+  padding-block: 0;
+  line-height: 1.2;
+}
+.cita[data-alto="linea"] .falta {
+  flex: none;
+}
+.cita[data-alto="linea"] .quien {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.cita[data-estado="cancelada"] {
+  padding-inline: 0.35rem;
+}
+.cita[data-estado="cancelada"] .quien {
+  text-decoration: line-through;
+}
+.cita:hover {
+  filter: brightness(0.94);
+}
+.cita[data-estado="confirmada"]:hover {
+  background: var(--color-tinta);
+  filter: none;
+}
+/* Con un filtro puesto, el resto sigue ocupando su sitio pero en segundo plano. */
+.cita[data-atenuada] {
+  --borde: var(--color-niebla);
+  border-style: solid;
+  background: var(--color-papel);
+  color: var(--color-gris);
+}
+.cita[aria-current],
+.cita:focus-visible {
+  z-index: 4;
+  outline: 3px solid var(--color-tinta);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--color-papel);
+}
+
+/* En la vista de día, si el bloque es ancho, cabe todo en una línea. */
+.cita .telefono,
+.cita .como {
+  display: none;
+}
+@container cita (width < 36rem) {
+  .cita[data-alto="linea"] .que {
+    display: none;
+  }
+}
+@container cita (width >= 36rem) {
+  .rejilla[data-vista="dia"] .cita {
+    display: grid;
+    grid-template-columns: minmax(10rem, 1.1fr) minmax(0, 1.5fr) 7.5rem 7rem;
+    align-items: baseline;
+    align-content: start;
+    column-gap: 1rem;
+    padding-inline: 0.9rem;
+    font-size: 1rem;
+  }
+  .rejilla[data-vista="dia"] .cita > * {
+    display: block;
+    overflow: hidden;
+    font-size: inherit;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .rejilla[data-vista="dia"] .cita .como {
+    font-weight: 600;
+    text-align: right;
+  }
+  .rejilla[data-vista="dia"] .cita[data-alto="linea"] {
+    align-content: center;
+  }
+}
+/* Donde no cabe el rótulo, queda el borde rojo sobre blanco (y el texto para el lector). */
+@container cita (width < 9.5rem) {
+  .cita[data-alto="linea"] .falta {
+    display: none;
+  }
+}
+
+.linea-ahora {
+  position: absolute;
+  inset-inline: 0 2px;
+  z-index: 3;
+  height: 2.5px;
+  translate: 0 -50%;
+  background: var(--color-rotulador);
+  box-shadow: 0 0 0 1px var(--color-papel);
+  pointer-events: none;
+}
+
+/* ---------- Mes ---------- */
+
+.mes {
+  --estrecha: 3.75rem;
+  display: grid;
+  grid-auto-rows: minmax(clamp(6.5rem, calc((100svh - 15.5rem) / 6), 10rem), auto);
+  grid-template-rows: auto;
+  column-gap: 0.5rem;
+  font-variant-numeric: tabular-nums;
+}
+.cabeza-mes {
+  padding: 0.25rem 0.375rem 0.6rem;
+  font-weight: 600;
+  color: var(--color-gris);
+}
+.casilla-mes {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  min-width: 0;
+  padding: 0.5rem 0.375rem 0.75rem;
+  border-top: 1px solid var(--color-niebla);
+  color: var(--color-gris);
+}
+.casilla-mes:hover {
+  background: var(--color-espejo);
+}
+.casilla-mes:focus-visible {
+  outline: 3px solid var(--color-grafito);
+  outline-offset: -3px;
+}
+.casilla-mes .numero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.5rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.casilla-mes .numero b {
+  font-family: var(--font-titular);
+  font-size: 1.3rem;
+  font-weight: 780;
+  line-height: 1.35;
+  color: var(--color-tinta);
+}
+.casilla-mes[data-cerrado] .numero b {
+  color: var(--color-gris);
+}
+.casilla-mes[aria-current] .numero b {
+  padding-inline: 0.5rem;
+  border-radius: 3px;
+  background: var(--color-tinta);
+  color: var(--color-papel);
+}
+.casilla-mes .motivo {
+  font-size: 0.86rem;
+  line-height: 1.25;
+}
+.casilla-mes .tira {
+  position: relative;
+  height: 0.75rem;
+  overflow: hidden;
+  border-radius: 2px;
+}
+.casilla-mes .tira > i {
+  position: absolute;
+  inset-block: 0;
+  background: var(--color-humo);
+}
+.casilla-mes[data-cerrado] .tira {
+  background: repeating-linear-gradient(
+    108.8deg,
+    var(--color-espejo) 0 6px,
+    var(--color-niebla) 6px 7.5px
+  );
+}
+.casilla-mes .tira > span {
+  position: absolute;
+  inset-block: 0;
+  z-index: 1;
+  border-right: 1px solid var(--color-papel);
+  background: var(--color-grafito);
+}
+.casilla-mes .tira > [data-estado="pendiente"] {
+  background: #eeae2f;
+}
+.casilla-mes .tira > [data-estado="completada"] {
+  background: var(--color-apagado);
+}
+.casilla-mes .tira > [data-estado="no_presentada"] {
+  border: 1.5px solid var(--color-error);
+  background: var(--color-papel);
+}
+.casilla-mes .tira > [data-estado="cancelada"] {
+  z-index: 0; /* si coincide con una activa, queda detrás */
+  background: var(--color-niebla);
+}
+.casilla-mes .tira > [data-atenuada] {
+  background: var(--color-niebla);
+}
+.pendiente-mes {
+  overflow: hidden;
+  padding: 0 0.35rem;
+  border-radius: 3px;
+  font-size: 0.86rem;
+  line-height: 1.45;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.mas-mes {
+  font-size: 0.86rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+@media (width < 48rem) {
+  .mes {
+    --estrecha: 2rem;
+    column-gap: 0.2rem;
+  }
+  .casilla-mes {
+    padding-inline: 0.125rem;
+  }
+  .pendiente-mes {
+    padding: 0 0.1rem;
+    font-size: 0.75rem;
+  }
+}

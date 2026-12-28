@@ -43,6 +43,7 @@ npm run format      # Prettier (format:check para solo comprobar)
 ```
 src/app/                 rutas (finas: componen funcionalidades)
   (publico)/             web pública con cabecera y pie: portada y textos legales
+  admin/                 panel: page.tsx es el calendario; (ajustes)/ servicios y horario
 src/funcionalidades/     citas/ servicios/ horario/ cuentas/ panel/ web/ (piezas de la web pública)
   <f>/ui/                componentes de interfaz
   <f>/logica/            reglas de negocio puras y esquemas Zod
@@ -54,7 +55,8 @@ src/compartido/          clientes Supabase (supabase/), resultado, mensajes, ses
                          rutas.ts (rutas internas), ui/ (botón, campo, aviso, iconos), fotos/
 src/app/globals.css      tokens del sistema visual (@theme de Tailwind): usar siempre sus nombres
 src/app/estilos/         CSS con geometría propia: heroe.css (hero y cabecera), servicios.css,
-                         galeria.css, secciones.css (resto de portada, pie, 404) y reserva.css
+                         galeria.css, secciones.css (resto de portada, pie, 404), reserva.css y
+                         panel.css (calendario de la administradora)
 src/app/fuentes.ts       Anybody (titulares, clase `titular`) y Schibsted Grotesk (textos)
 src/proxy.ts             refresca la sesión y redirige /cuenta y /admin a /entrar (no protege)
 src/config/negocio.ts    único sitio con nombre, dirección, contacto y redes

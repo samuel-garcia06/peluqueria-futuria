@@ -16,6 +16,7 @@ const eslintConfig = defineConfig([
     "playwright-report/**",
     "test-results/**",
     "docs/referencia-diseno/**",
+    "docs/referencia-panel/**",
   ]),
 ]);
 

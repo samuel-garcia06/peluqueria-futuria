@@ -4,6 +4,7 @@
 @import "./estilos/galeria.css";
 @import "./estilos/secciones.css";
 @import "./estilos/reserva.css";
+@import "./estilos/panel.css";
 
 /*
  * Tokens de diseño · rediseño «El corte» (docs/referencia-diseno, aprobado por el usuario).
@@ -29,6 +30,9 @@
   /* Panel: «pendiente» es lo que pide atención. Siempre con texto, nunca solo color. */
   --color-aviso: #7a4a00;
   --color-aviso-fondo: #fbf1dc;
+  --color-ambar: #ffe3a1; /* cita por confirmar en el calendario, con borde discontinuo */
+  --color-ambar-borde: #9a6708;
+  --color-ambar-tinta: #4d3000;
 
   /* Escala tipográfica fluida (de móvil a escritorio). */
   --text-titular: clamp(2.75rem, 1.2rem + 6vw, 7.5rem);

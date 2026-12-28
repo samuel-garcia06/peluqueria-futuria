@@ -13,7 +13,6 @@ export const RUTAS = {
   privacidad: "/privacidad",
   cookies: "/cookies",
   panel: "/admin",
-  panelCitas: "/admin/citas",
   panelServicios: "/admin/servicios",
   panelHorario: "/admin/horario",
 } as const satisfies Record<string, Route>;
@@ -66,15 +65,6 @@ export function rutaDeVuelta(
   const url = valor ? URL.parse(valor, origen) : null;
   if (!url || url.origin !== origen) return porDefecto as Route;
   return rutaInterna(`${url.pathname}${url.search}${url.hash}`, porDefecto);
-}
-
-/** Vista de citas del panel con sus filtros (solo los que tienen valor). */
-export function rutaCitasPanel(filtros: Record<string, string | undefined>): Route {
-  const parametros = new URLSearchParams(
-    Object.entries(filtros).filter((par): par is [string, string] => !!par[1]),
-  );
-  const consulta = parametros.toString();
-  return `/admin/citas${consulta ? `?${consulta}` : ""}` as Route;
 }
 
 /** Primer valor de un parámetro de la URL (Next da string, lista o nada). */
