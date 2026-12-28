@@ -15,7 +15,7 @@ export function MarcoCuenta({
     <div className="mx-auto w-full max-w-contenido px-margen py-14 sm:py-20">
       <div className="grid max-w-[28rem] gap-8">
         <div className="grid gap-3">
-          <h1 className="text-seccion font-extrabold text-tinta">{titulo}</h1>
+          <h1 className="titular text-seccion text-tinta">{titulo}</h1>
           {entradilla ? <div className="text-lg text-gris">{entradilla}</div> : null}
         </div>
         {children}

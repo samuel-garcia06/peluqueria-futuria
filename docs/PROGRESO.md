@@ -12,7 +12,8 @@ Se actualiza en cada parada. Estados: ⬜ sin empezar · 🔄 en curso · ⏸️
 | 5     | Sistema visual y web pública           | ✅ cerrada              |
 | 6     | Cuentas y reserva de citas             | ✅ cerrada              |
 | 7     | Panel de administración                | ✅ cerrada              |
-| 8     | Revisión de seguridad completa         | ⏸️ esperando «seguimos» |
+| 8     | Revisión de seguridad completa         | ✅ cerrada              |
+| R     | Rediseño (antes de la Parte 9)         | ⏸️ Fase 1, esperando OK |
 | 9     | Despliegue en Vercel                   | ⬜                      |
 
 ## Parte 0 — 2026-12-22
@@ -355,3 +356,28 @@ bajos), con prueba cada uno. Informe, excepciones y riesgos aceptados en docs/SE
 - Diseño condicionado por datos de ejemplo hasta tener nombre, barrio, estilo y fotos reales.
 - Correos a clientes reales: necesitan dominio y SMTP propio (docs/CORREO.md) antes de publicar.
 - Pruebas de permisos contra el proyecto remoto dejan datos; propuesta: además, Supabase local con Docker.
+
+## Rediseño · Fase 1 — 2026-12-28
+
+Encargo: `docs/referencia-diseno/PROMPT.md` (4 fases, dos paradas). Rama `rediseno`, un commit por
+fase, sin push. La maqueta aprobada está en esa carpeta, fuera de ESLint y Prettier.
+
+Hecho: tokens nuevos (Anybody para titulares con la utilidad `titular`, corte de 34 px por cada
+100, márgenes para pantallas anchas), logotipo SVG (cabecera, menú, pie, panel, icono de pestaña e
+imagen para compartir), cabecera integrada en el hero y compacta al bajar, hero y servicios. El hero
+es solo CSS (`src/app/estilos/heroe.css`) y se calcula a partir del tamaño del titular. Los
+servicios (`src/app/estilos/servicios.css`) son un acordeón accesible con dos composiciones; la foto
+se elige por palabras de la categoría (`foto-categoria.ts`) y, si no hay, sale el símbolo.
+
+Decisiones: las categorías se cambian con clic, no al pasar el ratón (camino de la lista se cruzan
+otras); categorías inactivas más oscuras que en la maqueta (3,4:1); sombra bajo el menú y bajo el
+final del titular para cumplir AA sobre la foto; los precios son los de la base de datos.
+
+Comprobado: lint, typecheck, format y build OK; unitarias 116/116; e2e completas 73 pasan, 3
+omitidas, 0 fallos, sin modificar ninguna; después se añadieron 2 pruebas de portada y se pasó ese
+archivo (16 pasan, 2 omitidas). Sin desbordes de 320 a 2560 px. Contraste sobre foto ≥ 5:1. Probado
+sin JavaScript, con «menos movimiento», 7 categorías, 8 servicios y categoría sin foto.
+Lighthouse móvil: rendimiento 90–91, resto 100, CLS 0. **LCP 3,5–3,7 s estimado (objetivo 2,5 s)**;
+con la red limitada de verdad, 2,5 s y rendimiento 97. Volver a medir en la Fase 4.
+
+Capturas: `docs/capturas/rediseno/antes` y `docs/capturas/rediseno/fase-1`.

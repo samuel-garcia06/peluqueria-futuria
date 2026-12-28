@@ -7,7 +7,7 @@ export function PaginaLegal({ titulo, children }: { titulo: string; children: Re
   return (
     <div className="mx-auto w-full max-w-contenido px-margen">
       <article className="grid max-w-lectura gap-8 py-16 sm:py-24">
-        <h1 className="text-seccion font-extrabold text-tinta">{titulo}</h1>
+        <h1 className="titular text-seccion text-tinta">{titulo}</h1>
         <Aviso titulo="Borrador pendiente de revisión">
           Este texto es un modelo orientativo y los datos entre corchetes son de ejemplo. Debe
           revisarlo un profesional antes de publicar la web.

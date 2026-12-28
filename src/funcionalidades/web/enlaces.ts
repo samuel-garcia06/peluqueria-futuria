@@ -5,7 +5,7 @@ export const SECCIONES = [
   { href: "/#servicios", texto: "Servicios" },
   { href: "/#galeria", texto: "Galería" },
   { href: "/#opiniones", texto: "Opiniones" },
-  { href: "/#visitanos", texto: "Horario y dirección" },
+  { href: "/#visitanos", texto: "Horario" },
 ] as const;
 
 const { calle, codigoPostal, ciudad } = negocio.direccion;

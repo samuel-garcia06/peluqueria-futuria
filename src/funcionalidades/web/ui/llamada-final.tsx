@@ -11,7 +11,7 @@ export async function LlamadaFinal() {
     <section aria-labelledby="titulo-final" className="bg-grafito py-seccion text-papel">
       <div className="mx-auto grid max-w-contenido gap-10 px-margen lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-end">
         <div className="al-entrar grid gap-6">
-          <h2 id="titulo-final" className="text-seccion font-extrabold">
+          <h2 id="titulo-final" className="titular text-seccion">
             ¿Te vemos esta semana?
           </h2>
           <p className="max-w-[34rem] text-lg text-niebla">

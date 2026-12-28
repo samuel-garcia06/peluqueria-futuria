@@ -1,57 +1,77 @@
 import Image from "next/image";
-import { negocio } from "@/config/negocio";
+import heroe from "@/compartido/fotos/heroe.jpg";
 import { RUTAS } from "@/compartido/rutas";
 import { EnlaceBoton } from "@/compartido/ui/boton";
-import corteTijera from "@/compartido/fotos/corte-tijera.jpg";
-import { enlaceTelefono } from "../enlaces";
+import { unir } from "@/compartido/ui/unir";
+import { negocio } from "@/config/negocio";
 
-// Alinea el texto con el contenido de la cabecera aunque la foto llegue hasta el borde.
-const margenAlineado =
-  "px-margen lg:pl-[max(var(--spacing-margen),calc((100vw-var(--container-contenido))/2+var(--spacing-margen)))]";
+const LINEAS = ["Cercanos", "en el trato,", "precisos", "en la tijera."];
 
-export function Hero() {
+const Lineas = () =>
+  LINEAS.map((linea, i) => (
+    <span key={linea} style={{ "--i": i } as React.CSSProperties}>
+      <span>{linea}</span>{" "}
+    </span>
+  ));
+
+// La foto se pinta varias veces con recortes distintos, pero se descarga una sola.
+function Foto({ alt = "", principal = false }: { alt?: string; principal?: boolean }) {
   return (
-    <section className="grid lg:h-[calc(100svh-4.5rem)] lg:max-h-[64rem] lg:min-h-[38rem] lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-      <div className="relative order-1 aspect-[6/5] overflow-hidden bg-humo sm:aspect-[16/10] lg:order-2 lg:aspect-auto">
-        <Image
-          src={corteTijera}
+    <Image
+      src={heroe}
+      alt={alt}
+      fill
+      preload={principal}
+      fetchPriority={principal ? "high" : undefined}
+      loading={principal ? undefined : "eager"}
+      sizes="max(100vw, 80vh)"
+      className="object-cover object-[52%_80%]"
+    />
+  );
+}
+
+// Una línea corta la foto, la parte izquierda se aparta y deja paso al titular, que cruza el
+// corte y cambia de negro a blanco. Todo es CSS (src/app/estilos/heroe.css): no espera a
+// JavaScript y, con «menos movimiento», aparece ya abierto.
+export function Hero() {
+  const titular = "heroe-titular titular";
+  return (
+    <section className="heroe" aria-labelledby="titulo-portada">
+      <h1 id="titulo-portada" className={unir(titular, "text-tinta")}>
+        <Lineas />
+      </h1>
+      <div className="heroe-foto">
+        <Foto
+          principal
           alt="Una peluquera corta con tijera un mechón de pelo largo que sujeta entre los dedos"
-          fill
-          preload
-          placeholder="blur"
-          sizes="(min-width: 1024px) 55vw, 100vw"
-          className="animate-revela object-cover object-bottom brightness-[1.03] contrast-[1.08] grayscale"
         />
       </div>
-      <div
-        className={`order-2 flex flex-col gap-6 pt-7 pb-14 lg:order-1 lg:justify-end lg:gap-7 lg:pr-12 lg:pb-[clamp(3rem,9vh,6rem)] ${margenAlineado}`}
-      >
-        <h1 className="text-titular font-extrabold text-balance text-tinta [word-spacing:0.06em]">
-          <span className="-mb-[0.08em] block overflow-hidden pb-[0.08em]">
-            <span className="inline-block animate-emerge">Cercanos en el trato,</span>
-          </span>
-          <span className="-mb-[0.08em] block overflow-hidden pb-[0.08em]">
-            <span className="inline-block animate-emerge [animation-delay:100ms]">
-              precisos en la tijera.
-            </span>
-          </span>
-        </h1>
-        <div className="flex animate-aparece flex-wrap items-center gap-x-6 gap-y-3 [animation-delay:300ms]">
-          <EnlaceBoton href={RUTAS.reservar} tamano="grande">
-            Reservar cita
-          </EnlaceBoton>
-          <a
-            href={enlaceTelefono}
-            className="py-2 font-semibold underline decoration-1 underline-offset-[6px] hover:decoration-2 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-grafito"
-          >
-            o llama al {negocio.contacto.telefonoVisible}
-          </a>
-        </div>
-        <p className="max-w-[30rem] animate-aparece text-lg text-gris [animation-delay:400ms]">
-          Peluquería en {negocio.direccion.barrio}. Antes de cortar hablamos de tu pelo, de tu
-          rutina y de lo que no quieres. Luego cortamos lo justo.
+      <div className="heroe-raya" />
+      <div className="heroe-foto2">
+        <Foto />
+      </div>
+      {/* Segunda copia del titular, en blanco y solo sobre la foto; no se lee en voz alta. */}
+      <div className="heroe-claro" aria-hidden="true">
+        <p className={titular}>
+          <Lineas />
         </p>
       </div>
+      <div className="heroe-pie">
+        <EnlaceBoton
+          href={RUTAS.reservar}
+          tamano="grande"
+          className="sm:min-h-16 sm:text-xl lg:min-h-[clamp(3.5rem,7.8svh,5.25rem)] lg:px-[1.6em] lg:text-[clamp(1.125rem,2.5svh,1.7rem)]"
+        >
+          Reservar cita
+        </EnlaceBoton>
+        <p className="mt-[clamp(0.9rem,3svh,2rem)] max-w-[9rem] font-medium text-gris max-[359px]:max-w-[6rem] sm:max-w-none sm:text-lg lg:text-[clamp(1rem,2svh,1.375rem)]">
+          Peluquería en {negocio.direccion.barrio}, {negocio.direccion.ciudad}
+        </p>
+      </div>
+      <div className="heroe-trozo" aria-hidden="true">
+        <Foto />
+      </div>
+      <div className="heroe-linea" />
     </section>
   );
 }

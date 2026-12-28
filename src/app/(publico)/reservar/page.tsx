@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 export default function PaginaReservar({ searchParams }: PageProps<"/reservar">) {
   return (
     <div className="mx-auto w-full max-w-contenido px-margen py-12 sm:py-16">
-      <h1 className="mb-8 text-seccion font-extrabold text-tinta sm:mb-10">Reserva tu cita</h1>
+      <h1 className="mb-8 titular text-seccion text-tinta sm:mb-10">Reserva tu cita</h1>
       <Suspense fallback={<EsqueletoReserva />}>
         <Reserva parametros={searchParams} />
       </Suspense>

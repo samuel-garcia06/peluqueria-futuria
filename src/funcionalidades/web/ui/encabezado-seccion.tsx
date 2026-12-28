@@ -13,7 +13,7 @@ export function EncabezadoSeccion({
 }) {
   return (
     <div className="al-entrar grid max-w-[34rem] gap-5">
-      <h2 id={id} className={`text-seccion font-extrabold ${claro ? "text-papel" : "text-tinta"}`}>
+      <h2 id={id} className={`titular text-seccion ${claro ? "text-papel" : "text-tinta"}`}>
         {titulo}
       </h2>
       {children ? (

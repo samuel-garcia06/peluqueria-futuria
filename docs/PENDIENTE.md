@@ -117,6 +117,23 @@ del salón**: son mucho más creíbles y las personas de estas fotos pueden apar
 | `salon-sillones.jpg` | Galería                       | [jsuWg7IXx1k](https://unsplash.com/photos/jsuWg7IXx1k) | Greg Trowman           |
 | `secado-cepillo.jpg` | Galería                       | [FkAZqQJTbXM](https://unsplash.com/photos/FkAZqQJTbXM) | Adam Winger            |
 
+`heroe.jpg` es `corte-tijera.jpg` pasada a blanco y negro (pesa la mitad que aplicarle el filtro).
+
+Añadidas en el rediseño (2026-12-28). **Burst** permite usarlas y modificarlas gratis con fines
+comerciales, sin revenderlas ([licencia](https://burst.shopify.com/licenses/shopify-some-rights-reserved));
+las de **rawpixel** son CC0 (dominio público) y solo se han podido bajar a 1024 px: usarlas en pequeño.
+
+| Archivo                | Dónde se usa            | Foto                                                                                             | Autor                   |
+| ---------------------- | ----------------------- | ------------------------------------------------------------------------------------------------ | ----------------------- |
+| `ondas-marcadas.jpg`   | Servicios (Peinado)     | [Burst](https://burst.shopify.com/photos/person-with-brown-hair-in-a-white-silk-robe), recortada | Farah                   |
+| `cepillado-mojado.jpg` | Servicios (Tratamiento) | [Burst](https://burst.shopify.com/photos/combing-hair-at-salon)                                  | Shopify Partners        |
+| `perfil-corto.jpg`     | Reservada para Fase 2   | [Burst](https://burst.shopify.com/photos/profile-of-women-with-short-black-hair)                 | Laura BC                |
+| `perfil-barba.jpg`     | Reservada para Fase 2   | [Burst](https://burst.shopify.com/photos/profile-of-a-man-with-beard-and-styled-hair)            | Avelino Calvar Martinez |
+| `puntas-tijera.jpg`    | Reservada para Fase 2   | [Burst](https://burst.shopify.com/photos/hands-cutting-long-brown-hair)                          | Shopify Partners        |
+| `secado-redondo.jpg`   | Reservada para Fase 2   | [Burst](https://burst.shopify.com/photos/salon-blow-drying-hair)                                 | Shopify Partners        |
+| `recogido.jpg`         | Reservada para Fase 2   | [rawpixel](https://www.rawpixel.com/image/5924738/photo-image-public-domain-wedding-beauty)      | Sin autor indicado, CC0 |
+| `trenza.jpg`           | Reservada para Fase 2   | [rawpixel](https://www.rawpixel.com/image/5921745/braided-hair-free-public-domain-cc0-image)     | Sin autor indicado, CC0 |
+
 `salon-sillones.jpg` está recortada para quitar una estantería con productos de marca.
 `tijera-y-peine.jpg` tiene al fondo letras de un rótulo desenfocado sin marca legible.
 

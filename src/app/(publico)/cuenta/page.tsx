@@ -58,7 +58,7 @@ async function Cuenta({ parametros }: { parametros: PageProps<"/cuenta">["search
     <div className="grid gap-14">
       <div className="flex flex-wrap items-end justify-between gap-6">
         <div className="grid gap-2">
-          <h1 className="text-seccion font-extrabold text-tinta">
+          <h1 className="titular text-seccion text-tinta">
             {nombre ? `Hola, ${nombre}` : "Mi cuenta"}
           </h1>
           <p className="text-lg text-gris">Tus citas y tus datos, en un solo sitio.</p>

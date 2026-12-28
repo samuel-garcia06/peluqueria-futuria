@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { negocio } from "@/config/negocio";
 import { RUTAS } from "@/compartido/rutas";
+import { Logotipo } from "@/compartido/ui/logotipo";
 import { horarioPublico } from "@/funcionalidades/horario/publico";
 import { resumenHorario } from "@/funcionalidades/horario/logica/textos";
 import { Horas } from "@/funcionalidades/horario/ui/horas";
@@ -15,7 +16,7 @@ export async function Pie() {
     <footer className="mt-auto border-t border-niebla bg-papel">
       <div className="mx-auto grid max-w-contenido gap-10 px-margen py-14 sm:grid-cols-2 lg:grid-cols-[2fr_1.4fr_1.6fr_1fr]">
         <div className="grid content-start gap-3">
-          <p className="text-lg font-extrabold tracking-tight">{negocio.nombre}</p>
+          <Logotipo className="mb-1 text-3xl text-tinta" />
           <address className="text-gris not-italic">
             {direccionCompleta}
             <br />

@@ -6,8 +6,8 @@ import { usePathname } from "next/navigation";
 import type { ComponentType, SVGProps } from "react";
 import { RUTAS } from "@/compartido/rutas";
 import { IconoCitas, IconoHoy, IconoReloj, IconoTijeras } from "@/compartido/ui/iconos";
+import { Logotipo } from "@/compartido/ui/logotipo";
 import { unir } from "@/compartido/ui/unir";
-import { negocio } from "@/config/negocio";
 import { BotonCerrarSesion } from "@/funcionalidades/cuentas/ui/boton-cerrar-sesion";
 
 type Seccion = { ruta: Route; nombre: string; Icono: ComponentType<SVGProps<SVGSVGElement>> };
@@ -30,8 +30,8 @@ export function BarraPanel() {
     <>
       <header className="sticky top-0 z-30 border-b border-humo bg-espejo/95 backdrop-blur">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-6 px-margen lg:h-16">
-          <Link href={RUTAS.panel} className="flex items-baseline gap-2 font-extrabold text-tinta">
-            {negocio.nombre}
+          <Link href={RUTAS.panel} className="flex items-center gap-2.5 text-tinta">
+            <Logotipo className="text-xl" />
             <span className="font-semibold text-gris">Panel</span>
           </Link>
           <nav aria-label="Panel" className="hidden lg:block">

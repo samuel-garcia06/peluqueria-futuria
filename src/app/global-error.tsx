@@ -1,20 +1,18 @@
 "use client";
 
-import { Schibsted_Grotesk } from "next/font/google";
 import { negocio } from "@/config/negocio";
+import { clasesFuentes } from "./fuentes";
 import "./globals.css";
-
-const schibsted = Schibsted_Grotesk({ subsets: ["latin"], variable: "--font-schibsted" });
 
 // Solo aparece si falla la propia plantilla de la web; lleva su propio <html>.
 export default function ErrorGlobal({ retry }: { error: unknown; retry: () => void }) {
   return (
-    <html lang="es" className={schibsted.variable}>
+    <html lang="es" className={clasesFuentes}>
       <body className="grid min-h-dvh content-center">
         <title>{`Error | ${negocio.nombre}`}</title>
         <div className="mx-auto grid max-w-contenido gap-7 px-margen py-24">
           <p className="text-lg font-semibold text-gris">{negocio.nombre}</p>
-          <h1 className="text-titular font-extrabold text-tinta">Algo no ha salido bien.</h1>
+          <h1 className="titular text-titular text-tinta">Algo no ha salido bien.</h1>
           <p className="max-w-[34rem] text-lg text-gris">
             Prueba otra vez en unos segundos o llámanos al {negocio.contacto.telefonoVisible}.
           </p>

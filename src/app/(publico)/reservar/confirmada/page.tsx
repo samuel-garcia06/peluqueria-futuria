@@ -53,7 +53,7 @@ async function Detalle({
         <span className="grid size-14 place-items-center rounded-full bg-exito-fondo text-exito">
           <IconoHecho width={30} height={30} />
         </span>
-        <h1 className="text-seccion font-extrabold text-tinta">Cita solicitada</h1>
+        <h1 className="titular text-seccion text-tinta">Cita solicitada</h1>
         <p className="text-lg text-gris">
           Te esperamos. La peluquería revisará tu cita y la confirmará; verás el estado en tu
           cuenta.

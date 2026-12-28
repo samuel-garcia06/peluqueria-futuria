@@ -1,14 +1,8 @@
 import type { Metadata, Viewport } from "next";
-import { Schibsted_Grotesk } from "next/font/google";
 import { entorno } from "@/config/entorno";
 import { negocio } from "@/config/negocio";
+import { clasesFuentes } from "./fuentes";
 import "./globals.css";
-
-const schibsted = Schibsted_Grotesk({
-  subsets: ["latin"],
-  variable: "--font-schibsted",
-  display: "swap",
-});
 
 const descripcion = `Peluquería en ${negocio.direccion.barrio}, ${negocio.direccion.ciudad}: corte, color y peinado. Reserva tu cita online en un minuto.`;
 
@@ -30,12 +24,12 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f3f4f5",
+  themeColor: "#ffffff",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="es" className={`${schibsted.variable} h-full`}>
+    <html lang="es" className={`${clasesFuentes} h-full`}>
       <body className="flex min-h-full flex-col">{children}</body>
     </html>
   );

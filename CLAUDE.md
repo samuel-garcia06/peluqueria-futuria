@@ -53,6 +53,8 @@ src/funcionalidades/     citas/ servicios/ horario/ cuentas/ panel/ web/ (piezas
 src/compartido/          clientes Supabase (supabase/), resultado, mensajes, sesión, validación,
                          rutas.ts (rutas internas), ui/ (botón, campo, aviso, iconos), fotos/
 src/app/globals.css      tokens del sistema visual (@theme de Tailwind): usar siempre sus nombres
+src/app/estilos/         CSS con geometría propia: heroe.css (hero y cabecera) y servicios.css
+src/app/fuentes.ts       Anybody (titulares, clase `titular`) y Schibsted Grotesk (textos)
 src/proxy.ts             refresca la sesión y redirige /cuenta y /admin a /entrar (no protege)
 src/config/negocio.ts    único sitio con nombre, dirección, contacto y redes
 src/config/cabeceras.ts  CSP y demás cabeceras: un servicio externo nuevo se permite aquí

@@ -1,9 +1,11 @@
 @import "tailwindcss";
+@import "./estilos/heroe.css";
+@import "./estilos/servicios.css";
 
 /*
- * Tokens de diseño · dirección «Al milímetro» (Parte 4, elegida por el usuario).
- * Grises de espejo, grafito y fotos en blanco y negro. El rojo es SOLO para la acción
- * principal (reservar); los errores usan otro tono y siempre van con texto e icono.
+ * Tokens de diseño · rediseño «El corte» (docs/referencia-diseno, aprobado por el usuario).
+ * Blanco, grafito y negro; el color lo traen las fotos. El rojo es SOLO para reservar y
+ * confirmar la cita; los errores usan otro tono y siempre van con texto e icono.
  */
 @theme {
   --color-*: initial;
@@ -11,6 +13,7 @@
   --color-espejo: #f3f4f5;
   --color-humo: #e7e9ec;
   --color-niebla: #c9cdd3;
+  --color-apagado: #858b95; /* solo texto grande: 3,4:1 sobre blanco */
   --color-gris: #5b616b;
   --color-grafito: #23262b;
   --color-tinta: #15171a;
@@ -25,19 +28,19 @@
   --color-aviso-fondo: #fbf1dc;
 
   /* Escala tipográfica fluida (de móvil a escritorio). */
-  --text-titular: clamp(2.3rem, 1.1rem + 4.6vw, 6rem);
-  --text-titular--line-height: 0.96;
+  --text-titular: clamp(2.75rem, 1.2rem + 6vw, 7.5rem);
+  --text-titular--line-height: 0.94;
   --text-titular--letter-spacing: -0.035em;
-  --text-seccion: clamp(2rem, 1.25rem + 2.8vw, 3.75rem);
-  --text-seccion--line-height: 1;
-  --text-seccion--letter-spacing: -0.03em;
+  --text-seccion: clamp(2.4rem, 1.3rem + 3.9vw, 5.5rem);
+  --text-seccion--line-height: 0.96;
+  --text-seccion--letter-spacing: -0.035em;
   --text-destacado: clamp(1.35rem, 1.05rem + 1.1vw, 2rem);
   --text-destacado--line-height: 1.2;
   --text-destacado--letter-spacing: -0.015em;
 
-  --spacing-margen: clamp(1.25rem, 5vw, 4rem);
+  --spacing-margen: clamp(1.25rem, 5vw, 6rem);
   --spacing-seccion: clamp(4.5rem, 3rem + 6vw, 9rem);
-  --container-contenido: 80rem;
+  --container-contenido: 120rem;
   --container-lectura: 40rem;
 
   --radius-control: 4px;
@@ -81,6 +84,15 @@
 /* La familia tipográfica la carga next/font en el layout raíz. */
 @theme inline {
   --font-sans: var(--font-schibsted), ui-sans-serif, system-ui, sans-serif;
+  --font-titular: var(--font-anybody), var(--font-schibsted), ui-sans-serif, sans-serif;
+}
+
+/* Voz de los titulares: Anybody estrecha, gruesa y con las letras juntas. */
+@utility titular {
+  font-family: var(--font-titular);
+  font-weight: 780;
+  font-stretch: 88%;
+  letter-spacing: -0.035em;
 }
 
 /* Duraciones: Tailwind no tiene espacio de nombres para ellas; se usan como duration-(--rapida). */
@@ -88,10 +100,19 @@
   --rapida: 120ms;
   --media: 220ms;
   --lenta: 600ms;
+
+  /* El corte, gesto de la marca: por cada 100 px que baja se va 34 px a la izquierda. */
+  --corte: 0.34;
+  --cabecera-compacta: 4.5rem;
+  /* Margen lateral real: en pantallas muy anchas el contenido se queda centrado. */
+  --margen-pagina: max(
+    var(--spacing-margen),
+    calc((100vw - var(--container-contenido)) / 2 + var(--spacing-margen))
+  );
 }
 
 html {
-  scroll-padding-top: 5.5rem; /* que la cabecera fija no tape el título al saltar a una sección */
+  scroll-padding-top: var(--cabecera-compacta); /* que la cabecera no tape la sección */
 }
 
 @media (prefers-reduced-motion: no-preference) {
