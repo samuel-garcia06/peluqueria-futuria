@@ -155,8 +155,9 @@
 .cabecera-copia {
   display: none;
 }
-/* En la portada flota sobre el hero. Sin JavaScript se queda arriba y se va con él. */
-:root:has(.heroe) .cabecera {
+/* No se puede mirar si hay hero en la página: Next.js guarda oculta la portada al salir de ella.
+   En la portada flota sobre el hero. Sin JavaScript se queda arriba y se va con él. */
+.cabecera[data-portada] {
   position: absolute;
   inset-inline: 0;
   height: var(--cabecera-alta);
@@ -167,16 +168,16 @@
     background-color var(--media),
     border-color var(--media);
 }
-:root:has(.heroe) .cabecera[data-lista] {
+.cabecera[data-portada][data-lista] {
   position: fixed;
 }
-:root:has(.heroe) .cabecera[data-bajada] {
+.cabecera[data-portada][data-bajada] {
   height: var(--cabecera-compacta);
   border-color: var(--color-humo);
   background: var(--color-papel);
 }
 /* Copia blanca del menú, recortada por la misma línea que la foto que hay debajo. */
-:root:has(.heroe) .cabecera-copia {
+.cabecera[data-portada] .cabecera-copia {
   position: absolute;
   inset: 0;
   color: var(--color-papel);
@@ -184,7 +185,7 @@
   user-select: none;
   transition: opacity var(--rapida);
 }
-:root:has(.heroe) .cabecera-derecha {
+.cabecera[data-portada] .cabecera-derecha {
   display: block;
   clip-path: polygon(
     var(--heroe-x) 0,
@@ -193,7 +194,7 @@
     calc(var(--heroe-x) - var(--cabecera-alta) * var(--corte)) 100%
   );
 }
-:root:has(.heroe) .cabecera[data-bajada] .cabecera-copia {
+.cabecera[data-portada][data-bajada] .cabecera-copia {
   opacity: 0;
 }
 
@@ -241,7 +242,7 @@
     animation: heroe-encaja 1s var(--ease-salida) 0.65s backwards;
   }
   /* Copia blanca de la parte que se aparta: viaja con su trozo de foto. */
-  :root:has(.heroe) .cabecera-izquierda {
+  .cabecera[data-portada] .cabecera-izquierda {
     display: block;
     animation: cabecera-aparta 0.85s cubic-bezier(0.7, 0, 0.2, 1) 0.55s both;
   }

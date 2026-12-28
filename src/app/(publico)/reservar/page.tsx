@@ -18,12 +18,9 @@ export const metadata: Metadata = {
 
 export default function PaginaReservar({ searchParams }: PageProps<"/reservar">) {
   return (
-    <div className="mx-auto w-full max-w-contenido px-margen py-12 sm:py-16">
-      <h1 className="mb-8 titular text-seccion text-tinta sm:mb-10">Reserva tu cita</h1>
-      <Suspense fallback={<EsqueletoReserva />}>
-        <Reserva parametros={searchParams} />
-      </Suspense>
-    </div>
+    <Suspense fallback={<EsqueletoReserva />}>
+      <Reserva parametros={searchParams} />
+    </Suspense>
   );
 }
 
@@ -66,13 +63,18 @@ async function Reserva({ parametros }: { parametros: PageProps<"/reservar">["sea
   );
 }
 
+// Misma forma que la pantalla real, para que nada salte al llegar los datos.
 function EsqueletoReserva() {
   return (
-    <div aria-hidden className="grid gap-6">
-      <div className="h-8 w-80 max-w-full rounded-control bg-humo" />
-      {Array.from({ length: 5 }, (_, i) => (
-        <div key={i} className="h-20 animate-pulse rounded-control bg-humo" />
-      ))}
+    <div className="reserva" role="status">
+      <span className="sr-only">Cargando la reserva…</span>
+      <div aria-hidden className="reserva-principal animate-pulse">
+        <div className="h-[clamp(2.6rem,6.15vw,7.4rem)] max-w-[80%] rounded-control bg-humo" />
+        <div className="h-8 w-56 rounded-control bg-humo" />
+        <div className="mt-6 h-[clamp(6.75rem,9.2vw,11rem)] rounded-control bg-humo" />
+        <div className="mt-6 h-40 rounded-control bg-humo" />
+      </div>
+      <div aria-hidden className="resumen" data-vacio />
     </div>
   );
 }

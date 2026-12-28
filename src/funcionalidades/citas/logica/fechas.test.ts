@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   agruparHuecos,
   casillasDelMes,
+  cuandoNosVemos,
   diaLargo,
   diaYHora,
   fechaDe,
@@ -43,6 +44,13 @@ describe("fechas de la reserva", () => {
     expect(horaEn("2027-01-12T08:30:00Z", MADRID)).toBe("9:30");
     expect(horaEn("2027-07-12T07:30:00Z", MADRID)).toBe("9:30");
     expect(diaYHora("2027-01-12T15:00:00Z", MADRID)).toBe("martes, 12 de enero, a las 16:00");
+  });
+
+  it("dice cuándo nos vemos: hoy, mañana, el día de la semana o con número si queda lejos", () => {
+    expect(cuandoNosVemos("2026-12-31", "2026-12-31")).toBe("hoy");
+    expect(cuandoNosVemos("2027-01-01", "2026-12-31")).toBe("mañana");
+    expect(cuandoNosVemos("2027-01-06", "2026-12-31")).toBe("el miércoles");
+    expect(cuandoNosVemos("2027-01-07", "2026-12-31")).toBe("el jueves 7");
   });
 
   it("agrupa las horas en mañana y tarde", () => {

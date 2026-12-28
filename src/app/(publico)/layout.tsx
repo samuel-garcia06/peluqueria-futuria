@@ -1,4 +1,5 @@
 import { Cabecera } from "@/funcionalidades/web/ui/cabecera";
+import { Telon } from "@/compartido/ui/telon";
 import { Pie } from "@/funcionalidades/web/ui/pie";
 
 export default function LayoutPublico({ children }: LayoutProps<"/">) {
@@ -15,6 +16,7 @@ export default function LayoutPublico({ children }: LayoutProps<"/">) {
         {children}
       </main>
       <Pie />
+      <Telon />
     </>
   );
 }

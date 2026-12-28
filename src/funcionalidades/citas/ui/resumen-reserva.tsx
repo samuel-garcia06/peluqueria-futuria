@@ -1,4 +1,5 @@
-import { unir } from "@/compartido/ui/unir";
+import type { ReactNode } from "react";
+import { Simbolo } from "@/compartido/ui/logotipo";
 import type { ServicioPublico } from "@/funcionalidades/servicios/datos";
 import { formatearDuracion, formatearPrecio } from "@/funcionalidades/servicios/logica/formato";
 import { diaLargo, horaEn, type Fecha } from "../logica/fechas";
@@ -8,39 +9,41 @@ type Props = {
   dia: Fecha | null;
   hora: string | null;
   zona: string;
-  className?: string;
+  /** Aviso y botones, debajo del resumen. */
+  children?: ReactNode;
 };
 
-// Resumen de lo elegido: siempre a la vista, con huecos claros para lo que falta.
-export function ResumenReserva({ servicio, dia, hora, zona, className }: Props) {
-  const filas: [string, string | null][] = [
-    ["Servicio", servicio?.nombre ?? null],
-    ["Duración", servicio ? formatearDuracion(servicio.duracionMinutos) : null],
-    ["Precio", servicio ? formatearPrecio(servicio.precioCentimos) : null],
-    ["Día", dia ? diaLargo(dia) : null],
-    ["Hora", hora ? horaEn(hora, zona) : null],
-  ];
+// Se va llenando según se elige. En pantallas anchas es una columna con el borde inclinado;
+// en el resto, una barra pegada abajo. Es el mismo bloque: solo cambia el CSS (reserva.css).
+export function ResumenReserva({ servicio, dia, hora, zona, children }: Props) {
+  const filas = [
+    ["servicio", "Servicio", servicio?.nombre],
+    ["duracion", "Duración", servicio && formatearDuracion(servicio.duracionMinutos)],
+    ["precio", "Precio", servicio && formatearPrecio(servicio.precioCentimos)],
+    ["dia", "Día", servicio && dia && diaLargo(dia)],
+    ["hora", "Hora", hora && horaEn(hora, zona)],
+  ].filter((fila): fila is [string, string, string] => !!fila[2]);
   return (
-    <section
-      aria-label="Resumen de tu cita"
-      className={unir("rounded-panel border border-niebla bg-papel p-5", className)}
-    >
-      <h2 className="mb-3 font-bold text-tinta">Tu cita</h2>
-      <dl className="grid gap-2.5">
-        {filas.map(([etiqueta, valor]) => (
-          <div key={etiqueta} className="flex items-baseline justify-between gap-4">
-            <dt className="text-gris">{etiqueta}</dt>
-            <dd
-              className={unir(
-                "text-right font-semibold first-letter:uppercase",
-                valor ? "text-tinta" : "text-gris",
-              )}
-            >
-              {valor ?? "Sin elegir"}
-            </dd>
-          </div>
-        ))}
-      </dl>
-    </section>
+    <aside className="resumen" data-vacio={filas.length === 0 || undefined}>
+      <Simbolo className="resumen-simbolo" />
+      <div className="resumen-contenido">
+        <section aria-label="Resumen de tu cita">
+          {filas.length ? (
+            <dl className="resumen-datos">
+              {filas.map(([clave, etiqueta, valor]) => (
+                // La clave lleva el valor: al cambiar, el dato vuelve a entrar.
+                <div key={`${clave}-${valor}`} className={`resumen-${clave}`}>
+                  <dt>{etiqueta}</dt>
+                  <dd className="first-letter:uppercase">{valor}</dd>
+                </div>
+              ))}
+            </dl>
+          ) : (
+            <p className="text-xl text-niebla">Elige un servicio y tu cita se irá montando aquí.</p>
+          )}
+        </section>
+        {children}
+      </div>
+    </aside>
   );
 }

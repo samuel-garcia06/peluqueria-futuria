@@ -1,7 +1,9 @@
+import Image from "next/image";
 import type { ReactNode } from "react";
+import secadoCepillo from "@/compartido/fotos/secado-cepillo.jpg";
 
-// Marco común de las pantallas de cuenta (entrar, registro, recuperar…): columna estrecha
-// alineada a la rejilla de la web.
+// Marco común de las pantallas de cuenta (entrar, registro, recuperar…): formulario a la
+// izquierda y, en ordenador, una foto a sangre.
 export function MarcoCuenta({
   titulo,
   entradilla,
@@ -12,13 +14,25 @@ export function MarcoCuenta({
   children: ReactNode;
 }) {
   return (
-    <div className="mx-auto w-full max-w-contenido px-margen py-14 sm:py-20">
-      <div className="grid max-w-[28rem] gap-8">
-        <div className="grid gap-3">
-          <h1 className="titular text-seccion text-tinta">{titulo}</h1>
-          {entradilla ? <div className="text-lg text-gris">{entradilla}</div> : null}
+    <div className="grid bg-papel lg:min-h-[calc(100svh-var(--cabecera-compacta))] lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+      <div className="grid content-center gap-9 px-(--margen-pagina) py-[clamp(3rem,6vw,6rem)]">
+        <div className="grid max-w-[44rem] gap-4">
+          <h1 className="titular text-seccion text-balance text-tinta">{titulo}</h1>
+          {entradilla ? (
+            <div className="max-w-[28rem] text-lg text-pretty text-gris">{entradilla}</div>
+          ) : null}
         </div>
-        {children}
+        <div className="max-w-[28rem]">{children}</div>
+      </div>
+      {/* EJEMPLO: foto de banco (ver docs/PENDIENTE.md). En móvil no se descarga. */}
+      <div className="relative bg-tinta max-lg:hidden">
+        <Image
+          src={secadoCepillo}
+          alt=""
+          fill
+          sizes="42vw"
+          className="object-cover contrast-105 grayscale"
+        />
       </div>
     </div>
   );
@@ -31,7 +45,7 @@ export function EsqueletoFormulario({ campos = 2 }: { campos?: number }) {
       {Array.from({ length: campos }, (_, i) => (
         <div key={i} className="grid gap-1.5">
           <div className="h-5 w-24 rounded-control bg-humo" />
-          <div className="h-12 rounded-control bg-humo" />
+          <div className="h-14 rounded-control bg-humo" />
         </div>
       ))}
       <div className="h-14 rounded-control bg-humo" />

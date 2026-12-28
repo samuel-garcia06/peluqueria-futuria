@@ -97,3 +97,17 @@ export function agruparHuecos(huecos: string[], zona: string) {
   }
   return grupos;
 }
+
+const fDiaSemana = formato({ weekday: "long", timeZone: "UTC" });
+const fDiaYMes = formato({ day: "numeric", month: "long", timeZone: "UTC" });
+
+/** «12 de enero» */
+export const diaYMes = (fecha: Fecha) => fDiaYMes.format(mediodiaUTC(fecha));
+
+/** Para «Nos vemos…»: hoy, mañana, el martes o, si queda más de una semana, el martes 12. */
+export function cuandoNosVemos(dia: Fecha, hoy: Fecha) {
+  if (dia === hoy) return "hoy";
+  if (dia === sumarDias(hoy, 1)) return "mañana";
+  const nombre = `el ${fDiaSemana.format(mediodiaUTC(dia))}`;
+  return dia < sumarDias(hoy, 7) ? nombre : `${nombre} ${Number(dia.slice(8))}`;
+}

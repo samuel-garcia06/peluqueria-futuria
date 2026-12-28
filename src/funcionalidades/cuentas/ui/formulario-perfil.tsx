@@ -71,6 +71,7 @@ export function FormularioPerfil({ inicial }: { inicial: Perfil }) {
       {estado ? <Aviso tipo={estado.tipo}>{estado.texto}</Aviso> : null}
       <Boton
         type="submit"
+        variante="oscuro"
         cargando={enviando}
         textoCargando="Guardando…"
         className="justify-self-start"

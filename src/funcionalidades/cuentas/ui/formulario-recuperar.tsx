@@ -81,7 +81,13 @@ export function FormularioRecuperar() {
         error={errores.email}
       />
       <Captcha ref={captcha} />
-      <Boton type="submit" tamano="grande" cargando={enviando} textoCargando="Enviando…">
+      <Boton
+        type="submit"
+        variante="oscuro"
+        tamano="grande"
+        cargando={enviando}
+        textoCargando="Enviando…"
+      >
         Enviarme el enlace
       </Boton>
     </form>

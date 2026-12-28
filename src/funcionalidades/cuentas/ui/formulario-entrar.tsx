@@ -82,7 +82,13 @@ export function FormularioEntrar({ siguiente }: { siguiente: string }) {
         </Link>
       </div>
       <Captcha ref={captcha} />
-      <Boton type="submit" tamano="grande" cargando={enviando} textoCargando="Entrando…">
+      <Boton
+        type="submit"
+        variante="oscuro"
+        tamano="grande"
+        cargando={enviando}
+        textoCargando="Entrando…"
+      >
         Entrar
       </Boton>
       <p className="text-gris">

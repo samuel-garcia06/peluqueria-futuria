@@ -32,9 +32,8 @@ export function BotonCancelar({ citaId, descripcion }: { citaId: string; descrip
   return (
     <>
       <Boton
-        variante="secundario"
-        tamano="compacto"
-        className="justify-self-start sm:justify-self-end"
+        variante="claro"
+        className="justify-self-start"
         onClick={() => {
           setError(null);
           dialogo.current?.showModal();
@@ -52,14 +51,19 @@ export function BotonCancelar({ citaId, descripcion }: { citaId: string; descrip
         className="m-auto w-[min(28rem,calc(100%-2rem))] rounded-panel bg-papel p-0 text-grafito shadow-flotante backdrop:bg-tinta/40"
       >
         <div className="grid gap-5 p-6">
-          <h2 id={`cancelar-${citaId}`} className="text-xl font-bold text-tinta">
+          <h2 id={`cancelar-${citaId}`} className="titular text-destacado text-tinta">
             ¿Cancelar esta cita?
           </h2>
           <p className="first-letter:uppercase">{descripcion}.</p>
           <p className="text-gris">El hueco quedará libre para otra persona.</p>
           {error ? <Aviso tipo="error">{error}</Aviso> : null}
           <div className="flex flex-wrap gap-3">
-            <Boton onClick={cancelar} cargando={enviando} textoCargando="Cancelando…">
+            <Boton
+              variante="peligro"
+              onClick={cancelar}
+              cargando={enviando}
+              textoCargando="Cancelando…"
+            >
               Sí, cancelar
             </Boton>
             <Boton

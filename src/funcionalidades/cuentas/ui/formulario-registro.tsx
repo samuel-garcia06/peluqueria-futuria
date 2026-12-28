@@ -132,7 +132,13 @@ export function FormularioRegistro({ siguiente }: { siguiente: string }) {
         error={errores.contrasena}
       />
       <Captcha ref={captcha} />
-      <Boton type="submit" tamano="grande" cargando={enviando} textoCargando="Creando tu cuenta…">
+      <Boton
+        type="submit"
+        variante="oscuro"
+        tamano="grande"
+        cargando={enviando}
+        textoCargando="Creando tu cuenta…"
+      >
         Crear cuenta
       </Boton>
       <p className="text-sm text-gris">

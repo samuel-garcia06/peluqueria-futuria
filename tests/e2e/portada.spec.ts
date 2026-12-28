@@ -123,3 +123,12 @@ test("un enlace del menú de móvil lleva a su sección y cierra el menú", asyn
   await expect(page.getByRole("dialog", { name: "Menú" })).toBeHidden();
   await expect(page).toHaveURL(/#galeria$/);
 });
+
+test("al pasar de la portada a la reserva, la cabecera deja de flotar transparente", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.locator(".heroe").getByRole("link", { name: "Reservar cita" }).click();
+  await expect(page.getByRole("heading", { name: "Elige el servicio" })).toBeVisible();
+  await expect(page.getByRole("banner")).toHaveCSS("background-color", "rgb(255, 255, 255)");
+});
